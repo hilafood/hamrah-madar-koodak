@@ -259,10 +259,9 @@ body.vaccine-active .vax-jump-top{display:inline-flex}
 #academyLessonSource{display:none!important}
 
 
-/* لوگوی ماما هیلا در گوشه سربرگ */
-header{position:relative;min-height:0;padding-right:18px}
-.mamahila-header-logo{display:block;position:static;width:32px;height:50px;object-fit:contain;margin:5px auto 2px;filter:drop-shadow(0 1px 2px #24104440)}
-@media(max-width:520px){header{min-height:0;padding-right:14px}.mamahila-header-logo{width:29px;height:46px;margin:4px auto 1px}}
+/* لوگوی ماما هیلا زیر نشان hyranai در انتهای صفحه */
+.mamahila-footer-logo{display:block;width:34px;height:54px;object-fit:contain;margin:4px auto 18px;opacity:.38;filter:grayscale(1);}
+@media(max-width:520px){.mamahila-footer-logo{width:30px;height:48px;margin:3px auto 16px;opacity:.34}}
 </style>
 <style id="v15-enhancements-css">
 /* Version 15: compact, mobile-first accordions and inline photography */
@@ -385,7 +384,6 @@ body[data-theme="dark"] #vaccine .vax-aftercare-item{background:var(--card);colo
 <body>
 <header>
 <h1>🌸 همراه هوشمند مادر و کودک</h1>
-<img class="mamahila-header-logo" src="assets/icons/mamahila-logo.svg" alt="ماما هیلا" />
 <p>نسخه همراه هوشمند مادر و کودک</p>
 <div class="global-age-banner" id="globalAgeBanner">برای نمایش نام و سن کودک، پرونده را انتخاب کنید.</div>
 <div class="header-actions"><button class="header-action-btn" type="button" onclick="openProfileModal()">👨‍👩‍👧‍👦 پرونده کودک</button><button class="header-action-btn" type="button" onclick="openSettingsModal()">⚙️ تنظیمات</button></div>
@@ -1062,6 +1060,7 @@ body[data-theme="dark"] #vaccine .vax-aftercare-item{background:var(--card);colo
 </div></details>
 </section>
 <div class="brand-mark">hyranai</div>
+<img class="mamahila-footer-logo" src="assets/icons/mamahila-logo.svg" alt="ماما هیلا" />
 </main>
 <nav class="nav no-print">
 <button class="on" data-tab="home" onclick="switchTab('home')"><span><img class="mamahila-icon" src="assets/icons/home.svg" alt="" aria-hidden="true"></span><small>خانه</small></button>
