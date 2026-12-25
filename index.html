@@ -3054,7 +3054,7 @@ renderBiscuits();
 /* ================= به‌روزرسانی آنلاین خودکار ================= */
 (function initAutoUpdate(){
   if(!('serviceWorker' in navigator))return;
-  const swUrl=new URL('./sw.js?v=20261225-4',location.href);
+  const swUrl=new URL('./sw.js?v=20261225-5',location.href);
   let hadController=!!navigator.serviceWorker.controller;
   let reloading=false;
   navigator.serviceWorker.addEventListener('controllerchange',()=>{
@@ -3671,7 +3671,7 @@ const DEV_GAME_BANK=[
 const DEV_DOMAIN_NAMES={gross:'حرکات درشت',fine:'حرکات ظریف',language:'ارتباط و زبان',cognitive:'شناخت و حل مسئله',social:'اجتماعی‌ـ‌هیجانی'};
 const DEV_DAYS=['شنبه','یکشنبه','دوشنبه','سه‌شنبه','چهارشنبه','پنجشنبه','جمعه'];
 function devPremium(){
- return !!(window.verifiedEntitlements&&(
+ return !!(typeof verifiedEntitlements!=='undefined'&&(
   verifiedEntitlements.has('growth_full')||verifiedEntitlements.has('asqbook')||
   verifiedEntitlements.has('monthly')||verifiedEntitlements.has('quarterly')||verifiedEntitlements.has('six_months')
  ));
@@ -3698,7 +3698,8 @@ function devGetContext(){
 function devFocusDomains(ctx){
  try{
   const saved=JSON.parse(localStorage.getItem('devCheck_'+ctx.child.id+'_'+ctx.band)||'[]');
-  return saved.filter(x=>Number(x.sum)<20).sort((a,b)=>a.sum-b.sum).map(x=>x.key);
+  const map={communication:'language',problem:'cognitive',personal:'social',gross:'gross',fine:'fine'};
+  return saved.filter(x=>Number(x.sum)<20).sort((a,b)=>a.sum-b.sum).map(x=>map[x.key]||x.key);
  }catch(e){return [];}
 }
 function devWeekStart(){
@@ -3753,7 +3754,7 @@ window.devStartFreeTrial=function(){
  renderDevelopmentGames();
 };
 window.devOpenGrowthStore=function(){
- if(typeof switchTab==='function')switchTab('store');
+ if(typeof openBook==='function')openBook('asqbook');
  else if(typeof openSubscriptionModal==='function')openSubscriptionModal();
 };
 window.devRenderGrowthWeek=function(){
