@@ -10,7 +10,7 @@ export async function onRequestGet({ request, env }) {
   if (!/^[a-f0-9]{64}$/.test(key)) return json({ entitlements: [] });
   const accessHash = await hash(key);
   const result = await env.DB.prepare(
-    "SELECT e.entitlement_id, e.starts_at, e.expires_at FROM entitlements e JOIN payment_requests p ON p.id = e.request_id WHERE p.access_hash = ? AND e.expires_at > ?"
+    "SELECT e.entitlement_id, e.starts_at, e.expires_at FROM entitlements e JOIN payment_requests p ON p.id = e.request_id WHERE p.access_hash = ? AND p.status = 'approved' AND e.expires_at > ?"
   ).bind(accessHash, new Date().toISOString()).all();
   return json({ entitlements: (result.results || []).map(row => ({
     id: row.entitlement_id, startsAt: row.starts_at, expiresAt: row.expires_at
