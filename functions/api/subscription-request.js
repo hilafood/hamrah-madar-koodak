@@ -3,7 +3,6 @@ const CATALOG = {
   quarterly: { title: "اشتراک کامل سه‌ماهه", price: 799000, days: 90, grants: ["kitchen_full", "quarterly", "growth_full", "chef", "menuchin", "meal_plan", "foodpack_6-7", "foodpack_8-9", "foodpack_10-11", "foodpack_12+"] },
   six_months: { title: "اشتراک کامل شش‌ماهه", price: 1399000, days: 180, grants: ["kitchen_full", "six_months", "growth_full", "chef", "menuchin", "meal_plan", "foodpack_6-7", "foodpack_8-9", "foodpack_10-11", "foodpack_12+"] },
   yearly: { title: "اشتراک کامل یک‌ساله", price: 2499000, days: 365, grants: ["kitchen_full", "yearly", "growth_full", "chef", "menuchin", "meal_plan", "foodpack_6-7", "foodpack_8-9", "foodpack_10-11", "foodpack_12+"] },
-  food_category: { title: "یک دسته غذایی", price: 99000, days: 30, grants: ["foodpack_6-7", "foodpack_8-9", "foodpack_10-11", "foodpack_12+"] },
   growth: { title: "بخش تکامل کودک", price: 149000, days: 30, grants: ["growth_full"] },
   chef: { title: "دستیار هوشمند آشپز", price: 199000, days: 30, grants: ["chef"] },
   menuchin: { title: "منوچین", price: 149000, days: 30, grants: ["menuchin"] },
