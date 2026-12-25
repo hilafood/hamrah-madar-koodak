@@ -3310,15 +3310,20 @@ renderBiscuits();
     renderKitchenChildSummary();const meta=$('dailyRandomMeta'),box=$('dailyRandomCards');if(!meta||!box)return;
     const m=getActiveChildAgeMonths();if(!activeChildId||m===null){meta.textContent='ابتدا پرونده کودک و تاریخ تولد را ثبت کنید.';box.innerHTML='<div class="notice warning">بدون سن دقیق پیشنهاد غذایی نمایش داده نمی‌شود.</div>';return;}
     if(m<6){meta.textContent='شروع غذای کمکی از حدود شش‌ماهگی و پس از نشانه‌های آمادگی است.';box.innerHTML='<div class="notice warning">برای کودک زیر شش ماه غذای جامد یا میان‌وعده پیشنهاد نمی‌شود.</div>';return;}
-    const age=Math.floor(m),pack=packForAge(age),all=[...RECIPE_BANK,...EXTRA_KITCHEN_RECIPES].filter(r=>r.min<=age&&!window.recipeHasAllergy(r)&&r.completeRecipe);
-    const intro=new Set(getChildIntroduced());const known=all.filter(r=>(r.required||[]).every(id=>intro.has(id)));
-    let pool=known;
-    // Ensure snack/biscuit/finger-food variety where possible, not two identical main dishes.
-    const key='dailyFoodPick_v12_'+activeChildId;const today=new Date().toISOString().slice(0,10);let prev=null;try{prev=JSON.parse(localStorage.getItem(key)||'null')}catch(e){}
+    const age=Math.floor(m),pack=packForAge(age),all=[...RECIPE_BANK,...EXTRA_KITCHEN_RECIPES].filter(r=>r&&Number(r.min||6)<=age&&!window.recipeHasAllergy(r)&&r.completeRecipe&&Array.isArray(r.required)&&r.required.length>0);
+    const intro=new Set(getChildIntroduced());
+    const known=all.filter(r=>r.required.every(id=>intro.has(id)));
+    // وقتی مواد کافی در پرونده ثبت نشده‌اند، فقط دستورهای دارای حداکثر یک ماده معرفی‌نشده را وارد پیشنهاد می‌کنیم.
+    const gradual=all.filter(r=>r.required.filter(id=>!intro.has(id)).length<=1);
+    const pool=known.length>=2?known:gradual;
+    const key='dailyFoodPick_v12_'+activeChildId;
+    const now=new Date(),today=now.getFullYear()+'-'+String(now.getMonth()+1).padStart(2,'0')+'-'+String(now.getDate()).padStart(2,'0');
+    let prev=null;try{prev=JSON.parse(localStorage.getItem(key)||'null')}catch(e){}
     let picks=prev&&prev.date===today&&Array.isArray(prev.ids)?prev.ids.map(id=>pool.find(r=>r.id===id)).filter(Boolean):[];
     if(picks.length!==2){let candidates=pool.filter(r=>!prev?.ids?.includes(r.id));if(candidates.length<2)candidates=pool;const shuffled=[...candidates];for(let i=shuffled.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[shuffled[i],shuffled[j]]=[shuffled[j],shuffled[i]];}picks=[];if(shuffled.length){picks.push(shuffled[0]);const alt=shuffled.find(r=>r.foodType!==shuffled[0].foodType)||shuffled[1];if(alt)picks.push(alt);}try{localStorage.setItem(key,JSON.stringify({date:today,ids:picks.map(r=>r.id)}))}catch(e){}}
-    meta.textContent=`بسته سنی: ${pack?pack.title:age+' ماه'} · فقط ۲ پیشنهاد رایگان امروز · مواد معرفی‌شده در اولویت هستند.`;
-    box.innerHTML=picks.length?picks.map((r,i)=>card(r,{badge:'پیشنهاد روزانه '+(i+1)})).join('')+(picks.length<2?'<div class="notice warning small">با مواد غذاییِ قبلاً معرفی‌شده فقط '+picks.length+' پیشنهاد ایمن پیدا شد؛ برای پیشنهاد دوم، مواد تازه را جداگانه معرفی و در پرونده ثبت کنید.</div>':''):'<div class="notice warning">با سن، حساسیت‌ها و مواد معرفی‌شده فعلی دستور مناسبی پیدا نشد. ابتدا چند ماده غذایی را جداگانه معرفی و ثبت کنید.</div>';
+    meta.textContent=`بسته سنی: ${pack?pack.title:age+' ماه'} · حداکثر ۲ پیشنهاد رایگان امروز · مواد معرفی‌شده در اولویت هستند.`;
+    const gradualNote=known.length<2&&picks.length?'<div class="notice warning small">اگر دستور یک ماده تازه دارد، آن ماده را جداگانه و با فاصله مناسب معرفی کنید؛ در صورت بروز واکنش، دستور را ارائه نکنید.</div>':'';
+    box.innerHTML=picks.length?picks.map((r,i)=>card(r,{badge:'پیشنهاد روزانه '+(i+1)})).join('')+gradualNote+(picks.length<2?'<div class="notice warning small">فعلاً فقط '+picks.length+' دستور سازگار پیدا شد. با ثبت تدریجی مواد غذاییِ تحمل‌شده، پیشنهادهای بیشتری فعال می‌شوند.</div>':''):'<div class="notice warning">با توجه به سن، حساسیت‌ها و مواد معرفی‌شده، دستور کامل و سازگار کافی پیدا نشد. مواد جدید را جداگانه معرفی و پس از تحمل در پرونده ثبت کنید.</div>';
   };
   window.renderPantry=function(){
     renderKitchenChildSummary();const m=getActiveChildAgeMonths(),eff=m===null?0:Math.floor(m),query=(($('pantrySearch')||{}).value||'').trim();
