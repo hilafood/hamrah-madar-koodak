@@ -4143,19 +4143,21 @@ window.submitMamanyarPayment = async function(id){
     const response=await fetch('/api/subscription-request',{method:'POST',body:data,credentials:'same-origin'});
     const result=await response.json();
     if(!response.ok||!result.ok)throw new Error(result.error||'ارسال درخواست ناموفق بود.');
-    localStorage.setItem('mamanyar_access_key',result.accessKey);
+    const keys=JSON.parse(localStorage.getItem('mamanyar_access_keys')||'[]');if(!keys.includes(result.accessKey))keys.push(result.accessKey);localStorage.setItem('mamanyar_access_keys',JSON.stringify(keys));
     if(feedback)feedback.textContent='درخواست ثبت و رسید به کانال مدیریت ارسال شد. شناسه: '+result.requestId+'؛ پس از تأیید مدیر دسترسی فعال می‌شود.';
     showMsg('رسید برای بررسی مدیر ارسال شد.');
   }catch(error){if(feedback)feedback.textContent=error.message||'خطا در ارسال درخواست.';}
 };
 window.refreshMamanyarEntitlements = async function(){
-  const key=localStorage.getItem('mamanyar_access_key'); if(!key)return;
+  let keys=[];try{keys=JSON.parse(localStorage.getItem('mamanyar_access_keys')||'[]');}catch(_){}
+  const legacy=localStorage.getItem('mamanyar_access_key');if(legacy&&!keys.includes(legacy))keys.push(legacy);
+  if(!keys.length)return;
   try{
-    const response=await fetch('/api/subscription-status?key='+encodeURIComponent(key),{cache:'no-store',credentials:'same-origin'});
-    if(!response.ok)return;
-    const result=await response.json();
+    const results=await Promise.all(keys.map(async key=>{const response=await fetch('/api/subscription-status?key='+encodeURIComponent(key),{cache:'no-store',credentials:'same-origin'});if(!response.ok)return {entitlements:[]};return response.json();}));
     verifiedEntitlements.clear();
-    (result.entitlements||[]).forEach(item=>verifiedEntitlements.add(item.id));
+    results.flatMap(result=>result.entitlements||[]).forEach(item=>verifiedEntitlements.add(item.id));
+    localStorage.setItem('mamanyar_access_keys',JSON.stringify(keys));
+    localStorage.removeItem('mamanyar_access_key');
     if(typeof renderKitchenChildSummary==='function')renderKitchenChildSummary();
     if(typeof renderRecipeBank==='function')renderRecipeBank();
     if(typeof renderSubscriptionPlans==='function')renderSubscriptionPlans();
