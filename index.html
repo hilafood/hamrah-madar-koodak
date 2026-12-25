@@ -1821,13 +1821,7 @@ const IRAN_VAX_SCHEDULE = [
   {id:'opv_5',ageM:72,ageLabel:'۶ سالگی (۵ تا ۶ سال)',name:'فلج اطفال خوراکی (OPV)',dose:'نوبت ۵',diseases:'فلج اطفال',note:'نوبت پایانی برنامه روتین کودکی در جدول ملی.'}
 ];
 
-const IRAN_VAX_CONDITIONAL = [
-  {ageM:6,name:'سرخک (نوبت صفر)',when:'فقط در استان‌های منتخب یا هنگام اعلام برنامه پاسخ به طغیان؛ همگانی نیست.',disease:'سرخک',note:'دریافت آن باید بر اساس اعلام رسمی مرکز بهداشت محل سکونت باشد؛ نوبت صفر جایگزین نوبت‌های MMR نیست.'},
-  {ageM:6,name:'آنفلوانزا',when:'برای گروه‌های پرخطر و بر اساس توصیه پزشک/مراقب سلامت؛ معمولاً فصلی.',disease:'آنفلوانزا و عوارض آن',note:'برای همه کودکان به‌عنوان نوبت روتین همگانی برنامه ملی معرفی نمی‌شود.'},
-  {ageM:12,name:'آبله‌مرغان (واریسلا)',when:'برای برخی گروه‌های پرخطر و با دستورالعمل بالینی؛ خارج از برنامه روتین همگانی.',disease:'آبله‌مرغان',note:'در کودکان دارای نقص ایمنی یا شرایط خاص، تصمیم باید با پزشک باشد.'},
-  {ageM:0,name:'مننگوکوک',when:'برای گروه‌های پرخطر، شرایط طغیان، برخی سفرها یا دستورهای خاص بهداشتی.',disease:'بیماری تهاجمی مننگوکوکی',note:'سن و تعداد دوز به نوع واکسن و علت تجویز وابسته است؛ برنامه عمومی ثابت برای همه کودکان نیست.'},
-  {ageM:0,name:'هپاتیت A',when:'در برنامه روتین ملی کودکان ایران قرار ندارد؛ در صورت نیاز با نظر پزشک.',disease:'هپاتیت A',note:'در این تقویم به‌عنوان واکسن روتین ثبت نمی‌شود.'}
-];
+
 
 function vaxAddMonthsISO(iso, months){
   if(!iso)return '';
@@ -1987,7 +1981,7 @@ function renderVaccineSection(){
     <a href="https://applications.emro.who.int/EMHJ/V32/03/1020-3397-2026-3203-164-171-eng.pdf" target="_blank" rel="noopener">مقاله EMHJ ۲۰۲۶</a> ·
     <a href="https://www.scribd.com/document/863078735/Immunization-Guide-Line-Final-1403" target="_blank" rel="noopener">راهنمای ایمن‌سازی ۱۴۰۳ (نسخه منتشرشده)</a><br>
     <span class="muted">توجه: نوع واکسن ترکیبی (پنج‌گانه/شش‌گانه)، وضعیت موجودی، شرایط خاص کودک و بخشنامه‌های استانی ممکن است بر اجرای دقیق نوبت اثر بگذارد. کارت واکسن و نظر مرکز خدمات جامع سلامت اولویت دارد.</span>`;
-remove conditional vaccine render  if(!c||!a){
+  if(!c||!a){
     $('vaxBanner').textContent=t.noChildVax;$('vaxReminderBox').innerHTML='';$('vaxSummaryBox').innerHTML='';$('vaxNextBox').innerHTML='';$('vaxListBox').innerHTML='';return;
   }
   $('vaxBanner').textContent=t.momGreeting(c.name,a.years,a.months,a.days);
