@@ -556,17 +556,17 @@ html{scroll-behavior:auto}
 <div id="devCorrectedAgeInfo" class="notice muted" style="margin-top:10px">پس از تکمیل این بخش، سن مبنای پرسش‌های تکامل محاسبه می‌شود.</div>
 </div>
 <details class="v15-accordion" data-v15-group="development" id="devQuestionsPanel" open><summary class="v15-accordion-summary">پرسش‌های پایش تکامل متناسب با سن کودک</summary><div data-v15-accordion-done="1" id="developmentQuestions"><div class="notice muted">برای نمایش پرسش‌ها، ابتدا پرونده کودک را انتخاب کنید.</div></div></details>
-<details class="v15-accordion" data-v15-group="development"><summary class="v15-accordion-summary">نتیجه پایش</summary><div aria-live="polite" class="card" data-v15-accordion-done="1" id="developmentResult">
+<div aria-live="polite" class="card" id="developmentResult">
 <h3 class="v15-original-accordion-heading">نتیجه پایش</h3><p class="muted">با انتخاب پرونده کودک، پرسش‌های متناسب با سن نمایش داده می‌شوند.</p><div id="developmentRecommendations"></div>
-</div></details>
+</div>
 <details class="v15-accordion" data-v15-group="development" id="devGamesPanel">
-<summary class="v15-accordion-summary">🎲 بانک بازی‌ها و برنامه روزانه و هفتگی تکامل</summary>
+<summary class="v15-accordion-summary">🎲 برنامه بازی‌های روزانه و هفتگی</summary>
 <div class="card" data-v15-accordion-done="1">
  <p class="muted">بازی‌ها بر پایه سن کودک و پنج حیطه تکامل انتخاب می‌شوند. بازی باید لذت‌بخش و بدون اجبار باشد؛ به نشانه‌های خستگی یا بی‌علاقگی کودک پاسخ دهید.</p>
  <div id="devGamesAgeInfo" class="notice muted">پس از انتخاب پرونده کودک، بازی‌های متناسب با سن نمایش داده می‌شود.</div>
  <div id="devGamesAccess"></div>
  <div id="devWeeklyPlan"></div>
- <div id="devGameLibrary"></div>
+ 
  <p class="small muted">تصاویر نمونه از منابع عمومی CDC و پیوندهای ویدئویی به کتابخانه رسمی نقاط عطف CDC ارجاع داده شده‌اند. بازی‌ها ابزار درمان یا آزمون تشخیصی نیستند.</p>
 </div></details>
 <details class="v15-accordion" data-v15-group="development"><summary class="v15-accordion-summary">مبنای علمی و محدودیت:</summary><div class="card small" data-v15-accordion-done="1">
@@ -949,6 +949,12 @@ html{scroll-behavior:auto}
     این بخش آموزشی است و جایگزین ارزیابی پزشک کودک نیست. برای نوزادان و کودکان، مصرف گیاهان دارویی، عرقیات، جوشانده‌ها یا فرآورده‌های سنتی بدون نظر پزشک توصیه نمی‌شود.
   </div>
 <details class="v15-accordion" data-v15-group="global"><summary class="v15-accordion-summary">راهنماها و برنامه‌های طب ایرانی</summary><div data-v15-accordion-done="1" id="iranianStoreList">
+<div class="book">
+<span class="book-badge unlocked">راهنما</span>
+<h3>🌾 سویق کودک؛ آشنایی و روش‌های تهیه</h3>
+<p>محتوای راهنمای تصویری ماماهیلا درباره سویق غلات، حبوبات، میوه و سنجد، همراه با نکات احتیاطی مصرف کودک.</p>
+<button class="btn alt" onclick="openIranianTopic('sawiq')" type="button">مطالعه راهنمای سویق کودک</button>
+</div>
 <div class="book">
 <span class="book-badge unlocked">رایگان</span>
 <h3 class="v15-original-accordion-heading">📘 اصول کودک سالم از دیدگاه طب ایرانی</h3>
@@ -2729,7 +2735,7 @@ const BOOK_CATALOG=[
   {id:'blw',oldPrice:89000,price:99680,icon:'👶',title:'تغذیه به روش BLW (ترکیبی و کودک‌محور)',desc:'آشنایی با معیارهای آمادگی، برش ایمن، بشقاب متعادل و ترکیب روش قاشقی با غذاهای انگشتی'},
   {id:'picky_eater',oldPrice:69000,price:77280,icon:'🎯',title:'راهکارهای علمی رفع بدغذایی کودک',desc:'انتخاب زمان مناسب، بازی، داستان‌سرایی، بشقاب و قاشق جذاب و مدیریت بی‌میلی بدون اجبار'},
   {id:'menu',oldPrice:119000,price:133280,icon:'🍲',title:'منوی غذای کمکی کودک',desc:'ایده و برنامه‌ریزی وعده‌های آغاز غذای کمکی'},
-  {id:'asqbook',oldPrice:129000,price:144480,icon:'🧩',title:'بازی‌ها و فعالیت‌های ارزیابی تکامل ASQ',desc:'بانک بازی‌های ایمن و متناسب با سن کودک، برنامه روزانه و هفتگی، تصاویر و پیوند ویدئوهای آموزشی معتبر'},
+  {id:'asqbook',oldPrice:129000,price:144480,icon:'🧩',title:'برنامه یک‌ماهه بازی و تکامل کودک',desc:'برنامه یک‌ماهه بازی‌ها و فعالیت‌های ایمن، متناسب با سن فعلی کودک، همراه با راهکارهای حیطه‌های نیازمند تمرین و پیگیری هفتگی'},
   {id:'sawiq_pack',oldPrice:59000,price:66080,icon:'🌿',title:'بسته طب ایرانی: طرز تهیه کامل سویق کودک',desc:'دستور کامل سویق برنج، جو، گندم، سیب، حبوبات و سنجد (مصرف از ۸ ماهگی)'},
   {id:'iranian_weight',oldPrice:89000,price:99680,icon:'📈',title:'رژیم غذایی ۷ روزه افزایش وزن کودک (طب ایرانی و رایج)',desc:'برنامه غذایی کامل صبحانه تا قبل خواب با تایید متخصصین طب ایرانی'}
 ];
@@ -3054,7 +3060,7 @@ renderBiscuits();
 /* ================= به‌روزرسانی آنلاین خودکار ================= */
 (function initAutoUpdate(){
   if(!('serviceWorker' in navigator))return;
-  const swUrl=new URL('./sw.js?v=20261225-6',location.href);
+  const swUrl=new URL('./sw.js?v=20261225-7',location.href);
   let hadController=!!navigator.serviceWorker.controller;
   let reloading=false;
   navigator.serviceWorker.addEventListener('controllerchange',()=>{
@@ -3583,7 +3589,7 @@ function buildDevelopmentCheck(){
  if($('devAge'))$('devAge').value=String(age);
  if($('devName'))$('devName').value=child?.name||'';
  const previous=JSON.parse(localStorage.getItem('devAnswers_'+activeChildId+'_'+band)||'{}');
- root.innerHTML=DEV_DOMAINS.map((d,di)=>`<div class="card"><h3>${d.name}</h3>${d.items[band].map((q,i)=>{const v=previous[`${di}_${i}`];return `<div style="padding:10px 0;border-bottom:1px solid var(--line)"><strong>${i+1}. ${q}</strong><label style="display:flex;gap:8px;align-items:center;margin:10px 0"><input type="radio" name="dev_${di}_${i}" value="10" ${v==='10'?'checked':''} style="width:auto"> <span>بله، معمولاً انجام می‌دهد — ۱۰</span></label><label style="display:flex;gap:8px;align-items:center;margin:10px 0"><input type="radio" name="dev_${di}_${i}" value="5" ${v==='5'?'checked':''} style="width:auto"> <span>گاهی / در حال یادگیری — ۵</span></label><label style="display:flex;gap:8px;align-items:center;margin:10px 0"><input type="radio" name="dev_${di}_${i}" value="0" ${v==='0'?'checked':''} style="width:auto"> <span>هنوز انجام نمی‌دهد — ۰</span></label></div>`;}).join('')}</div>`).join('')+`<button class="btn" type="button" onclick="scoreDevelopment()">محاسبه امتیاز و دریافت بازی پیشنهادی</button>`;
+ root.innerHTML=DEV_DOMAINS.map((d,di)=>`<div class="card"><h3>${d.name}</h3>${d.items[band].map((q,i)=>{const v=previous[`${di}_${i}`];return `<div style="padding:10px 0;border-bottom:1px solid var(--line)"><strong>${i+1}. ${q}</strong><label style="display:flex;gap:8px;align-items:center;margin:10px 0"><input type="radio" name="dev_${di}_${i}" onchange="scoreDevelopment()" value="10" ${v==='10'?'checked':''} style="width:auto"> <span>بله، معمولاً انجام می‌دهد — ۱۰</span></label><label style="display:flex;gap:8px;align-items:center;margin:10px 0"><input type="radio" name="dev_${di}_${i}" onchange="scoreDevelopment()" value="5" ${v==='5'?'checked':''} style="width:auto"> <span>گاهی / در حال یادگیری — ۵</span></label><label style="display:flex;gap:8px;align-items:center;margin:10px 0"><input type="radio" name="dev_${di}_${i}" onchange="scoreDevelopment()" value="0" ${v==='0'?'checked':''} style="width:auto"> <span>هنوز انجام نمی‌دهد — ۰</span></label></div>`;}).join('')}</div>`).join('')+'';
  if(info)info.textContent=`پرونده فعال: ${child?.name||'کودک'} · سن تقویمی: ${Math.floor(ageInfo.chronologicalMonths)} ماه · ${ageInfo.adjust?'سن اصلاح‌شده: '+age+' ماه (کسر '+ageInfo.weeksEarly+' هفته نارس‌بودن)':'سن مبنا: '+age+' ماه'} · پرسش‌های همین بازه نمایش داده شده‌اند.`;
  const ci=$('devCorrectedAgeInfo');if(ci)ci.textContent=ageInfo.adjust?`سن تقویمی کودک ${Math.floor(ageInfo.chronologicalMonths)} ماه است؛ با کسر ${ageInfo.weeksEarly} هفته به علت تولد در هفته ${ageInfo.gestationalWeek}، سن اصلاح‌شده ${age} ماه محاسبه شد. پرسش‌ها و بازی‌ها بر همین اساس انتخاب شدند.`:(ageInfo.child.devPremature===true?`کودک در هفته ${ageInfo.gestationalWeek} متولد شده است؛ چون سن تقویمی او به ۲۴ ماه رسیده، برای انتخاب بازه از سن تقویمی استفاده می‌شود.`:`سن مبنا برای پرسش‌ها و بازی‌ها ${age} ماه است.`);
  const panel=$('devQuestionsPanel');if(panel)panel.open=true;
@@ -3681,7 +3687,7 @@ function devTrialState(){
 }
 function devTrialActive(){
  const x=devTrialState();if(!x)return false;
- return Date.now()-Number(x.started)<7*86400000;
+ return Date.now()-Number(x.started)<3*86400000;
 }
 function devTrialAvailable(){
  return !devPremium()&&!localStorage.getItem('devActivityTrialUsed_v1');
@@ -3769,7 +3775,7 @@ window.devRenderGrowthWeek=function(){
  try{done=JSON.parse(localStorage.getItem(devWeekKey(ctx)+'_done')||'{}');}catch(e){}
  const today=new Date(),start=devWeekStart(),todayIndex=Math.max(0,Math.min(6,Math.floor((today-start)/86400000)));
  root.innerHTML='<div class="card" style="margin:10px 0"><h3>🗓️ برنامه هفتگی '+devSafe(ctx.child.name||'کودک')+'</h3><p class="small muted">سن مبنا: '+ctx.age+' ماه'+(ctx.adjust?' · سن اصلاح‌شده':'')+' · روزانه دو بازی کوتاه و متنوع</p>'+
- (trial&&!paid?'<div class="notice good">دوره رایگان هفت‌روزه فعال است. این دسترسی یک‌بار برای مادر ارائه می‌شود.</div>':'')+
+ (trial&&!paid?'<div class="notice good">دوره رایگان سه‌روزه فعال است. این دسترسی یک‌بار برای مادر ارائه می‌شود.</div>':'')+
  '<div class="small muted">روزهای هفته را باز کنید؛ برای هر روز دو فعالیت پیشنهاد شده است.</div>'+
  week.map((arr,i)=>'<details '+(i===todayIndex?'open':'')+' style="border:1px solid var(--line);border-radius:12px;padding:8px;margin:8px 0"><summary><strong>'+DEV_DAYS[i]+'</strong> '+(i===todayIndex?' · امروز':'')+' <span class="small muted">('+arr.filter(g=>done[g[0]]).length+'/2 انجام‌شده)</span></summary>'+arr.map(g=>devRenderActivityCard(g,true,!!done[g[0]])).join('')+'</details>').join('')+
  '<div class="notice muted">پیشنهاد برنامه با توجه به سن و حیطه‌های ثبت‌شده در پایش تکامل اولویت‌بندی شده است؛ این برنامه جایگزین ارزیابی یا درمان تخصصی نیست.</div></div>';
@@ -3782,9 +3788,9 @@ window.renderDevelopmentGames=function(){
  if(info)info.textContent='پرونده: '+(ctx.child.name||'کودک')+' · سن مبنا: '+ctx.age+' ماه'+(ctx.adjust?' (سن اصلاح‌شده نوزاد نارس)':'')+' · بانک بازی متناسب با بازه سنی';
  if(access){
   access.innerHTML=paid?'<div class="notice good">اشتراک/بسته تکامل فعال است؛ بانک کامل و برنامه روزانه و هفتگی در دسترس است.</div>':
-   trial?'<div class="notice good">دوره آزمایشی هفت‌روزه شما فعال است.</div>':
-   available?'<div class="card" style="margin:10px 0"><h3>🎁 یک دوره کامل رایگان برای شروع</h3><p>یک برنامه هفت‌روزه متناسب با سن کودک، شامل ۱۴ فعالیت روزانه، روش اجرا، مهارت هدف، نکات ایمنی و پیوندهای تصویری/ویدئویی.</p><button class="btn" type="button" onclick="devStartFreeTrial()">شروع دوره رایگان ۷ روزه</button></div>':
-   '<div class="notice warning">دوره آزمایشی رایگان قبلاً استفاده شده است. برای برنامه کامل روزانه و هفتگی، اشتراک یا بسته بازی‌های تکاملی را فعال کنید.</div><button class="btn" type="button" onclick="devOpenGrowthStore()">مشاهده بسته‌ها و اشتراک</button>';
+   trial?'<div class="notice good">دوره آزمایشی سه‌روزه شما فعال است.</div>':
+   available?'<div class="card" style="margin:10px 0"><h3>🎁 یک دوره کامل رایگان برای شروع</h3><p>سه روز دسترسی رایگان به برنامه بازی‌های متناسب با سن کودک، روش اجرا، مهارت هدف، نکات ایمنی و پیوندهای تصویری/ویدئویی.</p><button class="btn" type="button" onclick="devStartFreeTrial()">شروع دوره رایگان ۳ روزه</button></div>':
+   '<div class="card" style="margin:10px 0"><h3>🌱 پیشنهاد برنامه یک‌ماهه متناسب با سن کودک</h3><p>برنامه یک‌ماهه بازی و فعالیت برای '+devSafe(ctx.child.name||'کودک')+'، ویژه '+ctx.age+' ماهگی؛ با بازی‌های روزانه، راهکارهای حیطه‌های نیازمند تمرین و پیگیری هفتگی.</p><p class="small muted">با تغییر سن کودک، پیشنهاد برنامه نیز بر اساس سن فعلی او به‌روزرسانی می‌شود.</p><button class="btn" type="button" onclick="devOpenGrowthStore()">مشاهده برنامه یک‌ماهه و دریافت اشتراک</button></div>';
  }
  if(week)window.devRenderGrowthWeek();
  const pool=DEV_GAME_BANK.filter(g=>g[1]===ctx.band);
