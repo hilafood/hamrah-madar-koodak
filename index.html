@@ -559,16 +559,14 @@ html{scroll-behavior:auto}
 <div aria-live="polite" class="card" id="developmentResult">
 <h3 class="v15-original-accordion-heading">نتیجه پایش</h3><p class="muted">با انتخاب پرونده کودک، پرسش‌های متناسب با سن نمایش داده می‌شوند.</p><div id="developmentRecommendations"></div>
 </div>
-<details class="v15-accordion" data-v15-group="development" id="devGamesPanel">
-<summary class="v15-accordion-summary">🎲 برنامه بازی‌های روزانه و هفتگی</summary>
-<div class="card" data-v15-accordion-done="1">
- <p class="muted">بازی‌ها بر پایه سن کودک و پنج حیطه تکامل انتخاب می‌شوند. بازی باید لذت‌بخش و بدون اجبار باشد؛ به نشانه‌های خستگی یا بی‌علاقگی کودک پاسخ دهید.</p>
- <div id="devGamesAgeInfo" class="notice muted">پس از انتخاب پرونده کودک، بازی‌های متناسب با سن نمایش داده می‌شود.</div>
- <div id="devGamesAccess"></div>
- <div id="devWeeklyPlan"></div>
- 
- <p class="small muted">تصاویر نمونه از منابع عمومی CDC و پیوندهای ویدئویی به کتابخانه رسمی نقاط عطف CDC ارجاع داده شده‌اند. بازی‌ها ابزار درمان یا آزمون تشخیصی نیستند.</p>
-</div></details>
+<section class="card" id="devGamesPanel" style="margin-top:12px">
+<h3>🎲 بازی‌ها و فعالیت‌های روزانه کودک</h3>
+<p class="muted">پس از پایش، بازی‌های متناسب با سن و حیطه‌های نیازمند تمرین در برنامه هر روز قرار می‌گیرند. برای دیدن فعالیت‌ها فقط روز موردنظر را انتخاب کنید.</p>
+<div id="devGamesAgeInfo" class="notice muted">پس از انتخاب پرونده کودک، بازی‌های متناسب با سن نمایش داده می‌شود.</div>
+<div id="devGamesAccess"></div>
+<div id="devWeeklyPlan"></div>
+<p class="small muted">تصاویر نمونه و پیوندهای ویدئویی به منابع رسمی CDC ارجاع داده شده‌اند. بازی‌ها ابزار درمان یا آزمون تشخیصی نیستند.</p>
+</section>
 <details class="v15-accordion" data-v15-group="development"><summary class="v15-accordion-summary">مبنای علمی و محدودیت:</summary><div class="card small" data-v15-accordion-done="1">
 <strong>مبنای علمی و محدودیت:</strong> پنج حیطه این پایش با حیطه‌های ASQ-3 هم‌راستا هستند: ارتباط، حرکات درشت، حرکات ظریف، حل مسئله و فردی-اجتماعی. WHO توصیه می‌کند کودک در موقعیت طبیعی مشاهده شود و نگرانی والدین درباره رشد جدی گرفته شود. ASQ-3 ابزار دارای حق نشر و نمره‌گذاری اختصاصی است؛ برای نمره رسمی و تصمیم غربالگری باید از فرم معتبر متناسب با سن و راهنمای رسمی آن توسط فرد آموزش‌دیده استفاده شود. اگر مهارتی را از دست داده، نگرانی جدی دارید یا چند مهارت را انجام نمی‌دهد، منتظر نوبت بعدی نمانید و با پزشک/کارشناس رشد مشورت کنید.
     <p><a href="https://agesandstages.com/products-pricing/asq3/" rel="noopener" target="_blank">معرفی رسمی ASQ-3</a> · <a href="https://iris.who.int/bitstream/handle/10665/382855/WHO-EURO-2025-12067-51839-79447-eng.pdf?sequence=1#page=98" rel="noopener" target="_blank">راهنمای WHO برای پایش تکامل</a></p>
@@ -3809,22 +3807,31 @@ window.devOpenGrowthStore=function(){
  if(typeof openBook==='function')openBook('asqbook');
  else if(typeof openSubscriptionModal==='function')openSubscriptionModal();
 };
+window.devSelectGrowthDay=function(index){
+ window.devSelectedGrowthDay=Math.max(0,Math.min(6,Number(index)||0));
+ window.devRenderGrowthWeek();
+};
 window.devRenderGrowthWeek=function(){
  const ctx=devGetContext();if(!ctx)return;
  const root=document.getElementById('devWeeklyPlan');if(!root)return;
  const paid=devPremium(),trial=devTrialActive(),access=paid||trial;
  if(!access){
-  root.innerHTML='<div class="notice warning">🔒 برنامه کامل روزانه و هفتگی پس از دوره آزمایشی به اشتراک نیاز دارد.</div>';
+  root.innerHTML='<div class="notice warning">🔒 پس از پایان سه روز رایگان، برای ادامه برنامه روزانه و هفتگی می‌توانید برنامه یک‌ماهه متناسب با سن کودک را دریافت کنید.</div>';
   return;
  }
  const week=devBuildWeek(ctx);let done={};
  try{done=JSON.parse(localStorage.getItem(devWeekKey(ctx)+'_done')||'{}');}catch(e){}
  const today=new Date(),start=devWeekStart(),todayIndex=Math.max(0,Math.min(6,Math.floor((today-start)/86400000)));
- root.innerHTML='<div class="card" style="margin:10px 0"><h3>🗓️ برنامه هفتگی '+devSafe(ctx.child.name||'کودک')+'</h3><p class="small muted">سن مبنا: '+ctx.age+' ماه'+(ctx.adjust?' · سن اصلاح‌شده':'')+' · روزانه دو بازی کوتاه و متنوع</p>'+
- (trial&&!paid?'<div class="notice good">دوره رایگان سه‌روزه فعال است. این دسترسی یک‌بار برای مادر ارائه می‌شود.</div>':'')+
- '<div class="small muted">روزهای هفته را باز کنید؛ برای هر روز دو فعالیت پیشنهاد شده است.</div>'+
- week.map((arr,i)=>'<details '+(i===todayIndex?'open':'')+' style="border:1px solid var(--line);border-radius:12px;padding:8px;margin:8px 0"><summary><strong>'+DEV_DAYS[i]+'</strong> '+(i===todayIndex?' · امروز':'')+' <span class="small muted">('+arr.filter(g=>done[g[0]]).length+'/2 انجام‌شده)</span></summary>'+arr.map(g=>devRenderActivityCard(g,true,!!done[g[0]])).join('')+'</details>').join('')+
- '<div class="notice muted">پیشنهاد برنامه با توجه به سن و حیطه‌های ثبت‌شده در پایش تکامل اولویت‌بندی شده است؛ این برنامه جایگزین ارزیابی یا درمان تخصصی نیست.</div></div>';
+ const selected=Number.isInteger(window.devSelectedGrowthDay)?Math.max(0,Math.min(6,window.devSelectedGrowthDay)):todayIndex;
+ const dayGames=week[selected]||[];
+ root.innerHTML='<div class="card" style="margin:10px 0"><h3>🗓️ برنامه بازی‌های '+devSafe(ctx.child.name||'کودک')+'</h3><p class="small muted">سن مبنا: '+ctx.age+' ماه'+(ctx.adjust?' · سن اصلاح‌شده':'')+' · روزانه دو فعالیت کوتاه و متنوع</p>'+
+ (trial&&!paid?'<div class="notice good">دوره رایگان سه‌روزه فعال است؛ پس از پایان آن، برنامه یک‌ماهه متناسب با سن کودک پیشنهاد می‌شود.</div>':'')+
+ '<div class="small muted">روز هفته را انتخاب کنید تا بازی‌های همان روز همین‌جا نمایش داده شود.</div>'+
+ '<div class="grid" style="grid-template-columns:repeat(4,minmax(0,1fr));gap:6px;margin:10px 0">'+
+ DEV_DAYS.map((day,i)=>'<button type="button" class="btn '+(i===selected?'':'alt')+'" style="padding:8px 3px;font-size:11px" aria-pressed="'+(i===selected)+'" onclick="devSelectGrowthDay('+i+')">'+day+(i===todayIndex?' · امروز':'')+'</button>').join('')+
+ '</div><div class="notice muted"><strong>'+DEV_DAYS[selected]+'</strong> · '+dayGames.filter(g=>done[g[0]]).length+' از ۲ فعالیت انجام‌شده</div>'+
+ dayGames.map(g=>devRenderActivityCard(g,true,!!done[g[0]])).join('')+
+ '<div class="notice muted">پیشنهادها با توجه به سن کودک و حیطه‌های ثبت‌شده در پایش تکامل اولویت‌بندی شده‌اند؛ این برنامه جایگزین ارزیابی یا درمان تخصصی نیست.</div></div>';
 };
 window.renderDevelopmentGames=function(){
  const panel=document.getElementById('devGamesPanel');if(!panel)return;
