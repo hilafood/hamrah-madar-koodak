@@ -2948,7 +2948,7 @@ function previewSubscriptionPlan(planId) {
 function openSubscriptionModal(offerId) {
   // When a specific purchasable package is requested from a locked-content banner,
   // open that exact package checkout instead of the generic subscription list.
-  if (offerId && Array.isArray(window.MAMANYAR_OFFERS) && window.MAMANYAR_OFFERS.some(x => x.id === offerId) && typeof window.openMamanyarCheckout === 'function') {
+  if (offerId && typeof MAMANYAR_OFFERS !== 'undefined' && MAMANYAR_OFFERS.some(x => x.id === offerId) && typeof window.openMamanyarCheckout === 'function') {
     window.openMamanyarCheckout(offerId);
     return;
   }
