@@ -2428,7 +2428,7 @@ function switchKitchenPanel(panelId) {
   if (panelId === 'bank') renderRecipeBank();
   if (panelId === 'snacks') { renderBiscuits(); renderAgeOrderedBabyFoods(); }
   if (panelId === 'profile') { renderAllergyProfile(); renderIntroducedProfile(); }
-  if (panelId === 'sub') renderSubscriptionPlans();
+  if (panelId === 'sub') window.renderSubscriptionPlans();
   window.scrollTo({top:0,left:0,behavior:'instant'});
   const glassPanels={start:['kpanel-start','پیشنهاد روزانه'],daily:['kpanel-daily','پیشنهاد روزانه'],menuchin:['kpanel-menuchin','منوچین'],chef:['kpanel-chef','دستیار هوشمند آشپز'],sub:['kpanel-sub','اشتراک ماماهیلا']};
   if(glassPanels[panelId])openGlassElement(glassPanels[panelId][0],glassPanels[panelId][1]);
