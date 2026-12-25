@@ -3018,66 +3018,36 @@ renderPaymentCardInfo();
 renderPantry();
 renderBiscuits();
 
-/* ================= کش شدن آفلاین (Cache API + Service Worker) ================= */
-(function initOfflineCache(){
-  const CACHE_NAME = 'hamrah-madar-koodak-v10-cache';
-  const PAGE_URL = location.href;
-
-  // کش کردن صفحه فعلی و منابع آن در Cache Storage برای دسترسی آفلاین
-  async function cacheCurrentPage(){
-    if(!('caches' in window)) return;
+/* ================= به‌روزرسانی آنلاین خودکار ================= */
+(function initAutoUpdate(){
+  if(!('serviceWorker' in navigator))return;
+  const swUrl=new URL('./sw.js',location.href);
+  let hadController=!!navigator.serviceWorker.controller;
+  let reloading=false;
+  navigator.serviceWorker.addEventListener('controllerchange',()=>{
+    if(hadController&&!reloading){reloading=true;location.reload();}
+    hadController=true;
+  });
+  window.addEventListener('load',async()=>{
     try{
-      const cache = await caches.open(CACHE_NAME);
-      const res = await fetch(PAGE_URL, {cache: 'no-store'});
-      if(res && res.ok) await cache.put(PAGE_URL, res.clone());
+      const reg=await navigator.serviceWorker.register(swUrl,{scope:'./',updateViaCache:'none'});
+      await reg.update();
+      if(reg.waiting)reg.waiting.postMessage({type:'SKIP_WAITING'});
+      reg.addEventListener('updatefound',()=>{
+        const worker=reg.installing;
+        if(!worker)return;
+        worker.addEventListener('statechange',()=>{
+          if(worker.state==='installed'&&navigator.serviceWorker.controller){
+            worker.postMessage({type:'SKIP_WAITING'});
+          }
+        });
+      });
+      // وقتی کاربر دوباره به برنامک برمی‌گردد، نسخه آنلاین بررسی می‌شود.
+      document.addEventListener('visibilitychange',()=>{
+        if(document.visibilityState==='visible')reg.update().catch(()=>{});
+      });
+      window.addEventListener('focus',()=>reg.update().catch(()=>{}));
     }catch(_){}
-  }
-
-  // ثبت Service Worker داخلی با Blob (در صورت پشتیبانی هاست/HTTPS)
-  function registerInlineSW(){
-    if(!('serviceWorker' in navigator)) return;
-    const swCode = `
-      const CACHE_NAME = '${CACHE_NAME}';
-      self.addEventListener('install', e => {
-        e.waitUntil(
-          caches.open(CACHE_NAME).then(c => c.addAll(['./']).catch(() => {}))
-        );
-        self.skipWaiting();
-      });
-      self.addEventListener('activate', e => {
-        e.waitUntil(
-          caches.keys().then(keys => Promise.all(
-            keys.filter(k => k !== CACHE_NAME).map(k => caches.delete(k))
-          ))
-        );
-        self.clients.claim();
-      });
-      self.addEventListener('fetch', e => {
-        if(e.request.method !== 'GET') return;
-        e.respondWith(
-          caches.match(e.request).then(cached => {
-            const net = fetch(e.request).then(res => {
-              if(res && res.ok){
-                const copy = res.clone();
-                caches.open(CACHE_NAME).then(c => c.put(e.request, copy)).catch(() => {});
-              }
-              return res;
-            }).catch(() => cached);
-            return cached || net;
-          })
-        );
-      });
-    `;
-    try{
-      const blob = new Blob([swCode], {type: 'application/javascript'});
-      const swUrl = URL.createObjectURL(blob);
-      navigator.serviceWorker.register(swUrl).catch(() => {});
-    }catch(_){}
-  }
-
-  window.addEventListener('load', () => {
-    cacheCurrentPage();
-    registerInlineSW();
   });
 })();
 </script>
