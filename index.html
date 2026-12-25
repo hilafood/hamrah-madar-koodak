@@ -2,6 +2,8 @@
 
 <html dir="rtl" lang="fa">
 <head>
+<link rel="manifest" href="manifest.webmanifest"/>
+<link rel="icon" type="image/svg+xml" href="assets/icons/app.svg"/>
 <meta charset="utf-8"/>
 <meta content="width=device-width,initial-scale=1" name="viewport"/>
 <meta content="#8b5cf6" name="theme-color"/>
@@ -1152,7 +1154,7 @@ function renderHomeDashboard(){
  if(month<6) focus='تمرکز امروز: پیگیری شیرخوردن، رشد و مراقبت‌های متناسب با سن؛ شروع غذای کمکی باید با بررسی آمادگی کودک انجام شود.';
  else if(month<12) focus='تمرکز امروز: ادامه شیر در کنار غذای کمکی، تنوع تدریجی غذا و توجه به بافت و ایمنی خوردن.';
  else focus='تمرکز امروز: تنوع غذایی خانواده با بافت مناسب، عادت‌های غذایی پاسخ‌گو و پیگیری رشد و تکامل.';
- host.innerHTML=`<div class="home-child-line"><strong>${escapeWhoHtml(child.name)}</strong><span class="muted">${escapeWhoHtml(ageText||`${month} ماه`)}</span></div><p>${focus}</p><div class="home-quick-links"><button class="btn alt" type="button" onclick="switchTab('development')">مهارت‌های این سن</button><button class="btn alt" type="button" onclick="switchTab('vaccine')">تقویم واکسن</button><button class="btn alt" type="button" onclick="switchTab('academy')">آموزش متناسب سن</button></div>`;
+ host.innerHTML=`<div class="home-child-line"><strong>${escapeWhoHtml(child.name)}</strong><span class="muted">${escapeWhoHtml(ageText||`${month} ماه`)}</span></div><p>${focus}</p><div class="home-quick-links"><button class="btn alt" type="button" onclick="switchTab('development')">مهارت‌های این سن</button><button class="btn alt" type="button" onclick="openVaccinePage()">فهرست واکسن‌ها</button><button class="btn alt" type="button" onclick="switchTab('academy')">آموزش متناسب سن</button></div>`;
 }
 function renderAcademyLibrary(){
  const host=$('academyLibraryList'); if(!host)return;
