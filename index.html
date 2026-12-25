@@ -20,7 +20,9 @@ body[data-theme="dark"] .tile b,body[data-theme="dark"] .h2{color:#c4b5fd}
 *{box-sizing:border-box}
 body,body *{font-family:Tahoma,Arial,sans-serif !important}
 body{zoom:var(--app-zoom,1)}
-body{margin:0;background:var(--bg);color:var(--ink);line-height:1.85}
+body{margin:0;background:var(--bg);color:var(--ink);line-height:1.85;position:relative;isolation:isolate}
+body::before{content:"";position:fixed;inset:0;z-index:-1;pointer-events:none;background-image:url("data:image/jpeg;base64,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");background-size:cover;background-position:center;background-repeat:no-repeat;opacity:.20;filter:saturate(.8) blur(1px)}
+body[data-theme="dark"]::before{opacity:.08}
 button,input,select{font:inherit}
 header{background:linear-gradient(125deg,var(--p),var(--pink));color:white;padding:22px 18px 26px;border-radius:0 0 26px 26px}
 header h1{font-size:21px;margin:0}
@@ -180,7 +182,8 @@ body[data-theme="dark"] .recipe-lock-banner{background:#2d1c12;border-color:#9a5
 .snack-recipe img{width:100%;height:auto;max-height:230px;object-fit:contain;background:#fff;border-radius:10px;display:block;margin:0 auto 8px}
 .snack-recipe ol{padding-right:20px;font-size:12px}
 .snack-recipe li{margin:3px 0}
-.table-scroll{overflow-x:auto;border:1px solid var(--line);border-radius:12px;background:var(--card);margin:8px 0}
+.vax-list-container{overflow:visible;min-height:1px;touch-action:pan-y}
+.table-scroll{max-width:100%;overflow-x:auto;overflow-y:visible;touch-action:pan-y pan-x;overscroll-behavior-x:contain;overscroll-behavior-y:auto;-webkit-overflow-scrolling:touch;border:1px solid var(--line);border-radius:12px;background:var(--card);margin:8px 0}
 .vax-table{width:100%;min-width:850px;border-collapse:collapse;font-size:11px}
 .vax-table th,.vax-table td{padding:8px 7px;border-bottom:1px solid var(--line);text-align:right;vertical-align:middle}
 .vax-table th{background:var(--bg);color:var(--ink);font-weight:bold;white-space:nowrap;position:sticky;top:0}
@@ -624,8 +627,8 @@ body[data-theme="dark"] .global-glass-head{background:rgba(32,39,53,.85)}
 <button class="btn teal no-print" id="printVaxBtn" onclick="window.print()" style="flex:0 0 auto" type="button">چاپ تقویم</button>
 </div>
 <div class="notice good" id="vaxBanner"></div>
-<button class="btn teal vax-jump-top no-print" id="vaxJumpTop" type="button" onclick="scrollToVaccineList()">↑ بازگشت به ابتدای فهرست واکسن</button><details class="v15-accordion v15-vaccine-accordion" data-v15-group="global"><summary class="v15-accordion-summary">نمایش تقویم واکسن، یادآورها و منابع</summary><div class="v15-accordion-inner"><input id="vaxDateInput" type="hidden" value=""/><div id="vaxReminderBox"></div><div class="vax-summary" id="vaxSummaryBox"></div><div class="card" id="vaxNextBox"></div><div class="card" id="vaxOptionalBox"></div><div class="card small muted" id="vaxSourceBox"></div></div></details>
-<details class="v15-accordion" data-v15-group="global"><summary class="v15-accordion-summary">نمایش فهرست واکسن‌ها</summary><div data-v15-accordion-done="1" id="vaxListBox"></div></details>
+<button class="btn teal vax-jump-top no-print" id="vaxJumpTop" type="button" onclick="scrollToVaccineList()">↑ بازگشت به ابتدای فهرست واکسن</button><details class="v15-accordion v15-vaccine-accordion" data-v15-group="global"><summary class="v15-accordion-summary">نمایش تقویم واکسن، یادآورها و منابع</summary><div class="v15-accordion-inner"><input id="vaxDateInput" type="hidden" value=""/><div id="vaxReminderBox"></div><div class="vax-summary" id="vaxSummaryBox"></div><div class="card" id="vaxNextBox"></div><div class="card small muted" id="vaxSourceBox"></div></div></details>
+<div id="vaxListBox" class="vax-list-container"></div>
 </section>
 <!-- تب شیر -->
 <section class="section" id="milk">
@@ -1113,16 +1116,8 @@ window.generateMenuchinPlan=function(){
  const slots=mealCount===2?['صبحانه:','ناهار:']:['صبحانه:','ناهار:','شام:'];
  const detailIndex=(seed+17)%picks.length;
  const menuList='<div class="menuchin-menu-list" dir="rtl" style="display:flex;flex-direction:column;gap:10px;text-align:right;line-height:1.9">'+picks.map((r,i)=>'<div class="menuchin-menu-item" dir="rtl" style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;text-align:right;line-height:1.9"><strong style="display:inline-block;white-space:nowrap;min-width:82px;flex:0 0 auto">'+slots[i]+'</strong><span dir="rtl" style="display:inline-block;flex:1 1 150px;min-width:0;overflow-wrap:anywhere;white-space:normal">'+escapeWhoHtml(r.title)+'</span><button type="button" class="btn alt menuchin-plus" aria-label="نمایش جزئیات '+slots[i]+'" onclick="toggleGlassDetails(\'menuchin-detail-'+i+'\',this)">＋</button></div><div id="menuchin-detail-'+i+'" class="glass-inline-detail hidden">'+(paid?window.renderRecipeCardHtml(r,{badge:slots[i]+' · دستور کامل'}):(i===detailIndex?window.renderRecipeCardHtml(r,{badge:'دستور رایگان امروز · '+slots[i]}):'<div class="recipe-lock-banner">جزئیات این وعده با اشتراک کامل باز می‌شود. <button class="btn alt" type="button" onclick="openSubscriptionModal()">مشاهده اشتراک</button></div>'))+'</div>').join('')+'</div>';
- let recipeHtml='';
- if(paid){
-   recipeHtml=picks.map((r,i)=>window.renderRecipeCardHtml(r,{badge:slots[i]+' · دستور کامل'})).join('');
- }else{
-   const chosen=picks[detailIndex];
-   recipeHtml='<div class="notice good small">یک دستور آماده‌سازی به‌صورت تصادفی از میان غذاهای این منو برای دسترسی رایگان نمایش داده شده است.</div>'+
-     window.renderRecipeCardHtml(chosen,{badge:'دستور رایگان امروز · '+slots[detailIndex]});
- }
- const html='<div class="notice good small"><strong>برنامه روزانه منوچین</strong> · '+(mealCount===2?'دو وعده':'سه وعده')+' متناسب با سن کودک · '+(paid?'اشتراک فعال: دستور کامل همه وعده‌ها':'نسخه رایگان: یک دستور کامل تصادفی از منو')+'</div>'+
-   menuList+recipeHtml+
+ const html='<div class="notice good small"><strong>برنامه روزانه منوچین</strong> · '+(mealCount===2?'دو وعده':'سه وعده')+' متناسب با سن کودک · '+(paid?'اشتراک فعال: جزئیات همه وعده‌ها با لمس +':'نسخه رایگان: یک دستور کامل با لمس +')+'</div>'+
+   menuList+
    '<div class="notice small">این برنامه برای امروز تنظیم شده است. مقدار و بافت غذا را با اشتها و مهارت خوردن کودک هماهنگ کنید؛ شیر مادر یا شیرخشک همچنان طبق نیاز کودک ادامه دارد.</div>';
  out.innerHTML=html;
  try{localStorage.setItem(key,JSON.stringify({date:today,ids:picks.map(r=>r.id),detailId:picks[detailIndex].id,html,updatedAt:Date.now()}));}catch(_){}
@@ -1174,12 +1169,12 @@ function renderAcademyLibrary(){
 function openUnifiedCourse(id){
  closeGlobalGlassModal();
  if(id==='milk'){switchTab('milk');return;}
+ switchTab('academy');
  if(id==='blw'){
    const list=$('academyLibraryList'),detail=$('academyBlwCourseDetail');
-   if(list) list.parentElement.style.display='none';
-   if(detail) detail.style.display='block';
+   if(list&&list.parentElement)list.parentElement.style.display='none';
+   if(detail)detail.style.display='block';
    renderAcademy();
-   window.scrollTo(0,0);
    return;
  }
  openBook(id);
@@ -1992,10 +1987,7 @@ function renderVaccineSection(){
     <a href="https://applications.emro.who.int/EMHJ/V32/03/1020-3397-2026-3203-164-171-eng.pdf" target="_blank" rel="noopener">مقاله EMHJ ۲۰۲۶</a> ·
     <a href="https://www.scribd.com/document/863078735/Immunization-Guide-Line-Final-1403" target="_blank" rel="noopener">راهنمای ایمن‌سازی ۱۴۰۳ (نسخه منتشرشده)</a><br>
     <span class="muted">توجه: نوع واکسن ترکیبی (پنج‌گانه/شش‌گانه)، وضعیت موجودی، شرایط خاص کودک و بخشنامه‌های استانی ممکن است بر اجرای دقیق نوبت اثر بگذارد. کارت واکسن و نظر مرکز خدمات جامع سلامت اولویت دارد.</span>`;
-  $('vaxOptionalBox').innerHTML=`<h4 style="margin:0 0 8px;font-size:13px">ℹ️ واکسن‌های تکمیلی یا مشروط (جدا از برنامه روتین همگانی)</h4>
-    <p class="small muted">موارد زیر برای همه کودکان به‌صورت روتین همگانی تجویز نمی‌شوند. ضرورت، سن و تعداد نوبت را پزشک یا مرکز بهداشت بر اساس شرایط کودک تعیین می‌کند.</p>
-    ${IRAN_VAX_CONDITIONAL.map(v=>`<div class="vax-card" style="margin:7px 0"><strong>${vaxEscape(v.name)}</strong><div class="small"><b>شرط دریافت:</b> ${vaxEscape(v.when)}</div><div class="small muted"><b>پیشگیری:</b> ${vaxEscape(v.disease)}</div><div class="small">${vaxEscape(v.note)}</div></div>`).join('')}`;
-  if(!c||!a){
+remove conditional vaccine render  if(!c||!a){
     $('vaxBanner').textContent=t.noChildVax;$('vaxReminderBox').innerHTML='';$('vaxSummaryBox').innerHTML='';$('vaxNextBox').innerHTML='';$('vaxListBox').innerHTML='';return;
   }
   $('vaxBanner').textContent=t.momGreeting(c.name,a.years,a.months,a.days);
