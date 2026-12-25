@@ -3625,7 +3625,7 @@ function buildDevelopmentCheck(){
  const ci=$('devCorrectedAgeInfo');if(ci)ci.textContent=ageInfo.adjust?`سن تقویمی کودک ${Math.floor(ageInfo.chronologicalMonths)} ماه است؛ با کسر ${ageInfo.weeksEarly} هفته به علت تولد در هفته ${ageInfo.gestationalWeek}، سن اصلاح‌شده ${age} ماه محاسبه شد. پرسش‌ها و بازی‌ها بر همین اساس انتخاب شدند.`:(ageInfo.child.devPremature===true?`کودک در هفته ${ageInfo.gestationalWeek} متولد شده است؛ چون سن تقویمی او به ۲۴ ماه رسیده، برای انتخاب بازه از سن تقویمی استفاده می‌شود.`:`سن مبنا برای پرسش‌ها و بازی‌ها ${age} ماه است.`);
  const panel=$('devQuestionsPanel');if(panel)panel.open=true;
  renderDevelopmentGames();
- $('developmentResult').innerHTML='<h3>نتیجه پایش</h3><p class="muted">به هر پرسش پاسخ دهید تا پیشنهاد بازی متناسب با حیطه‌های نیازمند تمرین نمایش داده شود.</p><div id="developmentRecommendations"></div>';
+ scoreDevelopment();
 }
 function scoreDevelopment(){
  const age=Math.max(0,Math.min(60,Number($('devAge')?.value||0))),band=devBand(age),result=[],answers={};
@@ -3837,13 +3837,13 @@ window.renderDevelopmentGames=function(){
  const panel=document.getElementById('devGamesPanel');if(!panel)return;
  const ctx=devGetContext(),info=document.getElementById('devGamesAgeInfo'),access=document.getElementById('devGamesAccess');
  const week=document.getElementById('devWeeklyPlan');if(!ctx){if(info)info.textContent='برای نمایش بازی‌ها، پرونده کودک، تاریخ تولد و وضعیت تولد زودرس را تکمیل کنید.';if(access)access.innerHTML='<div class="notice muted">پس از تکمیل اطلاعات تولد، بازی‌های مناسب سن کودک نمایش داده می‌شود.</div>';if(week)week.innerHTML='';return;}
- const paid=devPremium(),trial=devTrialActive(),available=devTrialAvailable(),full=paid||trial;
+ const paid=devPremium(),trial=devTrialActive(),available=devTrialAvailable(),full=paid||trial,targetMonth=Math.max(1,ctx.age);
  if(info)info.textContent='پرونده: '+(ctx.child.name||'کودک')+' · سن مبنا: '+ctx.age+' ماه'+(ctx.adjust?' (سن اصلاح‌شده نوزاد نارس)':'')+' · فعالیت‌های متناسب با بازه سنی';
  if(access){
   access.innerHTML=paid?'<div class="notice good">اشتراک/بسته تکامل فعال است؛ همه فعالیت‌ها و برنامه روزانه و هفتگی در دسترس است.</div>':
    trial?'<div class="notice good">دوره آزمایشی سه‌روزه شما فعال است.</div>':
    available?'<div class="card" style="margin:10px 0"><h3>🎁 یک دوره کامل رایگان برای شروع</h3><p>سه روز دسترسی رایگان به برنامه بازی‌های متناسب با سن کودک، روش اجرا، مهارت هدف، نکات ایمنی و پیوندهای تصویری/ویدئویی.</p><button class="btn" type="button" onclick="devStartFreeTrial()">شروع دوره رایگان ۳ روزه</button></div>':
-   '<div class="card" style="margin:10px 0"><h3>🌱 پیشنهاد برنامه یک‌ماهه متناسب با سن کودک</h3><p>برنامه یک‌ماهه بازی و فعالیت برای '+devSafe(ctx.child.name||'کودک')+'، ویژه '+ctx.age+' ماهگی؛ با بازی‌های روزانه، راهکارهای حیطه‌های نیازمند تمرین و پیگیری هفتگی.</p><p class="small muted">با تغییر سن کودک، پیشنهاد برنامه نیز بر اساس سن فعلی او به‌روزرسانی می‌شود.</p><button class="btn" type="button" onclick="devOpenGrowthStore()">مشاهده برنامه یک‌ماهه و دریافت اشتراک</button></div>';
+   '<div class="card" style="margin:10px 0"><h3>🌱 پیشنهاد برنامه یک‌ماهه متناسب با سن کودک</h3><p>برنامه یک‌ماهه بازی و فعالیت برای '+devSafe(ctx.child.name||'کودک')+'، ویژه '+targetMonth+' ماهگی؛ با بازی‌های روزانه، راهکارهای حیطه‌های نیازمند تمرین و پیگیری هفتگی.</p><p class="small muted">با تغییر سن کودک، پیشنهاد برنامه نیز بر اساس سن فعلی او به‌روزرسانی می‌شود.</p><button class="btn" type="button" onclick="devOpenGrowthStore()">مشاهده برنامه یک‌ماهه و دریافت اشتراک</button></div>';
  }
  if(week)window.devRenderGrowthWeek();
 
