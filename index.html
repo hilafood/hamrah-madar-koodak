@@ -261,8 +261,19 @@ body.vaccine-active .vax-jump-top{display:inline-flex}
 
 
 /* لوگوی ماما هیلا زیر نشان hyranai در انتهای صفحه */
-.mamahila-footer-logo{display:block;width:34px;height:54px;object-fit:contain;margin:4px auto 18px;opacity:.38;filter:grayscale(1);}
-@media(max-width:520px){.mamahila-footer-logo{width:30px;height:48px;margin:3px auto 16px;opacity:.34}}
+.mamahila-footer-logo{display:block;width:42px;height:62px;object-fit:contain;margin:4px auto 18px;opacity:.9;filter:brightness(0);}
+@media(max-width:520px){.mamahila-footer-logo{width:38px;height:56px;margin:3px auto 16px;opacity:.9}}
+body[data-theme="dark"] .mamahila-footer-logo{filter:brightness(0) invert(1);opacity:.98}
+/* کنتراست کامل نوشته‌ها در حالت شب */
+body[data-theme="dark"] .card,body[data-theme="dark"] .book,body[data-theme="dark"] .recipe-card,body[data-theme="dark"] .age-pack,body[data-theme="dark"] .sub-plan-card,body[data-theme="dark"] .academy-lesson,body[data-theme="dark"] .academy-library-item,body[data-theme="dark"] .academy-library-card,body[data-theme="dark"] .recipe-section,body[data-theme="dark"] .book-preview,body[data-theme="dark"] .v15-accordion,body[data-theme="dark"] .global-glass-body{color:var(--ink);background-color:var(--card);border-color:var(--line)}
+body[data-theme="dark"] .muted,body[data-theme="dark"] .book p,body[data-theme="dark"] .recipe-meta,body[data-theme="dark"] .academy-lesson small,body[data-theme="dark"] .academy-library-copy small{color:var(--muted)!important}
+body[data-theme="dark"] .card h2,body[data-theme="dark"] .card h3,body[data-theme="dark"] .book h3,body[data-theme="dark"] .recipe-card h3,body[data-theme="dark"] .academy-library-copy strong,body[data-theme="dark"] .v15-accordion-summary{color:var(--ink)}
+body[data-theme="dark"] .academy-hero{background:linear-gradient(135deg,#252c37,#202b32);border-color:#465268}
+body[data-theme="dark"] .academy-meta span{background:#293343;color:var(--ink);border-color:#465268}
+body[data-theme="dark"] .v15-accordion>.v15-accordion-summary{background:#252e3d;color:var(--ink)}
+body[data-theme="dark"] .v15-accordion[open]>.v15-accordion-summary{background:#29384a}
+body[data-theme="dark"] a{color:#a5c8ff}
+body[data-theme="dark"] .field,body[data-theme="dark"] input,body[data-theme="dark"] select,body[data-theme="dark"] textarea{color:var(--ink);background:#171f2b;border-color:#465268}
 </style>
 <style id="v15-enhancements-css">
 /* Version 15: compact, mobile-first accordions and inline photography */
@@ -439,10 +450,9 @@ window.addEventListener('DOMContentLoaded',function(){
 
 </div>
 <div class="muted">جنسیت هنگام ساخت پرونده کودک انتخاب می‌شود؛ رنگ‌بندی و مرجع نمودارهای رشد WHO برای هر کودک بر اساس همان انتخاب تنظیم می‌شود.</div>
-<details style="margin-top:10px"><summary><strong>مدیریت قیمت بسته‌های غذایی سنی</strong></summary>
-<p class="small muted">قیمت‌ها تا زمان تعیین توسط مدیر، خالی هستند. این تنظیم محلی است و برای فروش عمومی باید با پنل امن سرور جایگزین شود.</p>
+<details style="margin-top:10px"><summary><strong>قیمت بسته‌های غذایی سنی</strong></summary>
+<p class="small muted">قیمت‌ها ثابت و یکسان با مبلغ ثبت‌شده در سامانه پرداخت هستند.</p>
 <div class="settings" id="foodPackPriceSettings"></div>
-<button class="btn alt" onclick="saveFoodPackPrices()" type="button">ذخیره قیمت بسته‌ها</button>
 </details>
 </div></details>
 <div class="hello">
@@ -808,6 +818,7 @@ window.addEventListener('DOMContentLoaded',function(){
 <div class="book-price">۷۷٬۲۸۰ تومان</div>
 <div class="row" style="margin-top:8px">
 <button class="btn alt" onclick="openBook('picky_eater')" type="button">مشاهده نمونه</button>
+<button class="btn" onclick="openMamanyarCheckout('picky_eater')" type="button">خرید و ورود به پنجره خرید</button>
 <label class="book-select"><input onchange="toggleBookSelect('picky_eater',this.checked)" type="checkbox"/> انتخاب برای خرید</label>
 </div>
 </div>
@@ -847,7 +858,7 @@ window.addEventListener('DOMContentLoaded',function(){
  <div id="menuchinChildSummary" class="notice small">برای برنامه اختصاصی، پرونده کودک را فعال کنید.</div>
   <div class="notice small">منوچین از بانک دستورهای موجود استفاده می‌کند و دستورهای ناسازگار با سن یا حساسیت ثبت‌شده را کنار می‌گذارد. شیر مادر یا شیرخشک همچنان بخش اصلی تغذیه شیرخوار است.</div>
  <div class="row" style="gap:8px;flex-wrap:wrap"><button class="btn" type="button" onclick="generateMenuchinPlan()">دریافت برنامه رایگان امروز</button></div>
- <div id="menuchinPlanOutput" style="margin-top:12px"></div>
+ <div id="menuchinPlanOutput" style="margin-top:12px"></div><button class="btn" type="button" onclick="openMamanyarCheckout('menuchin')">خرید منوچین و ورود به پنجره خرید</button>
 </div>
 
 </div>
@@ -867,7 +878,7 @@ window.addEventListener('DOMContentLoaded',function(){
 <button class="btn" onclick="runChefAssistant()" type="button">🍽 دریافت یک پیشنهاد رایگان امروز</button>
 <button class="btn alt" onclick="clearPantrySelection()" type="button">پاک کردن انتخاب‌ها</button>
 </div>
-<div id="chefResults" style="margin-top:12px"></div>
+<div id="chefResults" style="margin-top:12px"></div><button class="btn" type="button" onclick="openMamanyarCheckout('chef')">خرید دستیار آشپز و ورود به پنجره خرید</button>
 </div>
 </div>
 <!-- ۳. بانک کامل دستورهای غذایی -->
@@ -1014,7 +1025,7 @@ window.addEventListener('DOMContentLoaded',function(){
 <span class="book-badge unlocked">راهنما</span>
 <h3>🌾 سویق کودک؛ آشنایی و روش‌های تهیه</h3>
 <p>محتوای راهنمای تصویری ماماهیلا درباره سویق غلات، حبوبات، میوه و سنجد، همراه با نکات احتیاطی مصرف کودک.</p>
-<button class="btn alt" onclick="openIranianTopic('sawiq')" type="button">مطالعه راهنمای سویق کودک</button>
+<button class="btn alt" onclick="openIranianTopic('sawiq')" type="button">مطالعه راهنمای سویق کودک</button><button class="btn" onclick="openMamanyarCheckout('sawiq_pack')" type="button">خرید بسته طب ایرانی</button>
 </div>
 <div class="book">
 <span class="book-badge unlocked">رایگان</span>
@@ -1026,7 +1037,7 @@ window.addEventListener('DOMContentLoaded',function(){
 <span class="book-badge locked">پیش‌نمایش</span>
 <h3>📈 برنامه غذایی افزایش وزن کودک</h3>
 <p>پیش‌نمایش برنامه غذایی با رویکرد طب ایرانی و تغذیه رایج؛ استفاده از برنامه باید با ارزیابی متخصص انجام شود.</p>
-<button class="btn alt" onclick="openIranianTopic('weight')" type="button">مشاهده پیش‌نمایش</button>
+<button class="btn alt" onclick="openIranianTopic('weight')" type="button">مشاهده پیش‌نمایش</button><button class="btn" onclick="openMamanyarCheckout('iranian_weight')" type="button">خرید برنامه و ورود به پنجره خرید</button>
 </div>
 <div class="notice small">برای دستورهای کامل سویق و سایر محصولات آموزشی، به فروشگاه دوره آموزشی‌ها مراجعه کنید.</div>
 </div></details>
@@ -1188,7 +1199,7 @@ function renderAcademyLibrary(){
    const b=localizedBook(raw),unlocked=verifiedEntitlements.has(b.id);
    const status=unlocked?'باز شده':'نیازمند خرید';
    const action=b.id==='blw'?`openUnifiedCourse('blw')`:`openBook('${b.id}')`;
-   return `<article class="academy-library-item"><div class="academy-library-icon">${b.icon||'📘'}</div><div class="academy-library-copy"><strong>${escapeWhoHtml(b.title)}</strong><small>${escapeWhoHtml(b.desc||'')}</small><small>${status}</small></div><button class="btn alt" type="button" onclick="${action}">مشاهده دوره</button></article>`;
+   return `<article class="academy-library-item"><div class="academy-library-icon">${b.icon||'📘'}</div><div class="academy-library-copy"><strong>${escapeWhoHtml(b.title)}</strong><small>${escapeWhoHtml(b.desc||'')}</small><small>${status}</small></div><button class="btn alt" type="button" onclick="${action}">مشاهده دوره</button><button class="btn" type="button" onclick="openMamanyarCheckout('${b.id}')">خرید و ورود به پنجره خرید</button></article>`;
  }).join('');
  const freeMilk=`<article class="academy-library-item academy-free-course"><div class="academy-library-icon">🥛</div><div class="academy-library-copy"><strong>شیردهی و تغذیه با شیر</strong><small>شیردهی مادر، شیرخشک، کاپ‌فیدینگ، دوشیدن و نگهداری شیر، تغذیه با شیشه و بهداشت وسایل</small><small><strong>کاملاً رایگان · بدون قفل خرید</strong></small></div><button class="btn alt" type="button" onclick="switchTab('milk')">ورود به دوره رایگان</button></article>`;
  host.innerHTML=freeMilk+(cards||'<p class="muted">هنوز دوره دیگری برای نمایش ثبت نشده است.</p>');
@@ -2959,7 +2970,7 @@ function renderBooksStore(){
     const sampleLabel=currentLang==='en'?'View sample':currentLang==='ar'?'عرض عينة':currentLang==='tr'?'Örneği görüntüle':'مشاهده نمونه';
     const selectLabel=currentLang==='en'?'Select to purchase':currentLang==='ar'?'اختيار للشراء':currentLang==='tr'?'Satın almak için seç':'انتخاب برای خرید';
     const priceLabel=currentLang==='en'?'Toman':currentLang==='ar'?'تومان':'تومان';
-    return `<div class="book"><span class="book-badge ${unlocked?'unlocked':'locked'}">${unlocked?openLabel:lockedLabel}</span><h3>${b.icon} ${b.title}</h3><p>${b.desc}</p><details class="book-preview"><summary>${previewLabel}</summary><ul>${preview.map(x=>`<li>${x}</li>`).join('')}</ul></details><div class="book-price">${b.price.toLocaleString(currentLang==='fa'?'fa-IR':'en-US')} ${priceLabel}</div><div class="row"><button class="btn alt" type="button" onclick="openBook('${b.id}')">${sampleLabel}</button><label class="book-select"><input type="checkbox" ${selectedBooks.has(b.id)?'checked':''} onchange="toggleBookSelect('${b.id}',this.checked)"> ${selectLabel}</label></div></div>`;
+    return `<div class="book"><span class="book-badge ${unlocked?'unlocked':'locked'}">${unlocked?openLabel:lockedLabel}</span><h3>${b.icon} ${b.title}</h3><p>${b.desc}</p><details class="book-preview"><summary>${previewLabel}</summary><ul>${preview.map(x=>`<li>${x}</li>`).join('')}</ul></details><div class="book-price">${b.price.toLocaleString(currentLang==='fa'?'fa-IR':'en-US')} ${priceLabel}</div><div class="row"><button class="btn alt" type="button" onclick="openBook('${b.id}')">${sampleLabel}</button><button class="btn" type="button" onclick="openMamanyarCheckout('${b.id}')">خرید و ورود به پنجره خرید</button><label class="book-select"><input type="checkbox" ${selectedBooks.has(b.id)?'checked':''} onchange="toggleBookSelect('${b.id}',this.checked)"> ${selectLabel}</label></div></div>`;
   }).join('');
 }
 function toggleBookSelect(id,checked){if(checked)selectedBooks.add(id);else selectedBooks.delete(id);updateCart()}
@@ -3393,7 +3404,7 @@ renderBiscuits();
     {id:'10-11',title:'۱۰ تا کمتر از ۱۲ ماهگی',min:10,max:11,desc:'غذای سفره نرم و خردشده؛ عسل همچنان ممنوع'},
     {id:'12+',title:'۱۲ ماه به بالا',min:12,max:999,desc:'غذای خانواده با اصلاح نمک، اندازه و خطر خفگی'}
   ];
-  const PACK_STORAGE='foodAgePackPrices_v1';
+  const PACK_PRICES={'6-7':100000,'8-9':220000,'10-11':260000,'12+':100000};
   let selectedPack = null;
   const ingredientDetails={
     rice:['برنج یا آرد برنج','۲ قاشق غذاخوری (حدود ۲۰ تا ۲۵ گرم)'],carrot:['هویج','۱ عدد کوچک (حدود ۵۰ گرم)'],potato:['سیب‌زمینی','نصف تا ۱ عدد کوچک (حدود ۵۰ تا ۷۰ گرم)'],
@@ -3657,7 +3668,7 @@ renderBiscuits();
   };
   function renderPackCards(){
     const box=$('foodAgePackages');if(!box)return;const m=getActiveChildAgeMonths();const active=m===null?null:packForAge(Math.floor(m));
-    box.innerHTML=AGE_PACKS.map(pack=>{const count=RECIPE_BANK.filter(r=>r.min>=pack.min&&r.min<=pack.max).length;return `<div class="age-pack ${selectedPack===pack.id||(!selectedPack&&active&&active.id===pack.id)?'active':''}"><strong>${pack.title}</strong><small>${pack.desc}<br>${count} دستور در بانک این گروه</small><button class="btn alt" type="button" onclick="selectFoodAgePack('${pack.id}')">مشاهده این بسته</button><button class="btn" type="button" onclick="buyFoodAgePack('${pack.id}')">خرید بسته سنی</button></div>`}).join('');
+    box.innerHTML=AGE_PACKS.map(pack=>{const count=RECIPE_BANK.filter(r=>r.min>=pack.min&&r.min<=pack.max).length;const price=PACK_PRICES[pack.id]||100000;return `<div class="age-pack ${selectedPack===pack.id||(!selectedPack&&active&&active.id===pack.id)?'active':''}"><strong>${pack.title}</strong><small>${pack.desc}<br>${count} دستور در بانک این گروه</small><div class="book-price">${price.toLocaleString('fa-IR')} تومان</div><button class="btn alt" type="button" onclick="selectFoodAgePack('${pack.id}')">مشاهده این بسته</button><button class="btn" type="button" onclick="buyFoodAgePack('${pack.id}')">ورود به پنجره خرید</button></div>`}).join('');
   }
   window.selectFoodAgePack=function(id){selectedPack=id;renderPackCards();renderRecipeBank();};
   window.buyFoodAgePack=function(id){if(typeof openMamanyarCheckout==='function')openMamanyarCheckout('foodpack_'+id);};
@@ -3674,9 +3685,9 @@ renderBiscuits();
   // Add purchasable age-specific catalog entries with admin-editable prices (unset until configured).
   const packProducts=AGE_PACKS.map(p=>({id:'foodpack_'+p.id,oldPrice:0,price:0,icon:'🍲',title:'بسته دستورهای غذایی '+p.title,desc:p.desc+'؛ شامل دستورهای بومی و کودک‌پسند این گروه سنی.'}));
   packProducts.forEach(x=>{if(!BOOK_CATALOG.some(b=>b.id===x.id))BOOK_CATALOG.push(x)});
-  function readPrices(){try{return JSON.parse(localStorage.getItem(PACK_STORAGE)||'{}')}catch(e){return {}}}
-  window.saveFoodPackPrices=function(){const values={};AGE_PACKS.forEach(p=>{const el=$('price_'+p.id);const v=Number(el&&el.value);if(Number.isFinite(v)&&v>0)values[p.id]=Math.round(v)});try{localStorage.setItem(PACK_STORAGE,JSON.stringify(values));AGE_PACKS.forEach(p=>{const b=BOOK_CATALOG.find(x=>x.id==='foodpack_'+p.id);b.price=values[p.id]||0;b.oldPrice=0});renderBooksStore();updateCart();showMsg('قیمت بسته‌های سنی ذخیره شد.')}catch(e){showMsg('ذخیره قیمت‌ها انجام نشد.')}};
-  function initPriceSettings(){const box=$('foodPackPriceSettings');if(!box)return;const values=readPrices();box.innerHTML=AGE_PACKS.map(p=>`<div><label>${p.title} · تومان</label><input id="price_${p.id}" class="field" type="number" min="0" step="1000" value="${values[p.id]||''}" placeholder="قیمت را وارد کنید"></div>`).join('');AGE_PACKS.forEach(p=>{const b=BOOK_CATALOG.find(x=>x.id==='foodpack_'+p.id);b.price=values[p.id]||0;});}
+  function readPrices(){return {...PACK_PRICES};}
+  window.saveFoodPackPrices=function(){showMsg('قیمت بسته‌ها در سامانه پرداخت ثبت شده و از همین مقادیر استفاده می‌شود.');};
+  function initPriceSettings(){const box=$('foodPackPriceSettings');if(!box)return;box.innerHTML=AGE_PACKS.map(p=>{const count=RECIPE_BANK.filter(r=>r.min>=p.min&&r.min<=p.max).length;return `<div><label>${p.title} · ${count} دستور</label><input class="field" type="text" readonly value="${(PACK_PRICES[p.id]||100000).toLocaleString('fa-IR')} تومان"></div>`;}).join('');AGE_PACKS.forEach(p=>{const b=BOOK_CATALOG.find(x=>x.id==='foodpack_'+p.id);if(b){b.price=PACK_PRICES[p.id]||100000;b.oldPrice=0;}});}
   const originalRenderBooks=window.renderBooksStore;
   window.renderBooksStore=function(){if(originalRenderBooks)originalRenderBooks();const list=$('bookList');if(!list)return;const items=BOOK_CATALOG.filter(b=>String(b.id).startsWith('foodpack_'));items.forEach(b=>{const node=[...list.children].find(el=>el.textContent.includes(b.title));if(node&&b.price<=0){const price=node.querySelector('.book-price');if(price)price.textContent='قیمت توسط مدیر تعیین نشده';const check=node.querySelector('input[type=checkbox]');if(check){check.disabled=true;check.title='ابتدا قیمت بسته در تنظیمات ثبت شود';}}});};
   // Package purchase is routed through the existing book receipt flow; zero-priced packs remain unselectable.
@@ -4100,10 +4111,10 @@ const MAMANYAR_OFFERS = [
   {id:'quarterly',title:'اشتراک کامل سه‌ماهه',price:799000,days:90},
   {id:'six_months',title:'اشتراک کامل شش‌ماهه',price:1399000,days:180},
   {id:'yearly',title:'اشتراک کامل یک‌ساله',price:2499000,days:365},
-  {id:'foodpack_6-7',title:'بسته غذایی ۶ تا ۷ ماهگی',price:99000,days:30},
-  {id:'foodpack_8-9',title:'بسته غذایی ۸ تا ۹ ماهگی',price:99000,days:30},
-  {id:'foodpack_10-11',title:'بسته غذایی ۱۰ تا ۱۱ ماهگی',price:99000,days:30},
-  {id:'foodpack_12+',title:'بسته غذایی ۱۲ ماه به بالا',price:99000,days:30},
+  {id:'foodpack_6-7',title:'بسته غذایی ۶ تا ۷ ماهگی · ۳۱ دستور',price:100000,days:30},
+  {id:'foodpack_8-9',title:'بسته غذایی ۸ تا ۹ ماهگی · ۶۷ دستور',price:220000,days:30},
+  {id:'foodpack_10-11',title:'بسته غذایی ۱۰ تا ۱۱ ماهگی · ۸۱ دستور',price:260000,days:30},
+  {id:'foodpack_12+',title:'بسته غذایی ۱۲ ماه به بالا · ۳۱ دستور',price:100000,days:30},
   {id:'growth',title:'بخش تکامل کودک',price:149000,days:30},
   {id:'chef',title:'دستیار هوشمند آشپز',price:199000,days:30},
   {id:'menuchin',title:'منوچین',price:149000,days:30},
