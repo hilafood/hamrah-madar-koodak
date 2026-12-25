@@ -2488,7 +2488,12 @@ window.renderRecipeCardHtml = function(r, opts = {}) {
 function toggleGlassDetails(id,button){
  const node=document.getElementById(id);if(!node)return;
  node.classList.toggle('hidden');
- if(button){const open=!node.classList.contains('hidden');button.textContent=open?'−':'＋';button.setAttribute('aria-expanded',String(open));}
+ const open=!node.classList.contains('hidden');
+ if(open&&String(id).startsWith('menuchin-detail-')){
+  const inner=node.querySelector('.recipe-detail-body');if(inner)inner.classList.remove('hidden');
+  const innerButton=node.querySelector('.recipe-plus');if(innerButton){innerButton.textContent='−';innerButton.setAttribute('aria-expanded','true');}
+ }
+ if(button){button.textContent=open?'−':'＋';button.setAttribute('aria-expanded',String(open));}
 }
 
 /* --- ۲. پیشنهاد روزانه تصادفی (۲ مورد رایگان بدون تکرار متوالی) --- */
