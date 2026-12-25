@@ -12,7 +12,7 @@ permissions:
 
 concurrency:
   group: pages
-  cancel-in-progress: true
+  cancel-in-progress: false
 
 jobs:
   build:
@@ -20,6 +20,22 @@ jobs:
     steps:
       - name: Checkout
         uses: actions/checkout@v4
+      - name: Validate application source
+        run: |
+          node - <<'NODE'
+          const fs = require('fs');
+          const html = fs.readFileSync('index.html', 'utf8');
+          const scripts = [...html.matchAll(/<script\\b[^>]*>([\\s\\S]*?)<\\/script>/gi)].map(m => m[1]).filter(s => s.trim());
+          if (!scripts.length) throw new Error('No inline JavaScript found');
+          for (const script of scripts) new Function(script);
+          JSON.parse(fs.readFileSync('manifest.webmanifest', 'utf8'));
+          for (const f of ['sw.js','assets/icons/app.svg','assets/icons/home.svg','assets/icons/health.svg','assets/icons/nutrition.svg','assets/icons/menuchin.svg','assets/icons/academy.svg']) {
+            if (!fs.existsSync(f)) throw new Error('Missing required file: ' + f);
+          }
+          if (!html.includes('function openVaccinePage()')) throw new Error('Vaccine modal entry point missing');
+          if (!html.includes('const visible=IRAN_VAX_SCHEDULE;')) throw new Error('Full vaccine schedule not enabled');
+          console.log('Source syntax, PWA manifest, vaccine flow and release assets validated.');
+          NODE
       - name: Prepare offline transfer package
         run: |
           rm -rf release
