@@ -3054,7 +3054,7 @@ renderBiscuits();
 /* ================= به‌روزرسانی آنلاین خودکار ================= */
 (function initAutoUpdate(){
   if(!('serviceWorker' in navigator))return;
-  const swUrl=new URL('./sw.js?v=20261225-3',location.href);
+  const swUrl=new URL('./sw.js?v=20261225-4',location.href);
   let hadController=!!navigator.serviceWorker.controller;
   let reloading=false;
   navigator.serviceWorker.addEventListener('controllerchange',()=>{
