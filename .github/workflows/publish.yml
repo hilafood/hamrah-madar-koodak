@@ -1,0 +1,70 @@
+name: Mamahila Publish and Release
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+concurrency:
+  group: pages
+  cancel-in-progress: false
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+      - name: Validate application source
+        run: |
+          node - <<'NODE'
+          const fs = require('fs');
+          const html = fs.readFileSync('index.html', 'utf8');
+          const scripts = [...html.matchAll(/<script\\b[^>]*>([\\s\\S]*?)<\\/script>/gi)].map(m => m[1]).filter(s => s.trim());
+          if (!scripts.length) throw new Error('No inline JavaScript found');
+          for (const script of scripts) new Function(script);
+          JSON.parse(fs.readFileSync('manifest.webmanifest', 'utf8'));
+          for (const f of ['sw.js','assets/icons/app.svg','assets/icons/home.svg','assets/icons/health.svg','assets/icons/nutrition.svg','assets/icons/menuchin.svg','assets/icons/academy.svg']) {
+            if (!fs.existsSync(f)) throw new Error('Missing required file: ' + f);
+          }
+          if (!html.includes('function openVaccinePage()')) throw new Error('Vaccine modal entry point missing');
+          if (!html.includes('const visible=IRAN_VAX_SCHEDULE;')) throw new Error('Full vaccine schedule not enabled');
+          console.log('Source syntax, PWA manifest, vaccine flow and release assets validated.');
+          NODE
+      - name: Prepare offline transfer package
+        run: |
+          rm -rf release
+          mkdir -p release/assets/icons
+          cp index.html sw.js manifest.webmanifest release/
+          cp assets/icons/*.svg release/assets/icons/
+          cd release
+          zip -r ../mamahila-release.zip .
+      - name: Upload transfer package
+        uses: actions/upload-artifact@v4
+        with:
+          name: mamahila-release
+          path: mamahila-release.zip
+          if-no-files-found: error
+          retention-days: 30
+      - name: Configure GitHub Pages
+        uses: actions/configure-pages@v5
+      - name: Upload Pages artifact
+        uses: actions/upload-pages-artifact@v3
+        with:
+          path: '.'
+
+  deploy:
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    runs-on: ubuntu-latest
+    needs: build
+    steps:
+      - name: Deploy to GitHub Pages
+        id: deployment
+        uses: actions/deploy-pages@v4
