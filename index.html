@@ -6,6 +6,9 @@
 <link rel="icon" type="image/svg+xml" href="assets/icons/app.svg"/>
 <meta charset="utf-8"/>
 <meta content="width=device-width,initial-scale=1" name="viewport"/>
+<link rel="preconnect" href="https://fonts.googleapis.com"/>
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin/>
+<link href="https://fonts.googleapis.com/css2?family=Vazirmatn:wght@100..900&display=swap" rel="stylesheet"/>
 <meta content="#8b5cf6" name="theme-color"/>
 <script src="https://developer.eitaa.com/eitaa-web-app.js"></script>
 <meta content="yes" name="apple-mobile-web-app-capable"/>
@@ -21,7 +24,7 @@ body[data-theme="dark"] .hello,body[data-theme="dark"] .tile,body[data-theme="da
 body[data-theme="dark"] .field{background:#171f2b;color:var(--ink);border-color:#465268}
 body[data-theme="dark"] .tile b,body[data-theme="dark"] .h2{color:#c4b5fd}
 *{box-sizing:border-box}
-body,body *{font-family:Tahoma,Arial,sans-serif !important}
+body,body *{font-family:var(--app-font),Tahoma,Arial,sans-serif}
 body{zoom:var(--app-zoom,1)}
 body{margin:0;background:var(--bg);color:var(--ink);line-height:1.85;position:relative;isolation:isolate}
 body::before{content:"";position:fixed;inset:0;z-index:0;pointer-events:none;background-image:url("data:image/jpeg;base64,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");background-size:cover;background-position:center;background-repeat:no-repeat;opacity:.20;filter:saturate(.8) blur(1px)}
@@ -261,8 +264,33 @@ body.vaccine-active .vax-jump-top{display:inline-flex}
 
 
 /* لوگوی ماما هیلا زیر نشان hyranai در انتهای صفحه */
-.mamahila-footer-logo{display:block;width:34px;height:54px;object-fit:contain;margin:4px auto 18px;opacity:.38;filter:grayscale(1);}
-@media(max-width:520px){.mamahila-footer-logo{width:30px;height:48px;margin:3px auto 16px;opacity:.34}}
+.mamahila-footer-logo{display:block;width:42px;height:62px;object-fit:contain;margin:4px auto 18px;opacity:.9;filter:brightness(0);}
+@media(max-width:520px){.mamahila-footer-logo{width:38px;height:56px;margin:3px auto 16px;opacity:.9}}
+body[data-theme="dark"] .mamahila-footer-logo{filter:brightness(0) invert(1);opacity:.98}
+/* کنتراست کامل نوشته‌ها در حالت شب */
+body[data-theme="dark"] .card,body[data-theme="dark"] .book,body[data-theme="dark"] .recipe-card,body[data-theme="dark"] .age-pack,body[data-theme="dark"] .sub-plan-card,body[data-theme="dark"] .academy-lesson,body[data-theme="dark"] .academy-library-item,body[data-theme="dark"] .academy-library-card,body[data-theme="dark"] .recipe-section,body[data-theme="dark"] .book-preview,body[data-theme="dark"] .v15-accordion,body[data-theme="dark"] .global-glass-body{color:var(--ink);background-color:var(--card);border-color:var(--line)}
+body[data-theme="dark"] .muted,body[data-theme="dark"] .book p,body[data-theme="dark"] .recipe-meta,body[data-theme="dark"] .academy-lesson small,body[data-theme="dark"] .academy-library-copy small{color:var(--muted)!important}
+body[data-theme="dark"] .card h2,body[data-theme="dark"] .card h3,body[data-theme="dark"] .book h3,body[data-theme="dark"] .recipe-card h3,body[data-theme="dark"] .academy-library-copy strong,body[data-theme="dark"] .v15-accordion-summary{color:var(--ink)}
+body[data-theme="dark"] .academy-hero{background:linear-gradient(135deg,#252c37,#202b32);border-color:#465268}
+body[data-theme="dark"] .academy-meta span{background:#293343;color:var(--ink);border-color:#465268}
+body[data-theme="dark"] .v15-accordion>.v15-accordion-summary{background:#252e3d;color:var(--ink)}
+body[data-theme="dark"] .v15-accordion[open]>.v15-accordion-summary{background:#29384a}
+body[data-theme="dark"] a{color:#a5c8ff}
+body[data-theme="dark"] .field,body[data-theme="dark"] input,body[data-theme="dark"] select,body[data-theme="dark"] textarea{color:var(--ink);background:#171f2b;border-color:#465268}
+
+/* کنتراست سراسری حالت شب؛ آیکون‌ها از ابتدا روشن و خوانا باشند */
+body[data-theme="dark"] *{color:#f8fafc!important}
+body[data-theme="dark"] :where(h1,h2,h3,h4,h5,h6,.h2,.tile b){color:#fef08a!important}
+body[data-theme="dark"] :where(p,span,small,label,strong,b,em,i,li,td,th,summary,h1,h2,h3,h4,h5,h6,legend,figcaption,.muted,.emoji,.academy-kicker,.recipe-meta){color:#f8fafc!important}
+body[data-theme="dark"] :where(.h2,.tile b,.card h2,.card h3,.book h3,.recipe-card h3,.academy-library-copy strong){color:#fef08a!important}
+body[data-theme="dark"] :where(button,.btn,a,.nav button,.kitchen-subnav button){color:#fff!important}
+body[data-theme="dark"] :where(.btn.alt,.record-actions button){background:#3a3154!important;color:#fff!important}
+body[data-theme="dark"] .mamahila-icon{filter:brightness(0) invert(1)!important;opacity:1!important}
+body[data-theme="dark"] .emoji img,body[data-theme="dark"] .nav img{filter:brightness(0) invert(1)!important;opacity:1!important}
+body[data-theme="dark"] input::placeholder,body[data-theme="dark"] textarea::placeholder{color:#cbd5e1!important;opacity:1}
+/* لوگوی ماما هیلا در روز تیره و در شب روشن */
+.mamahila-footer-logo{filter:brightness(0) saturate(100%)!important;opacity:1!important}
+body[data-theme="dark"] .mamahila-footer-logo{filter:brightness(0) invert(1)!important;opacity:1!important}
 </style>
 <style id="v15-enhancements-css">
 /* Version 15: compact, mobile-first accordions and inline photography */
@@ -439,11 +467,7 @@ window.addEventListener('DOMContentLoaded',function(){
 
 </div>
 <div class="muted">جنسیت هنگام ساخت پرونده کودک انتخاب می‌شود؛ رنگ‌بندی و مرجع نمودارهای رشد WHO برای هر کودک بر اساس همان انتخاب تنظیم می‌شود.</div>
-<details style="margin-top:10px"><summary><strong>مدیریت قیمت بسته‌های غذایی سنی</strong></summary>
-<p class="small muted">قیمت‌ها تا زمان تعیین توسط مدیر، خالی هستند. این تنظیم محلی است و برای فروش عمومی باید با پنل امن سرور جایگزین شود.</p>
-<div class="settings" id="foodPackPriceSettings"></div>
-<button class="btn alt" onclick="saveFoodPackPrices()" type="button">ذخیره قیمت بسته‌ها</button>
-</details>
+
 </div></details>
 <div class="hello">
   مادر جان، خوش آمدی 💗<br/>
@@ -631,7 +655,7 @@ window.addEventListener('DOMContentLoaded',function(){
 <div id="devGamesAgeInfo" class="notice muted">پس از انتخاب پرونده کودک، بازی‌های متناسب با سن نمایش داده می‌شود.</div>
 <div id="devGamesAccess"></div>
 <div id="devWeeklyPlan"></div>
-<div class="card growth-subscription-offer"><h3>🌱 برنامه کامل تکامل کودک</h3><p class="small muted">پس از سه روز استفاده رایگان، برنامه یک‌ماهه بازی‌ها و تمرین‌های متناسب با سن کودک در دسترس قرار می‌گیرد.</p><div class="row" style="align-items:center;justify-content:space-between"><strong>قیمت پیشنهادی: ۱۴۹٬۰۰۰ تومان</strong><button class="btn" type="button" onclick="openGlobalGlassModal('خرید برنامه تکامل کودک','<div class=&quot;notice good&quot;><strong>برنامه یک‌ماهه تکامل کودک</strong><p>قیمت پیشنهادی: ۱۴۹٬۰۰۰ تومان</p><p>شامل بازی‌های روزانه، راهکارهای حیطه‌های نیازمند تمرین و پیگیری هفتگی.</p><button class=&quot;btn&quot; type=&quot;button&quot; onclick=&quot;closeGlobalGlassModal();devOpenGrowthStore()&quot;>مشاهده بسته و ادامه</button></div>')">＋ خرید اشتراک</button></div><p class="small muted">این قیمت پیشنهادی است؛ فعال‌سازی واقعی اشتراک به پرداخت و تأیید امن سرور نیاز دارد.</p></div>
+<div class="card growth-subscription-offer"><h3>🌱 برنامه کامل تکامل کودک</h3><p class="small muted">پس از سه روز استفاده رایگان، برنامه یک‌ماهه بازی‌ها و تمرین‌های متناسب با سن کودک در دسترس قرار می‌گیرد.</p><div class="row" style="align-items:center;justify-content:space-between"><strong>قیمت پیشنهادی: ۱۴۹٬۰۰۰ تومان</strong><button class="btn" type="button" onclick="openMamanyarCheckout('growth')">＋ خرید اشتراک</button></div><p class="small muted">این قیمت پیشنهادی است؛ فعال‌سازی واقعی اشتراک به پرداخت و تأیید امن سرور نیاز دارد.</p></div>
 <p class="small muted">تصاویر نمونه و پیوندهای ویدئویی به منابع رسمی CDC ارجاع داده شده‌اند. بازی‌ها ابزار درمان یا آزمون تشخیصی نیستند.</p>
 </section>
 <details class="v15-accordion" data-v15-group="development"><summary class="v15-accordion-summary">مبنای علمی و محدودیت:</summary><div class="card small" data-v15-accordion-done="1">
@@ -808,6 +832,7 @@ window.addEventListener('DOMContentLoaded',function(){
 <div class="book-price">۷۷٬۲۸۰ تومان</div>
 <div class="row" style="margin-top:8px">
 <button class="btn alt" onclick="openBook('picky_eater')" type="button">مشاهده نمونه</button>
+<button class="btn" onclick="openMamanyarCheckout('picky_eater')" type="button">خرید و ورود به پنجره خرید</button>
 <label class="book-select"><input onchange="toggleBookSelect('picky_eater',this.checked)" type="checkbox"/> انتخاب برای خرید</label>
 </div>
 </div>
@@ -847,7 +872,7 @@ window.addEventListener('DOMContentLoaded',function(){
  <div id="menuchinChildSummary" class="notice small">برای برنامه اختصاصی، پرونده کودک را فعال کنید.</div>
   <div class="notice small">منوچین از بانک دستورهای موجود استفاده می‌کند و دستورهای ناسازگار با سن یا حساسیت ثبت‌شده را کنار می‌گذارد. شیر مادر یا شیرخشک همچنان بخش اصلی تغذیه شیرخوار است.</div>
  <div class="row" style="gap:8px;flex-wrap:wrap"><button class="btn" type="button" onclick="generateMenuchinPlan()">دریافت برنامه رایگان امروز</button></div>
- <div id="menuchinPlanOutput" style="margin-top:12px"></div>
+ <div id="menuchinPlanOutput" style="margin-top:12px"></div><button class="btn" type="button" onclick="openMamanyarCheckout('menuchin')">خرید منوچین و ورود به پنجره خرید</button>
 </div>
 
 </div>
@@ -867,7 +892,7 @@ window.addEventListener('DOMContentLoaded',function(){
 <button class="btn" onclick="runChefAssistant()" type="button">🍽 دریافت یک پیشنهاد رایگان امروز</button>
 <button class="btn alt" onclick="clearPantrySelection()" type="button">پاک کردن انتخاب‌ها</button>
 </div>
-<div id="chefResults" style="margin-top:12px"></div>
+<div id="chefResults" style="margin-top:12px"></div><button class="btn" type="button" onclick="openMamanyarCheckout('chef')">خرید دستیار آشپز و ورود به پنجره خرید</button>
 </div>
 </div>
 <!-- ۳. بانک کامل دستورهای غذایی -->
@@ -1014,7 +1039,7 @@ window.addEventListener('DOMContentLoaded',function(){
 <span class="book-badge unlocked">راهنما</span>
 <h3>🌾 سویق کودک؛ آشنایی و روش‌های تهیه</h3>
 <p>محتوای راهنمای تصویری ماماهیلا درباره سویق غلات، حبوبات، میوه و سنجد، همراه با نکات احتیاطی مصرف کودک.</p>
-<button class="btn alt" onclick="openIranianTopic('sawiq')" type="button">مطالعه راهنمای سویق کودک</button>
+<button class="btn alt" onclick="openIranianTopic('sawiq')" type="button">مطالعه راهنمای سویق کودک</button><button class="btn" onclick="openMamanyarCheckout('sawiq_pack')" type="button">خرید بسته طب ایرانی</button>
 </div>
 <div class="book">
 <span class="book-badge unlocked">رایگان</span>
@@ -1026,7 +1051,7 @@ window.addEventListener('DOMContentLoaded',function(){
 <span class="book-badge locked">پیش‌نمایش</span>
 <h3>📈 برنامه غذایی افزایش وزن کودک</h3>
 <p>پیش‌نمایش برنامه غذایی با رویکرد طب ایرانی و تغذیه رایج؛ استفاده از برنامه باید با ارزیابی متخصص انجام شود.</p>
-<button class="btn alt" onclick="openIranianTopic('weight')" type="button">مشاهده پیش‌نمایش</button>
+<button class="btn alt" onclick="openIranianTopic('weight')" type="button">مشاهده پیش‌نمایش</button><button class="btn" onclick="openMamanyarCheckout('iranian_weight')" type="button">خرید برنامه و ورود به پنجره خرید</button>
 </div>
 <div class="notice small">برای دستورهای کامل سویق و سایر محصولات آموزشی، به فروشگاه دوره آموزشی‌ها مراجعه کنید.</div>
 </div></details>
@@ -1116,7 +1141,7 @@ window.generateMenuchinPlan=function(){
  if(age<6){out.innerHTML='<div class="notice warning">برای کودک زیر ۶ ماه غذای جامد پیشنهاد نمی‌شود؛ شیر مادر یا شیرخشک ادامه یابد.</div>';return;}
  const now=new Date(),today=now.getFullYear()+'-'+String(now.getMonth()+1).padStart(2,'0')+'-'+String(now.getDate()).padStart(2,'0');
  const key='menuchinDaily_v6_'+activeChildId+'_'+today;
- const paid=verifiedEntitlements.has('kitchen_full')||verifiedEntitlements.has('monthly')||verifiedEntitlements.has('quarterly')||verifiedEntitlements.has('six_months');
+ const paid=verifiedEntitlements.has('kitchen_full')||verifiedEntitlements.has('monthly')||verifiedEntitlements.has('quarterly')||verifiedEntitlements.has('six_months')||verifiedEntitlements.has('menuchin');
  const mealCount=Math.floor(age)<9?2:3;
  const banks=[...(Array.isArray(KITCHEN_ACTIONABLE_RECIPES)?KITCHEN_ACTIONABLE_RECIPES:[])];
  try{if(Array.isArray(window.EXTRA_KITCHEN_RECIPES))banks.push(...window.EXTRA_KITCHEN_RECIPES);}catch(_){}
@@ -1188,7 +1213,7 @@ function renderAcademyLibrary(){
    const b=localizedBook(raw),unlocked=verifiedEntitlements.has(b.id);
    const status=unlocked?'باز شده':'نیازمند خرید';
    const action=b.id==='blw'?`openUnifiedCourse('blw')`:`openBook('${b.id}')`;
-   return `<article class="academy-library-item"><div class="academy-library-icon">${b.icon||'📘'}</div><div class="academy-library-copy"><strong>${escapeWhoHtml(b.title)}</strong><small>${escapeWhoHtml(b.desc||'')}</small><small>${status}</small></div><button class="btn alt" type="button" onclick="${action}">مشاهده دوره</button></article>`;
+   return `<article class="academy-library-item"><div class="academy-library-icon">${b.icon||'📘'}</div><div class="academy-library-copy"><strong>${escapeWhoHtml(b.title)}</strong><small>${escapeWhoHtml(b.desc||'')}</small><small>${status}</small></div><button class="btn alt" type="button" onclick="${action}">مشاهده دوره</button><button class="btn" type="button" onclick="openMamanyarCheckout('${b.id}')">خرید و ورود به پنجره خرید</button></article>`;
  }).join('');
  const freeMilk=`<article class="academy-library-item academy-free-course"><div class="academy-library-icon">🥛</div><div class="academy-library-copy"><strong>شیردهی و تغذیه با شیر</strong><small>شیردهی مادر، شیرخشک، کاپ‌فیدینگ، دوشیدن و نگهداری شیر، تغذیه با شیشه و بهداشت وسایل</small><small><strong>کاملاً رایگان · بدون قفل خرید</strong></small></div><button class="btn alt" type="button" onclick="switchTab('milk')">ورود به دوره رایگان</button></article>`;
  host.innerHTML=freeMilk+(cards||'<p class="muted">هنوز دوره دیگری برای نمایش ثبت نشده است.</p>');
@@ -2624,7 +2649,7 @@ function runChefAssistant() {
     out.innerHTML = '<div class="notice warning">ابتدا پرونده کودک را ایجاد و فعال کنید تا سن، حساسیت و مواد معرفی‌شده بررسی شوند.</div>';
     return;
   }
-  const chefUnlimited=verifiedEntitlements.has('kitchen_full')||verifiedEntitlements.has('monthly')||verifiedEntitlements.has('quarterly')||verifiedEntitlements.has('six_months');
+  const chefUnlimited=verifiedEntitlements.has('kitchen_full')||verifiedEntitlements.has('monthly')||verifiedEntitlements.has('quarterly')||verifiedEntitlements.has('six_months')||verifiedEntitlements.has('chef');
   const chefKey='chefDaily_'+activeChildId+'_'+new Date().toISOString().slice(0,10);
   let chefUsed=Number(localStorage.getItem(chefKey)||0);
   if(!chefUnlimited && chefUsed>=2){out.innerHTML='<div class="recipe-lock-banner">سهمیه رایگان دستیار آشپز امروز (۲ غذا) استفاده شده است. با اشتراک، پیشنهادهای بیشتر در دسترس است. <button type="button" class="btn alt" onclick="switchKitchenPanel(&quot;sub&quot;)">مشاهده اشتراک</button></div>';return;}
@@ -2923,19 +2948,25 @@ function previewSubscriptionPlan(planId) {
   renderRecipeBank();
   showMsg('پیش‌نمایش اشتراک فعال شد.');
 }
-function openSubscriptionModal() {
+function openSubscriptionModal(offerId) {
+  // When a specific purchasable package is requested from a locked-content banner,
+  // open that exact package checkout instead of the generic subscription list.
+  if (offerId && typeof MAMANYAR_OFFERS !== 'undefined' && MAMANYAR_OFFERS.some(x => x.id === offerId) && typeof window.openMamanyarCheckout === 'function') {
+    window.openMamanyarCheckout(offerId);
+    return;
+  }
   switchKitchenPanel('sub');
 }
 
 /* ================= فروشگاه دوره آموزشی‌ها ================= */
 const BOOK_CATALOG=[
   {id:'allergy',oldPrice:99000,price:110880,icon:'🥜',title:'شروع غذای کمکی و معرفی آلرژن‌ها',desc:'آشنایی ایمن با مواد غذایی و آلرژن‌ها'},
-  {id:'blw',oldPrice:89000,price:99680,icon:'👶',title:'تغذیه به روش BLW (ترکیبی و کودک‌محور)',desc:'آشنایی با معیارهای آمادگی، برش ایمن، بشقاب متعادل و ترکیب روش قاشقی با غذاهای انگشتی'},
+  {id:'blw',oldPrice:0,price:299000,icon:'👶',title:'تغذیه به روش BLW (ترکیبی و کودک‌محور)',desc:'آشنایی با معیارهای آمادگی، برش ایمن، بشقاب متعادل و ترکیب روش قاشقی با غذاهای انگشتی'},
   {id:'picky_eater',oldPrice:69000,price:77280,icon:'🎯',title:'راهکارهای علمی رفع بدغذایی کودک',desc:'انتخاب زمان مناسب، بازی، داستان‌سرایی، بشقاب و قاشق جذاب و مدیریت بی‌میلی بدون اجبار'},
   {id:'menu',oldPrice:119000,price:133280,icon:'🍲',title:'منوی غذای کمکی کودک',desc:'ایده و برنامه‌ریزی وعده‌های آغاز غذای کمکی'},
-  {id:'asqbook',oldPrice:169000,price:149000,icon:'🧩',title:'برنامه یک‌ماهه بازی و تکامل کودک',desc:'برنامه یک‌ماهه بازی‌ها و فعالیت‌های ایمن، متناسب با سن فعلی کودک، همراه با راهکارهای حیطه‌های نیازمند تمرین و پیگیری هفتگی'},
+  {id:'asqbook',oldPrice:0,price:315000,icon:'🧩',title:'برنامه یک‌ماهه بازی و تکامل کودک',desc:'برنامه یک‌ماهه بازی‌ها و فعالیت‌های ایمن، متناسب با سن فعلی کودک، همراه با راهکارهای حیطه‌های نیازمند تمرین و پیگیری هفتگی'},
   {id:'sawiq_pack',oldPrice:59000,price:66080,icon:'🌿',title:'بسته طب ایرانی: طرز تهیه کامل سویق کودک',desc:'دستور کامل سویق برنج، جو، گندم، سیب، حبوبات و سنجد (مصرف از ۸ ماهگی)'},
-  {id:'iranian_weight',oldPrice:89000,price:99680,icon:'📈',title:'رژیم غذایی ۷ روزه افزایش وزن کودک (طب ایرانی و رایج)',desc:'برنامه غذایی کامل صبحانه تا قبل خواب با تایید متخصصین طب ایرانی'}
+  {id:'iranian_weight',oldPrice:0,price:299000,icon:'📈',title:'رژیم غذایی ۷ روزه افزایش وزن کودک (طب ایرانی و رایج)',desc:'برنامه غذایی کامل صبحانه تا قبل خواب با تایید متخصصین طب ایرانی'}
 ];
 // قیمت‌های دوره آموزشی‌ها با افزایش پیشنهادی ۱۲٪ به‌روزرسانی شده‌اند؛ مقادیر قابل ویرایش‌اند.
 const BOOK_PREVIEW_CONTENT={
@@ -2959,7 +2990,7 @@ function renderBooksStore(){
     const sampleLabel=currentLang==='en'?'View sample':currentLang==='ar'?'عرض عينة':currentLang==='tr'?'Örneği görüntüle':'مشاهده نمونه';
     const selectLabel=currentLang==='en'?'Select to purchase':currentLang==='ar'?'اختيار للشراء':currentLang==='tr'?'Satın almak için seç':'انتخاب برای خرید';
     const priceLabel=currentLang==='en'?'Toman':currentLang==='ar'?'تومان':'تومان';
-    return `<div class="book"><span class="book-badge ${unlocked?'unlocked':'locked'}">${unlocked?openLabel:lockedLabel}</span><h3>${b.icon} ${b.title}</h3><p>${b.desc}</p><details class="book-preview"><summary>${previewLabel}</summary><ul>${preview.map(x=>`<li>${x}</li>`).join('')}</ul></details><div class="book-price">${b.price.toLocaleString(currentLang==='fa'?'fa-IR':'en-US')} ${priceLabel}</div><div class="row"><button class="btn alt" type="button" onclick="openBook('${b.id}')">${sampleLabel}</button><label class="book-select"><input type="checkbox" ${selectedBooks.has(b.id)?'checked':''} onchange="toggleBookSelect('${b.id}',this.checked)"> ${selectLabel}</label></div></div>`;
+    return `<div class="book"><span class="book-badge ${unlocked?'unlocked':'locked'}">${unlocked?openLabel:lockedLabel}</span><h3>${b.icon} ${b.title}</h3><p>${b.desc}</p><details class="book-preview"><summary>${previewLabel}</summary><ul>${preview.map(x=>`<li>${x}</li>`).join('')}</ul></details><div class="book-price">${b.price.toLocaleString(currentLang==='fa'?'fa-IR':'en-US')} ${priceLabel}</div><div class="row"><button class="btn alt" type="button" onclick="openBook('${b.id}')">${sampleLabel}</button><button class="btn" type="button" onclick="openMamanyarCheckout('${b.id}')">خرید و ورود به پنجره خرید</button><label class="book-select"><input type="checkbox" ${selectedBooks.has(b.id)?'checked':''} onchange="toggleBookSelect('${b.id}',this.checked)"> ${selectLabel}</label></div></div>`;
   }).join('');
 }
 function toggleBookSelect(id,checked){if(checked)selectedBooks.add(id);else selectedBooks.delete(id);updateCart()}
@@ -3072,7 +3103,7 @@ function openAcademyLesson(i){
 function closeAcademyLesson(){closeGlobalGlassModal();$('academyLessonViewer').style.display='none'}
 function completeAcademyLesson(){if(!academyHasAccess()){showMsg('برای ثبت پیشرفت کامل دوره، دسترسی خریداری‌شده لازم است.');return;}const done=getAcademyProgress();done.push(academyCurrentLesson);saveAcademyProgress(done);showMsg('پیشرفت درس ذخیره شد.');}
 function nextAcademyLesson(){const next=academyCurrentLesson+1;if(next>=ACADEMY_BLW_LESSONS.length){showMsg('به پایان درس‌های این دوره رسیدید.');return;}openAcademyLesson(next)}
-function buyAcademyBlw(){const product=BOOK_CATALOG.find(x=>x.id==='blw');if(!product)return;selectedBooks.add('blw');switchTab('books');renderBooksStore();updateCart();showMsg('دوره BLW به سبد خرید اضافه شد؛ پس از تأیید پرداخت، دسترسی باز می‌شود.');}
+function buyAcademyBlw(){if(typeof openMamanyarCheckout==='function')openMamanyarCheckout('blw');}
 
 
 /* لحن محاوره‌ایِ محترمانه برای متن‌های آموزشی */
@@ -3393,7 +3424,7 @@ renderBiscuits();
     {id:'10-11',title:'۱۰ تا کمتر از ۱۲ ماهگی',min:10,max:11,desc:'غذای سفره نرم و خردشده؛ عسل همچنان ممنوع'},
     {id:'12+',title:'۱۲ ماه به بالا',min:12,max:999,desc:'غذای خانواده با اصلاح نمک، اندازه و خطر خفگی'}
   ];
-  const PACK_STORAGE='foodAgePackPrices_v1';
+  const PACK_PRICES={'6-7':100000,'8-9':220000,'10-11':260000,'12+':100000};
   let selectedPack = null;
   const ingredientDetails={
     rice:['برنج یا آرد برنج','۲ قاشق غذاخوری (حدود ۲۰ تا ۲۵ گرم)'],carrot:['هویج','۱ عدد کوچک (حدود ۵۰ گرم)'],potato:['سیب‌زمینی','نصف تا ۱ عدد کوچک (حدود ۵۰ تا ۷۰ گرم)'],
@@ -3657,10 +3688,10 @@ renderBiscuits();
   };
   function renderPackCards(){
     const box=$('foodAgePackages');if(!box)return;const m=getActiveChildAgeMonths();const active=m===null?null:packForAge(Math.floor(m));
-    box.innerHTML=AGE_PACKS.map(pack=>{const count=RECIPE_BANK.filter(r=>r.min>=pack.min&&r.min<=pack.max).length;return `<div class="age-pack ${selectedPack===pack.id||(!selectedPack&&active&&active.id===pack.id)?'active':''}"><strong>${pack.title}</strong><small>${pack.desc}<br>${count} دستور در بانک این گروه</small><button class="btn alt" type="button" onclick="selectFoodAgePack('${pack.id}')">مشاهده این بسته</button><button class="btn" type="button" onclick="buyFoodAgePack('${pack.id}')">خرید بسته سنی</button></div>`}).join('');
+    box.innerHTML=AGE_PACKS.map(pack=>{const count=RECIPE_BANK.filter(r=>r.min>=pack.min&&r.min<=pack.max).length;const price=PACK_PRICES[pack.id]||100000;return `<div class="age-pack ${selectedPack===pack.id||(!selectedPack&&active&&active.id===pack.id)?'active':''}"><strong>${pack.title}</strong><small>${pack.desc}<br>${count} دستور در بانک این گروه</small><div class="book-price">${price.toLocaleString('fa-IR')} تومان</div><button class="btn alt" type="button" onclick="selectFoodAgePack('${pack.id}')">مشاهده این بسته</button><button class="btn" type="button" onclick="buyFoodAgePack('${pack.id}')">ورود به پنجره خرید</button></div>`}).join('');
   }
   window.selectFoodAgePack=function(id){selectedPack=id;renderPackCards();renderRecipeBank();};
-  window.buyFoodAgePack=function(id){const product=BOOK_CATALOG.find(x=>x.id==='foodpack_'+id);if(!product)return;if(!product.price){showMsg('قیمت این بسته هنوز تعیین نشده است؛ مدیر می‌تواند آن را در تنظیمات وارد کند.');return;}selectedBooks.add(product.id);switchTab('books');renderBooksStore();updateCart();showMsg('بسته به سبد خرید اضافه شد؛ رسید پرداخت را می‌توانید از بخش دوره آموزشی‌ها ثبت کنید.');};
+  window.buyFoodAgePack=function(id){if(typeof openMamanyarCheckout==='function')openMamanyarCheckout('foodpack_'+id);};
   window.renderRecipeBank=function(){
     renderKitchenChildSummary();const box=$('recipeBankList');if(!box)return;const q=(($('recipeSearchInput')||{}).value||'').trim().toLowerCase();const cat=(($('recipeCategoryFilter')||{}).value)||'all';const ageSafe=$('recipeAgeSafeOnly')?$('recipeAgeSafeOnly').checked:true;const m=getActiveChildAgeMonths();
     if(!activeChildId||m===null){box.innerHTML='<div class="notice warning">برای مشاهده بسته غذایی، پرونده کودک و تاریخ تولد را ثبت کنید.</div>';return;}if(m<6){box.innerHTML='<div class="notice warning">برای زیر شش ماه دستور غذای جامد نمایش داده نمی‌شود.</div>';return;}
@@ -3674,9 +3705,9 @@ renderBiscuits();
   // Add purchasable age-specific catalog entries with admin-editable prices (unset until configured).
   const packProducts=AGE_PACKS.map(p=>({id:'foodpack_'+p.id,oldPrice:0,price:0,icon:'🍲',title:'بسته دستورهای غذایی '+p.title,desc:p.desc+'؛ شامل دستورهای بومی و کودک‌پسند این گروه سنی.'}));
   packProducts.forEach(x=>{if(!BOOK_CATALOG.some(b=>b.id===x.id))BOOK_CATALOG.push(x)});
-  function readPrices(){try{return JSON.parse(localStorage.getItem(PACK_STORAGE)||'{}')}catch(e){return {}}}
-  window.saveFoodPackPrices=function(){const values={};AGE_PACKS.forEach(p=>{const el=$('price_'+p.id);const v=Number(el&&el.value);if(Number.isFinite(v)&&v>0)values[p.id]=Math.round(v)});try{localStorage.setItem(PACK_STORAGE,JSON.stringify(values));AGE_PACKS.forEach(p=>{const b=BOOK_CATALOG.find(x=>x.id==='foodpack_'+p.id);b.price=values[p.id]||0;b.oldPrice=0});renderBooksStore();updateCart();showMsg('قیمت بسته‌های سنی ذخیره شد.')}catch(e){showMsg('ذخیره قیمت‌ها انجام نشد.')}};
-  function initPriceSettings(){const box=$('foodPackPriceSettings');if(!box)return;const values=readPrices();box.innerHTML=AGE_PACKS.map(p=>`<div><label>${p.title} · تومان</label><input id="price_${p.id}" class="field" type="number" min="0" step="1000" value="${values[p.id]||''}" placeholder="قیمت را وارد کنید"></div>`).join('');AGE_PACKS.forEach(p=>{const b=BOOK_CATALOG.find(x=>x.id==='foodpack_'+p.id);b.price=values[p.id]||0;});}
+  function readPrices(){return {...PACK_PRICES};}
+  window.saveFoodPackPrices=function(){showMsg('قیمت بسته‌ها در سامانه پرداخت ثبت شده و از همین مقادیر استفاده می‌شود.');};
+  function initPriceSettings(){const box=$('foodPackPriceSettings');if(!box)return;box.innerHTML=AGE_PACKS.map(p=>{const count=RECIPE_BANK.filter(r=>r.min>=p.min&&r.min<=p.max).length;return `<div><label>${p.title} · ${count} دستور</label><input class="field" type="text" readonly value="${(PACK_PRICES[p.id]||100000).toLocaleString('fa-IR')} تومان"></div>`;}).join('');AGE_PACKS.forEach(p=>{const b=BOOK_CATALOG.find(x=>x.id==='foodpack_'+p.id);if(b){b.price=PACK_PRICES[p.id]||100000;b.oldPrice=0;}});}
   const originalRenderBooks=window.renderBooksStore;
   window.renderBooksStore=function(){if(originalRenderBooks)originalRenderBooks();const list=$('bookList');if(!list)return;const items=BOOK_CATALOG.filter(b=>String(b.id).startsWith('foodpack_'));items.forEach(b=>{const node=[...list.children].find(el=>el.textContent.includes(b.title));if(node&&b.price<=0){const price=node.querySelector('.book-price');if(price)price.textContent='قیمت توسط مدیر تعیین نشده';const check=node.querySelector('input[type=checkbox]');if(check){check.disabled=true;check.title='ابتدا قیمت بسته در تنظیمات ثبت شود';}}});};
   // Package purchase is routed through the existing book receipt flow; zero-priced packs remain unselectable.
@@ -4092,5 +4123,149 @@ try{if(window.activeChildId||typeof activeChildId!=='undefined'&&activeChildId){
 document.addEventListener('DOMContentLoaded',function(){try{if(!getChildren().length){openProfileModal();$('addChildPanel').classList.remove('hidden');}}catch(error){console.error('خطای آغاز پرونده کودک:',error);}});
 </script>
 
+
+<script>
+/* مامان‌یار: خرید اشتراک و بررسی امن دسترسی‌ها */
+const MAMANYAR_OFFERS = [
+  {id:'monthly',title:'اشتراک کامل یک‌ماهه',price:299000,days:30},
+  {id:'quarterly',title:'اشتراک کامل سه‌ماهه',price:799000,days:90},
+  {id:'six_months',title:'اشتراک کامل شش‌ماهه',price:1399000,days:180},
+  {id:'yearly',title:'اشتراک کامل یک‌ساله',price:2499000,days:365},
+  {id:'foodpack_6-7',title:'بسته غذایی ۶ تا ۷ ماهگی · ۳۱ دستور',price:100000,days:null,accessType:'permanent'},
+  {id:'foodpack_8-9',title:'بسته غذایی ۸ تا ۹ ماهگی · ۶۷ دستور',price:220000,days:null,accessType:'permanent'},
+  {id:'foodpack_10-11',title:'بسته غذایی ۱۰ تا ۱۱ ماهگی · ۸۱ دستور',price:260000,days:null,accessType:'permanent'},
+  {id:'foodpack_12+',title:'بسته غذایی ۱۲ ماه به بالا · ۳۱ دستور',price:100000,days:null,accessType:'permanent'},
+  {id:'growth',title:'بسته ۳۰ روزه تکامل کودک',price:315000,days:30},
+  {id:'chef',title:'دستیار هوشمند آشپز',price:199000,days:30},
+  {id:'menuchin',title:'منوچین',price:149000,days:30},
+  {id:'meal_plan',title:'برنامه غذا',price:149000,days:30},
+  {id:'allergy',title:'شروع غذای کمکی و معرفی آلرژن‌ها',price:110880,days:null,accessType:'permanent'},
+  {id:'blw',title:'تغذیه به روش BLW',price:299000,days:null,accessType:'permanent'},
+  {id:'picky_eater',title:'راهکارهای علمی رفع بدغذایی کودک',price:77280,days:null,accessType:'permanent'},
+  {id:'menu',title:'منوی غذای کمکی کودک',price:133280,days:null,accessType:'permanent'},
+  {id:'asqbook',title:'برنامه یک‌ماهه بازی و تکامل کودک',price:315000,days:30},
+  {id:'sawiq_pack',title:'بسته طب ایرانی: سویق کودک',price:66080,days:null,accessType:'permanent'},
+  {id:'iranian_weight',title:'رژیم غذایی ۷ روزه افزایش وزن کودک',price:299000,days:null,accessType:'permanent'}
+];
+const MAMANYAR_API_ENDPOINT = 'https://hilafood.pages.dev/api/mamanyar-subscription';
+const mamanyarMoney = n => Number(n).toLocaleString('fa-IR')+' تومان';
+window.renderSubscriptionPlans = function(){
+  const grid=$('subPlansGrid'); if(!grid)return;
+  const full=MAMANYAR_OFFERS.slice(0,4), singles=MAMANYAR_OFFERS.slice(4);
+  const card=x=>`<article class="sub-plan-card" style="text-align:right">
+    <strong>${escapeWhoHtml(x.title)}</strong>
+    <div class="sub-price">${mamanyarMoney(x.price)}</div>
+    <p class="small muted">${x.accessType==="permanent"?"دسترسی دائمی پس از تأیید پرداخت":x.days+" روز دسترسی از زمان تأیید پرداخت مدیر"}</p>
+    <button class="btn teal" type="button" onclick="openMamanyarCheckout('${x.id}')">خرید و ارسال رسید</button>
+  </article>`;
+  grid.innerHTML='<h3>💎 اشتراک کامل مامان‌یار</h3><p class="small muted">همه امکانات ویژه به‌جز دوره‌های آموزشی آکادمی</p><div class="sub-plan-grid">'+full.map(card).join('')+'</div><h3 style="margin-top:18px">🧩 خرید تکی امکانات</h3><p class="small muted">بسته‌های آموزشی و غذایی مستقل دائمی هستند؛ محصولات زمان‌دار مدت اعتبار مشخص‌شده دارند.</p><div class="sub-plan-grid">'+singles.map(card).join('')+'</div><p class="small muted">پس از بررسی رسید و تأیید مدیر، دسترسی به‌صورت خودکار فعال می‌شود.</p>';
+};
+function openMamanyarPaymentForm(items,amount,requestId){
+  const names=items.map(x=>escapeWhoHtml(x.title)).join('، ');
+  const html=`<div class="notice good"><strong>${names}</strong><br>مبلغ قابل پرداخت: <strong>${mamanyarMoney(amount)}</strong><br>بانک ملی<br><span dir="ltr">6037997385729612</span><br>به نام: مرضیه عسگری</div>
+  <label>نام و نام خانوادگی</label><input class="field" id="myPayerName" maxlength="100" placeholder="نام و نام خانوادگی"/>
+  <label>شماره تماس</label><input class="field" id="myPhone" inputmode="tel" maxlength="20" placeholder="09xxxxxxxxx"/>
+  <label>تصویر فیش پرداخت (JPG یا PNG، حداکثر ۵ مگابایت)</label><input class="field" id="myReceipt" type="file" accept="image/jpeg,image/png,image/webp"/>
+  <button class="btn" type="button" onclick="submitMamanyarPayment('${requestId}')">ارسال فیش برای بررسی مدیر</button>
+  <p class="small muted" id="myPaymentFeedback">پس از ارسال، فیش در کانال ایتای مدیریت بررسی می‌شود و اشتراک فقط بعد از تأیید شما فعال خواهد شد.</p>`;
+  openGlobalGlassModal('پرداخت کارت‌به‌کارت',html);
+}
+window.openMamanyarCheckout = function(id){
+  const offer=MAMANYAR_OFFERS.find(x=>x.id===id); if(!offer)return;
+  openMamanyarPaymentForm([offer],offer.price,id);
+};
+window.openMamanyarCartCheckout = function(){
+  const items=[...selectedBooks].map(id=>MAMANYAR_OFFERS.find(x=>x.id===id)).filter(Boolean);
+  if(!items.length){showMsg('ابتدا بسته‌های موردنظر را انتخاب کنید.');return;}
+  const sum=items.reduce((total,item)=>total+item.price,0);
+  const amount=items.length>=2?sum-Math.round(sum*.2):sum;
+  openMamanyarPaymentForm(items,amount,'books_cart');
+};
+window.submitMamanyarPayment = async function(id){
+  const file=$('myReceipt')?.files?.[0], payer=$('myPayerName')?.value.trim(), phone=$('myPhone')?.value.trim(), feedback=$('myPaymentFeedback');
+  const isCart=id==='books_cart';
+  const items=isCart?[...selectedBooks].map(key=>MAMANYAR_OFFERS.find(x=>x.id===key)).filter(Boolean):[MAMANYAR_OFFERS.find(x=>x.id===id)].filter(Boolean);
+  const fullPlan=!isCart&&['monthly','quarterly','six_months','yearly'].includes(id);
+  if(!items.length||!file||!payer||!phone){if(feedback)feedback.textContent='نام و نام خانوادگی، شماره تماس و تصویر فیش را تکمیل کنید.';return;}
+  if(file.size>5*1024*1024||!['image/jpeg','image/png','image/webp'].includes(file.type)){if(feedback)feedback.textContent='فرمت تصویر یا حجم فایل معتبر نیست.';return;}
+  if(feedback)feedback.textContent='در حال ارسال امن درخواست…';
+  const data=new FormData();
+  data.append('plan_id',fullPlan?id:'');
+  data.append('items',JSON.stringify(fullPlan?[]:items.map(x=>({id:x.id}))));
+  data.append('payer_name',payer);data.append('phone',phone);data.append('tracking_number','');data.append('receipt',file);
+  try{
+    const response=await fetch(MAMANYAR_API_ENDPOINT,{method:'POST',body:data,credentials:'omit'});
+    const result=await response.json();
+    if(!response.ok||!result.ok)throw new Error(result.error||'ارسال درخواست ناموفق بود.');
+    const keys=JSON.parse(localStorage.getItem('mamanyar_access_keys')||'[]');if(!keys.includes(result.accessKey))keys.push(result.accessKey);localStorage.setItem('mamanyar_access_keys',JSON.stringify(keys));
+    if(feedback)feedback.textContent='فیش به کانال ایتای مدیریت ارسال شد. شناسه درخواست: '+result.requestId+'؛ پس از تأیید مدیر، دسترسی فعال می‌شود.';
+    if(isCart){selectedBooks.clear();updateCart();}
+    showMsg('فیش برای بررسی مدیر ارسال شد.');
+  }catch(error){if(feedback)feedback.textContent=error.message||'خطا در ارسال درخواست.';}
+};
+async function submitPaymentRequest(){
+  if(!selectedBooks.size){showMsg('ابتدا بسته‌های موردنظر را انتخاب کنید.');return;}
+  openMamanyarCartCheckout();
+};window.refreshMamanyarEntitlements = async function(){
+  let keys=[];try{keys=JSON.parse(localStorage.getItem('mamanyar_access_keys')||'[]');}catch(_){}
+  const legacy=localStorage.getItem('mamanyar_access_key');if(legacy&&!keys.includes(legacy))keys.push(legacy);
+  if(!keys.length)return;
+  try{
+    const results=await Promise.all(keys.map(async key=>{const response=await fetch(MAMANYAR_API_ENDPOINT+'?key='+encodeURIComponent(key),{cache:'no-store',credentials:'omit'});if(!response.ok)throw new Error('وضعیت دسترسی از سرور دریافت نشد.');return response.json();}));
+    let previouslyKnown=[];
+    try{previouslyKnown=JSON.parse(localStorage.getItem('mamanyar_verified_entitlements')||'[]');}catch(_){}
+    const previous=[...new Set([...verifiedEntitlements,...previouslyKnown])];
+    const current=new Set(results.flatMap(result=>result.entitlements||[]).map(item=>item.id));
+    const expired=previous.filter(id=>!current.has(id));
+    verifiedEntitlements.clear();
+    current.forEach(id=>verifiedEntitlements.add(id));
+    localStorage.setItem('mamanyar_verified_entitlements',JSON.stringify([...current]));
+    if(expired.length&&typeof showMsg==='function')showMsg('مدت اشتراک زمان‌دار شما به پایان رسید و دسترسی مربوطه قفل شد.');
+    localStorage.setItem('mamanyar_access_keys',JSON.stringify(keys));
+    localStorage.removeItem('mamanyar_access_key');
+    if(typeof renderKitchenChildSummary==='function')renderKitchenChildSummary();
+    if(typeof renderRecipeBank==='function')renderRecipeBank();
+    if(typeof renderSubscriptionPlans==='function')renderSubscriptionPlans();
+    if(typeof renderBooksStore==='function')renderBooksStore();
+    if(typeof renderHomeDashboard==='function')renderHomeDashboard();
+  }catch(error){console.warn('دریافت وضعیت اشتراک انجام نشد',error);}
+};
+window.loadMamanyarAdminRequests = async function(){
+  const secret=$('mamanyarAdminSecret')?.value.trim(), out=$('mamanyarAdminRequests');
+  if(!secret||!out){if(out)out.textContent='رمز مدیریت را وارد کنید.';return;}
+  out.textContent='در حال دریافت درخواست‌ها…';
+  try{
+    const response=await fetch(MAMANYAR_API_ENDPOINT,{headers:{'x-admin-secret':secret},cache:'no-store',credentials:'omit'});
+    const result=await response.json();if(!response.ok)throw new Error(result.error||'دسترسی مدیر تأیید نشد.');
+    window.__mamanyarAdminSecret=secret;
+    const rows=result.requests||[];
+    out.innerHTML=rows.length?rows.map(r=>`<div class="card" style="margin:8px 0"><strong>${escapeWhoHtml(r.payer_name)}</strong><br>موبایل: ${escapeWhoHtml(r.phone)}<br>پیگیری: ${escapeWhoHtml(r.tracking_number)}<br>بسته: ${escapeWhoHtml((r.items||[]).map(x=>x.title).join('، '))}<br>مبلغ: ${mamanyarMoney(r.amount)}<br>وضعیت: ${escapeWhoHtml(r.status)}<br>تاریخ: ${escapeWhoHtml(r.created_at)}${r.status==='pending'?'<div class="row"><button class="btn" onclick="reviewMamanyarRequest(\''+r.id+'\',\'approve\')">تأیید پرداخت</button><button class="btn alt" onclick="reviewMamanyarRequest(\''+r.id+'\',\'reject\')">رد درخواست</button></div>':''}</div>`).join(''):'درخواستی ثبت نشده است.';
+  }catch(error){out.textContent=error.message||'خطا در دریافت درخواست‌ها.';}
+};
+window.reviewMamanyarRequest = async function(id,action){
+  const secret=window.__mamanyarAdminSecret;if(!secret){showMsg('ابتدا رمز مدیر را وارد کنید.');return;}
+  if(!confirm(action==='approve'?'پرداخت را بررسی کرده‌اید و از تأیید آن مطمئن هستید؟':'درخواست رد شود؟'))return;
+  try{
+    const response=await fetch(MAMANYAR_API_ENDPOINT,{method:'POST',headers:{'content-type':'application/json','x-admin-secret':secret},body:JSON.stringify({id,action}),credentials:'omit'});
+    const result=await response.json();if(!response.ok)throw new Error(result.error||'ثبت نتیجه انجام نشد.');
+    showMsg(action==='approve'?'پرداخت تأیید و دسترسی فعال شد.':'درخواست رد شد.');
+    loadMamanyarAdminRequests();
+  }catch(error){showMsg(error.message||'خطا در ثبت نتیجه.');}
+};
+document.addEventListener('DOMContentLoaded',()=>{
+  try{
+    renderSubscriptionPlans();
+    refreshMamanyarEntitlements();
+    // بررسی دوباره وضعیت اشتراک‌های زمان‌دار حتی اگر صفحه باز بماند.
+    if(!window.__mamanyarEntitlementTimer)window.__mamanyarEntitlementTimer=window.setInterval(()=>refreshMamanyarEntitlements(),60000);
+    const panel=$('salesAdminPanel');
+    if(panel&&!$('mamanyarAdminBox')){
+      const box=document.createElement('div');box.id='mamanyarAdminBox';box.className='card no-print';
+      box.innerHTML='<h3>🛡️ بررسی و تأیید پرداخت‌های مامان‌یار</h3><p class="small muted">رمز مدیریت فقط برای همین نشست استفاده می‌شود و در مرورگر ذخیره نخواهد شد.</p><label>رمز محرمانه مدیر</label><input class="field" id="mamanyarAdminSecret" type="password" autocomplete="off" placeholder="ADMIN_SECRET سرور"/><button class="btn" type="button" onclick="loadMamanyarAdminRequests()">نمایش درخواست‌ها</button><div id="mamanyarAdminRequests" class="small" style="margin-top:10px"></div>';
+      panel.querySelector('.card')?.appendChild(box);
+    }
+  }catch(error){console.warn('راه‌اندازی پرداخت مامان‌یار:',error);}
+});
+</script>
 </body>
 </html>
