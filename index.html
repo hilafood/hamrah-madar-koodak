@@ -1060,7 +1060,7 @@ function generateMenuchinPlan(){
  if(!pool.length){out.innerHTML='<div class="notice warning">فعلاً دستور کامل و سازگار با سن و حساسیت ثبت‌شده پیدا نشد. اطلاعات حساسیت پرونده را بررسی کنید.</div>';return;}
  const shuffled=[...pool];for(let i=shuffled.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[shuffled[i],shuffled[j]]=[shuffled[j],shuffled[i]];}
  const picks=shuffled.slice(0,2);
- let html='<div class="notice good small">دو پیشنهاد امروز منوچین · مستقل از انتخاب مواد دستیار آشپز و متناسب با سن و حساسیت‌های ثبت‌شده. مواد جدید را جداگانه و با فاصله مناسب معرفی کنید.</div>'+picks.map((r,i)=>card(r,{badge:'پیشنهاد منوچین '+(i+1)})).join('');
+ let html='<div class="notice good small">دو پیشنهاد امروز منوچین · مستقل از انتخاب مواد دستیار آشپز و متناسب با سن و حساسیت‌های ثبت‌شده. مواد جدید را جداگانه و با فاصله مناسب معرفی کنید.</div>'+picks.map((r,i)=>window.renderRecipeCardHtml(r,{badge:'پیشنهاد منوچین '+(i+1)})).join('');
  if(picks.length<2)html+='<div class="notice warning small">فعلاً فقط یک دستور سازگار در بانک موجود است.</div>';
  html+='<div class="notice small">این دو پیشنهاد تا پایان امروز ثابت می‌مانند؛ فردا پیشنهادهای تازه باز می‌شوند.</div>';
  out.innerHTML=html;
