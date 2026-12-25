@@ -7,6 +7,7 @@
 <meta charset="utf-8"/>
 <meta content="width=device-width,initial-scale=1" name="viewport"/>
 <meta content="#8b5cf6" name="theme-color"/>
+<script src="https://developer.eitaa.com/eitaa-web-app.js"></script>
 <meta content="yes" name="apple-mobile-web-app-capable"/>
 <meta content="default" name="apple-mobile-web-app-status-bar-style"/>
 <title>همراه هوشمند مادر و کودک - نسخه ۲۲، بازطراحی ساختاری</title>
@@ -380,6 +381,18 @@ body.glass-modal-open{overflow:hidden}#globalGlassModal .global-glass-panel{max-
 body[data-theme="dark"] #vaccine .vax-aftercare-item{background:var(--card);color:var(--ink)}body[data-theme="dark"] #vaccine .vax-aftercare-note{background:#171f2b;color:var(--ink)}
 @media(max-width:520px){.nav .mamahila-icon{width:27px;height:27px}#globalGlassModal .global-glass-panel{height:92dvh;max-height:92dvh}#globalGlassModal .global-glass-body{padding:10px 11px calc(18px + env(safe-area-inset-bottom))}#vaccine .vax-table{min-width:900px}}
 </style>
+<script id="mamahila-eitaa-bridge">
+window.addEventListener('DOMContentLoaded',function(){
+  try {
+    var webApp = window.Eitaa && window.Eitaa.WebApp;
+    if (!webApp) return;
+    if (typeof webApp.ready === 'function') webApp.ready();
+    if (typeof webApp.expand === 'function') webApp.expand();
+    if (typeof webApp.setHeaderColor === 'function') webApp.setHeaderColor('#8b5cf6');
+    if (typeof webApp.setBackgroundColor === 'function') webApp.setBackgroundColor('#f7f5fc');
+  } catch (e) { console.warn('Eitaa WebApp initialization:', e); }
+});
+</script>
 </head>
 <body>
 <header>
