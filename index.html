@@ -1051,6 +1051,9 @@ function generateMenuchinPlan(){
  if(!activeChildId || age===null){out.innerHTML='<div class="notice warning">ابتدا پرونده کودک و تاریخ تولد را ثبت و کودک را فعال کنید.</div>';return;}
  if(age<6){out.innerHTML='<div class="notice warning">برای کودک زیر ۶ ماه برنامه غذای جامد ساخته نمی‌شود؛ تغذیه با شیر مادر یا شیرخشک ادامه یابد.</div>';return;}
  if(age>24){out.innerHTML='<div class="notice warning">این برنامه‌ریز برای بازه ۶ تا ۲۴ ماه طراحی شده است.</div>';return;}
+ const dailyNow=new Date(),dailyDate=dailyNow.getFullYear()+'-'+String(dailyNow.getMonth()+1).padStart(2,'0')+'-'+String(dailyNow.getDate()).padStart(2,'0');
+ const dailyKey='menuchinDaily_v1_'+activeChildId+'_'+dailyDate;
+ try{const savedDaily=JSON.parse(localStorage.getItem(dailyKey)||'null');if(savedDaily&&savedDaily.html){out.innerHTML=savedDaily.html+'<div class="notice small">پیشنهاد امروز قبلاً ساخته شده است؛ امکان ساخت پیشنهاد تازه تا فردا وجود ندارد.</div>';return;}}catch(_){}
  const requestedDays=Math.max(2,Math.min(30,Number(($('menuchinDays')||{}).value)||2));
  const hasPlanAccess=verifiedEntitlements.has('menuchin_monthly')||verifiedEntitlements.has('menuchin_quarterly')||verifiedEntitlements.has('menuchin_six_months')||verifiedEntitlements.has('kitchen_full');
  const days=hasPlanAccess?requestedDays:2;
@@ -1069,8 +1072,15 @@ function generateMenuchinPlan(){
  html+='<p class="muted small">این برنامه نمونه و قابل تنظیم است؛ مقدار مصرف را بر اساس اشتهای کودک تعیین کنید و وعده‌ها را جایگزین شیر نکنید. برای رژیم درمانی یا اختلال رشد، نظر متخصص لازم است.</p>';
  out.innerHTML=html;
  try{localStorage.setItem('menuchinPlan_'+activeChildId,JSON.stringify({age,days,meals,html,updatedAt:Date.now()}));}catch(e){}
+ try{localStorage.setItem(dailyKey,JSON.stringify({date:dailyDate,html,age,days,meals,updatedAt:Date.now()}));}catch(e){}
 }
-function clearMenuchinPlan(){const out=$('menuchinPlanOutput');if(out)out.innerHTML='';try{if(activeChildId)localStorage.removeItem('menuchinPlan_'+activeChildId);}catch(e){}}
+function clearMenuchinPlan(){
+ const out=$('menuchinPlanOutput');if(!out)return;
+ if(!activeChildId){out.innerHTML='<div class="notice warning">ابتدا پرونده کودک را فعال کنید.</div>';return;}
+ const now=new Date(),day=now.getFullYear()+'-'+String(now.getMonth()+1).padStart(2,'0')+'-'+String(now.getDate()).padStart(2,'0');
+ try{const saved=JSON.parse(localStorage.getItem('menuchinDaily_v1_'+activeChildId+'_'+day)||'null');if(saved&&saved.html){out.innerHTML=saved.html+'<div class="notice small">این پیشنهاد روزانه قابل حذف و تولید مجدد نیست؛ فردا پیشنهاد تازه در دسترس خواهد بود.</div>';return;}}catch(_){}
+ out.innerHTML='<div class="notice small">هنوز برنامه‌ای برای امروز ساخته نشده است.</div>';
+}
 function renderMenuchinSummary(){const el=$('menuchinChildSummary');if(!el)return;const c=(typeof getChildren==='function'?getChildren():[]).find(x=>x.id===activeChildId);const age=getActiveChildAgeMonths();if(!c||age===null){el.textContent='پرونده فعالی انتخاب نشده است؛ کودک را انتخاب کنید تا سن و حساسیت‌ها لحاظ شوند.';return;}const a=getChildAllergies();const labels=(a.preset||[]).map(id=>(ALLERGY_OPTIONS.find(x=>x.id===id)||{}).label).filter(Boolean).concat(a.custom||[]);el.textContent=`کودک فعال: ${c.name} · ${Math.floor(age)} ماهه · حساسیت‌های ثبت‌شده: ${labels.join('، ')||'ثبت نشده'}`;}
 
 function renderHomeDashboard(){
@@ -3336,6 +3346,9 @@ renderBiscuits();
     const out=$('chefResults');if(!out)return;
     if(!activeChildId){out.innerHTML='<div class="notice warning">ابتدا پرونده کودک را فعال کنید.</div>';return;}
     if(!verifiedEntitlements.has('kitchen_full')){out.innerHTML='<div class="recipe-lock-banner">🔒 دسترسی نامحدود به دستیار آشپز در اشتراک کامل است. <button class="btn alt" onclick="openSubscriptionModal()">مشاهده اشتراک</button></div>';return;}
+    const dailyNow=new Date(),dailyDate=dailyNow.getFullYear()+'-'+String(dailyNow.getMonth()+1).padStart(2,'0')+'-'+String(dailyNow.getDate()).padStart(2,'0');
+    const dailyKey='chefDaily_v2_'+activeChildId+'_'+dailyDate;
+    try{const savedDaily=JSON.parse(localStorage.getItem(dailyKey)||'null');if(savedDaily&&savedDaily.html){out.innerHTML=savedDaily.html+'<div class="notice small">پیشنهاد دستیار آشپز برای امروز قبلاً دریافت شده است؛ با پاک کردن انتخاب مواد هم پیشنهاد تازه تا فردا ساخته نمی‌شود.</div>';return;}}catch(_){}
     const m=getActiveChildAgeMonths();if(m===null||m<6){out.innerHTML='<div class="notice warning">برای کودک زیر شش ماه غذای جامد پیشنهاد نمی‌شود.</div>';return;}
     if(!selectedPantry.size){out.innerHTML='<div class="notice warning">مواد موجود در خانه را انتخاب کنید.</div>';return;}
     const selected=[...selectedPantry],set=new Set(selected),intro=new Set(getChildIntroduced()),al=getChildAllergies();
@@ -3348,6 +3361,7 @@ renderBiscuits();
     if(!pool.length){const unknown=selected.filter(id=>!intro.has(id)).map(id=>(PANTRY_ITEMS.find(x=>x.id===id)||{name:id}).name);out.innerHTML=`<div class="notice warning"><strong>با مواد انتخابی فعلی دستور مناسبی پیدا نشد.</strong>${unknown.length?` ابتدا این مواد باید جداگانه معرفی و در پرونده ثبت شوند: ${escapeWhoHtml(unknown.join('، '))}.`:''}<p>هیچ دستور موجودی هم‌زمان تمام مواد ضروری را ندارد و از همه مواد انتخابی استفاده نمی‌کند. یک ماده را بردارید یا ماده سازگار دیگری اضافه کنید؛ برنامه غذای نامرتبط پیشنهاد نمی‌دهد.</p></div>`;return;}
     const sorted=[...pool].sort((a,b)=>{const aSnack=/میان.?وعده|بیسکویت|کیک|لقمه|پنکیک/.test(a.foodType),bSnack=/میان.?وعده|بیسکویت|کیک|لقمه|پنکیک/.test(b.foodType);return Number(bSnack)-Number(aSnack)});
     const top=sorted.slice(0,2);out.innerHTML=`<div class="notice good small"><strong>${top.length} دستور با تطبیق کامل ۱۰۰٪</strong> · همه مواد ضروری انتخاب شده‌اند، تمام مواد انتخابی استفاده می‌شوند و سن و حساسیت کنترل شده است.</div>`+top.map((r,i)=>card(r,{badge:'تطبیق کامل '+(i+1)})).join('');
+    try{localStorage.setItem(dailyKey,JSON.stringify({date:dailyDate,ids:top.map(r=>r.id),html:out.innerHTML,updatedAt:Date.now()}));}catch(_){}
   };
   function renderPackCards(){
     const box=$('foodAgePackages');if(!box)return;const m=getActiveChildAgeMonths();const active=m===null?null:packForAge(Math.floor(m));
