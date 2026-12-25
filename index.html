@@ -338,6 +338,11 @@ body.glass-modal-open{overflow:hidden}
 .global-glass-head strong{font-size:14px;color:var(--p)}
 .global-glass-close{flex:0 0 36px;width:36px;height:36px;border:0;border-radius:50%;background:rgba(139,92,246,.13);color:var(--p);font-size:23px;line-height:1;cursor:pointer}
 .global-glass-body{overflow-y:auto;overscroll-behavior:contain;padding:14px 16px 18px;line-height:1.9}
+.global-glass-body>.card{margin:0;box-shadow:none;border:0;background:transparent;padding:4px 2px}
+.profile-shell-hidden,.settings-shell-hidden{display:none!important}
+.header-actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}
+.header-action-btn{border:1px solid rgba(255,255,255,.48);border-radius:12px;background:rgba(255,255,255,.16);color:#fff;padding:8px 12px;font-size:12px;font-weight:bold;cursor:pointer;backdrop-filter:blur(8px)}
+.header-action-btn:active{transform:scale(.98)}
 .global-glass-body .vax-aftercare{min-width:0;max-width:none;padding:0}
 .global-glass-body .notice{white-space:normal}
 body[data-theme="dark"] .global-glass-panel{background:rgba(32,39,53,.94);color:var(--ink);border-color:rgba(255,255,255,.15)}
@@ -351,9 +356,10 @@ body[data-theme="dark"] .global-glass-head{background:rgba(32,39,53,.85)}
 <h1>🌸 همراه هوشمند مادر و کودک</h1>
 <p>نسخه همراه هوشمند مادر و کودک</p>
 <div class="global-age-banner" id="globalAgeBanner">برای نمایش نام و سن کودک، پرونده را انتخاب کنید.</div>
+<div class="header-actions"><button class="header-action-btn" type="button" onclick="openProfileModal()">👨‍👩‍👧‍👦 پرونده کودک</button><button class="header-action-btn" type="button" onclick="openSettingsModal()">⚙️ تنظیمات</button></div>
 </header>
 <main class="wrap">
-<details class="v15-accordion" data-v15-group="global"><summary class="v15-accordion-summary">👨‍👩‍👧‍👦 پرونده فرزندان</summary><div class="card no-print" data-v15-accordion-done="1" id="childManager">
+<details class="v15-accordion profile-shell-hidden" data-v15-group="global"><summary class="v15-accordion-summary">👨‍👩‍👧‍👦 پرونده فرزندان</summary><div class="card no-print" data-v15-accordion-done="1" id="childManager">
 <h3 class="v15-original-accordion-heading" style="margin:0 0 6px">👨‍👩‍👧‍👦 پرونده فرزندان</h3>
 <p class="muted" style="margin:0 0 8px">برای هر فرزند پرونده جدا بسازید و با انتخاب نام، وارد صفحه همان کودک شوید.</p>
 <div class="row">
@@ -381,7 +387,7 @@ body[data-theme="dark"] .global-glass-head{background:rgba(32,39,53,.85)}
 </div>
 <div class="muted" id="childStatus"></div>
 </div></details>
-<details class="v15-accordion" data-v15-group="global"><summary class="v15-accordion-summary">⚙️ تنظیمات برنامک</summary><div class="card no-print" id="settingsCard">
+<details class="v15-accordion settings-shell-hidden" data-v15-group="global"><summary class="v15-accordion-summary">⚙️ تنظیمات برنامک</summary><div class="card no-print" id="settingsCard">
 <h3 class="v15-original-accordion-heading" style="margin:0 0 8px">⚙️ تنظیمات برنامک</h3>
 <div class="settings">
 
@@ -415,10 +421,10 @@ body[data-theme="dark"] .global-glass-head{background:rgba(32,39,53,.85)}
 </div>
 <p class="muted">بخش موردنیاز را انتخاب کنید؛ اطلاعات و ابزارهای هر حوزه در صفحه اختصاصی خودش قرار دارد.</p>
 <div class="grid home-category-grid">
-<button class="tile" onclick="switchTab('healthHub')" type="button"><span class="emoji">💚</span><b>سلامت کودک</b><small>رشد، تکامل، واکسن و مراقبت</small></button>
-<button class="tile" onclick="switchTab('nutritionHub')" type="button"><span class="emoji">🥣</span><b>تغذیه کودک</b><small>شیر، بلع و اصول تغذیه</small></button>
-<button class="tile" onclick="switchTab('food')" type="button"><span class="emoji">🍽️</span><b>منوچین و آشپزی</b><small>برنامه غذا و پیشنهاد دستور</small></button>
-<button class="tile" onclick="switchTab('academy')" type="button"><span class="emoji">🎓</span><b>آکادمی ماماهیلا</b><small>دوره‌های آموزشی یکپارچه</small></button>
+<button class="tile" onclick="openHomeCategory('healthHub')" type="button"><span class="emoji">💚</span><b>سلامت کودک</b><small>رشد، تکامل، واکسن و مراقبت</small></button>
+<button class="tile" onclick="openHomeCategory('nutritionHub')" type="button"><span class="emoji">🥣</span><b>تغذیه کودک</b><small>شیر، بلع و اصول تغذیه</small></button>
+<button class="tile" onclick="openHomeCategory('food')" type="button"><span class="emoji">🍽️</span><b>منوچین و آشپزی</b><small>برنامه غذا و پیشنهاد دستور</small></button>
+<button class="tile" onclick="openHomeCategory('academy')" type="button"><span class="emoji">🎓</span><b>آکادمی ماماهیلا</b><small>دوره‌های آموزشی یکپارچه</small></button>
 </div>
 <div class="notice">یادآوری: اطلاعات برنامک جایگزین معاینه و توصیه پزشک یا مراقب سلامت نیست.</div>
 </section>
@@ -1155,6 +1161,7 @@ function renderAcademyLibrary(){
  host.innerHTML=freeMilk+(cards||'<p class="muted">هنوز دوره دیگری برای نمایش ثبت نشده است.</p>');
 }
 function openUnifiedCourse(id){
+ closeGlobalGlassModal();
  if(id==='milk'){switchTab('milk');return;}
  if(id==='blw'){
    const list=$('academyLibraryList'),detail=$('academyBlwCourseDetail');
@@ -1175,6 +1182,7 @@ function closeUnifiedCourse(){
 }
 
 function switchTab(name){
+  if(!document.getElementById('globalGlassModal')?.classList.contains('hidden'))closeGlobalGlassModal();
   document.querySelectorAll('.section').forEach(x=>x.classList.remove('active'));
   document.body.classList.toggle('vaccine-active',name==='vaccine');
   const sec=$(name); if(sec) sec.classList.add('active');
@@ -1189,6 +1197,31 @@ renderMamahilaRecipes(); }
   window.scrollTo(0,0);
 }
 
+function openHomeCategory(category){
+ const titles={healthHub:'سلامت کودک',nutritionHub:'تغذیه کودک',food:'منوچین و آشپزی',academy:'آکادمی ماماهیلا'};
+ const body=document.createElement('div');body.className='home-modal-options';
+ if(category==='healthHub'||category==='nutritionHub'){
+  const source=$(category)?.querySelector('.hub-grid');if(!source)return;
+  const clone=source.cloneNode(true);
+  clone.querySelectorAll('button').forEach(btn=>btn.addEventListener('click',()=>closeGlobalGlassModal()));
+  body.appendChild(clone);
+ }else if(category==='food'){
+  const nav=$('food')?.querySelector('.kitchen-subnav');if(!nav)return;
+  Array.from(nav.querySelectorAll('button[data-kpanel]')).forEach(item=>{
+   const id=item.dataset.kpanel,button=document.createElement('button');
+   button.type='button';button.className='tile';button.textContent=item.textContent.trim();
+   button.addEventListener('click',()=>{switchTab('food');switchKitchenPanel(id);closeGlobalGlassModal();});
+   body.appendChild(button);
+  });
+  body.style.display='grid';body.style.gridTemplateColumns='repeat(2,minmax(0,1fr))';body.style.gap='9px';
+ }else if(category==='academy'){
+  renderAcademyLibrary();const source=$('academyLibraryList');if(!source)return;
+  const clone=source.cloneNode(true);
+  clone.querySelectorAll('button').forEach(btn=>btn.addEventListener('click',()=>closeGlobalGlassModal()));
+  body.appendChild(clone);
+ }else return;
+ openGlobalGlassModal(titles[category],body);
+}
 function scrollToVaccineList(){
  const list=$('vaxListBox');
  if(!list)return;
@@ -1488,7 +1521,7 @@ function createChild(){
   if(!dob){showMsg('تاریخ تولد را از تقویم انتخاب کنید.');return}
   const c={id:'c'+Date.now(),name,dob,sex},a=getChildren();a.push(c);saveChildren(a);const allergyBox=document.getElementById('newChildAllergyChoices');if(allergyBox){const chosen=[...allergyBox.querySelectorAll('.kitchen-chip.selected')].map(x=>x.dataset.newallergy);const preset=chosen.filter(x=>!['none','unknown'].includes(x));const custom=(document.getElementById('newChildAllergyCustom')?.value||'').trim();localStorage.setItem('foodAllergies_'+c.id,JSON.stringify({preset,custom:custom?[custom]:[],status:chosen.includes('unknown')?'unknown':chosen.includes('none')?'none':preset.length||custom?'reported':'not_recorded'}));allergyBox.querySelectorAll('.kitchen-chip').forEach(x=>x.classList.remove('selected'));const customInput=document.getElementById('newChildAllergyCustom');if(customInput)customInput.value='';}
   $('addChildPanel').classList.add('hidden');$('newChildName').value='';$('newChildDob').value='';
-  renderChildren();activateChild(c.id);
+  renderChildren();activateChild(c.id);closeGlobalGlassModal();
 }
 function openChildEditor(){
  const c=getChildren().find(x=>x.id===activeChildId);if(!c)return;
@@ -1872,23 +1905,59 @@ function renderVaxAftercare(v){
 }
 
 
-function openVaxAftercare(id){
- const v=IRAN_VAX_SCHEDULE.find(item=>item.id===id);
- const modal=document.getElementById('globalGlassModal');
- const body=document.getElementById('globalGlassModalBody');
- const title=document.getElementById('globalGlassModalTitle');
- if(!v||!modal||!body||!title)return;
- title.textContent='مراقبت پس از واکسن';
- body.innerHTML='<div class="vax-aftercare"><p><strong>'+vaxEscape(v.name)+' · '+vaxEscape(v.dose)+'</strong></p><div class="notice muted"><strong>توضیح واکسن:</strong> '+vaxEscape(v.note)+'</div>'+renderVaxAftercare(v)+'</div>';
- modal.classList.remove('hidden');
- modal.setAttribute('aria-hidden','false');
+let glassMovedNode=null,glassPlaceholder=null;
+function restoreGlassMovedNode(){
+ if(glassMovedNode&&glassPlaceholder&&glassPlaceholder.parentNode){
+  glassPlaceholder.parentNode.insertBefore(glassMovedNode,glassPlaceholder);
+  glassPlaceholder.remove();
+ }
+ glassMovedNode=null;glassPlaceholder=null;
+}
+function openGlobalGlassModal(title,content){
+ const modal=document.getElementById('globalGlassModal'),body=document.getElementById('globalGlassModalBody'),heading=document.getElementById('globalGlassModalTitle');
+ if(!modal||!body||!heading)return;
+ const isNode=content instanceof HTMLElement;
+ if(glassMovedNode&&glassMovedNode!==content)restoreGlassMovedNode();
+ heading.textContent=title||'نمایش جزئیات';
+ if(isNode){
+  if(glassMovedNode!==content){
+   body.innerHTML='';
+   glassPlaceholder=document.createComment('جایگاه محتوای پنجره شیشه‌ای');
+   if(content.parentNode)content.parentNode.insertBefore(glassPlaceholder,content);
+   glassMovedNode=content;
+  }
+  body.appendChild(content);
+ }else{
+  if(glassMovedNode)restoreGlassMovedNode();
+  body.innerHTML=String(content||'');
+ }
+ modal.classList.remove('hidden');modal.setAttribute('aria-hidden','false');
  document.body.classList.add('glass-modal-open');
  const close=modal.querySelector('.glass-modal-close');if(close)close.focus();
+}
+function openGlassElement(id,title){
+ const node=document.getElementById(id);if(!node)return;
+ node.classList.remove('hidden');openGlobalGlassModal(title,node);
 }
 function closeGlobalGlassModal(){
  const modal=document.getElementById('globalGlassModal');if(!modal)return;
  modal.classList.add('hidden');modal.setAttribute('aria-hidden','true');
  document.body.classList.remove('glass-modal-open');
+ restoreGlassMovedNode();
+ const body=document.getElementById('globalGlassModalBody');if(body)body.innerHTML='';
+}
+function openProfileModal(){
+ const hasChildren=getChildren().length>0;
+ $('editChildPanel').classList.add('hidden');
+ if(!hasChildren)$('addChildPanel').classList.remove('hidden');
+ else $('addChildPanel').classList.add('hidden');
+ openGlassElement('childManager','پرونده فرزندان');
+}
+function openSettingsModal(){openGlassElement('settingsCard','تنظیمات برنامک');}
+function openVaxAftercare(id){
+ const v=IRAN_VAX_SCHEDULE.find(item=>item.id===id);if(!v)return;
+ const html='<div class="vax-aftercare"><p><strong>'+vaxEscape(v.name)+' · '+vaxEscape(v.dose)+'</strong></p><div class="notice muted"><strong>توضیح واکسن:</strong> '+vaxEscape(v.note)+'</div>'+renderVaxAftercare(v)+'</div>';
+ openGlobalGlassModal('مراقبت پس از واکسن',html);
 }
 document.addEventListener('keydown',function(event){
  if(event.key==='Escape')closeGlobalGlassModal();
@@ -2133,8 +2202,6 @@ function openIranianTopic(topic){
         <li>از افزودن شکر، نمک یا شیرین‌کننده به غذای کودک خودداری کنید.</li>
         <li>تفت‌دادن خانگی به‌تنهایی ایمنی میکروبی یا ماندگاری طولانی را تضمین نمی‌کند؛ مواد اولیه سالم، خشک‌بودن کامل و نگهداری بهداشتی ضروری است.</li>
       </ul></div>
-      <p class="small muted">ادعاهای کلی درباره تقویت ایمنی، بهبود گوارش یا افزایش رشد که در تصویر آموزشی آمده‌اند، به‌معنای اثر قطعی یا درمانی برای همه کودکان نیستند.</p>
-      <p class="small muted">منبع محتوای دستورها: فایل تصویری «سویق کودک» بارگذاری‌شده در این گفتگو، صفحات ۱ تا ۸.</p>
     `;
   } else if(topic==='wheatpuff'){
     content.innerHTML=`<h3>🌾 طرز تهیه پفک گندم خانگی (سالم و بدون روغن مضر)</h3>
@@ -2880,6 +2947,7 @@ async function submitPaymentRequest(){
   }catch(err){$('paymentStatus').innerHTML='<div class="notice warning">ارسال رسید ناموفق بود. اتصال سرویس پرداخت و نشانی API را بررسی کنید؛ هیچ بسته‌ای باز نشده است.</div>';}
 }
 function openBook(id){
+  closeGlobalGlassModal();
   const raw=BOOK_CATALOG.find(x=>x.id===id);if(!raw)return;const b=localizedBook(raw);
   if(!$('books').classList.contains('active')) switchTab('books');
   $('bookList').style.display='none';$('bookViewer').style.display='block';
@@ -2889,8 +2957,9 @@ function openBook(id){
   const heading=currentLang==='en'?'What is included in this package?':currentLang==='ar'?'ماذا ستجد في هذه الباقة؟':currentLang==='tr'?'Bu pakette neler var?':'در این بسته چه می‌خوانید؟';
   const print=currentLang==='en'?'Print / Save PDF':currentLang==='ar'?'طباعة / حفظ PDF':currentLang==='tr'?'Yazdır / PDF kaydet':'چاپ / ذخیره PDF';
   $('bookContent').innerHTML=`<h2>${b.icon} ${b.title}</h2><div class="notice ${unlocked?'good':'warning'}">${notice}</div><p>${b.desc}</p><h3>${heading}</h3><ul>${preview.map(x=>`<li>${x}</li>`).join('')}</ul><div class="row no-print"><button class="btn teal" type="button" onclick="window.print()">${print}</button></div>`;
+  openGlobalGlassModal(b.title,$('bookViewer'));
 }
-function closeBook(){$('bookViewer').style.display='none';$('bookList').style.display='block'}
+function closeBook(){closeGlobalGlassModal();$('bookViewer').style.display='none';$('bookList').style.display='block'}
 
 /* ================= آکادمی تعاملی ماماهیلا: دوره BLW =================
    ساختار و متن درس‌ها از دوره آموزشی BLW ماماهیلا (۱۴ صفحه، صفحات ۲ تا ۱۲)
@@ -2929,8 +2998,18 @@ function renderAcademy(){
  $('academyProgressBar').style.width=(done.length/ACADEMY_BLW_LESSONS.length*100)+'%';
  list.innerHTML=ACADEMY_BLW_LESSONS.map((l,i)=>{const locked=!access&&i!==0,completed=done.includes(i);return `<div class="academy-lesson ${locked?'locked':''} ${completed?'done':''}"><span class="lesson-num">${completed?'✓':i+1}</span><div class="lesson-info"><strong>${escapeWhoHtml(l.title)}</strong><small>${escapeWhoHtml(l.summary)}</small></div><button class="btn ${locked?'alt':''}" type="button" onclick="openAcademyLesson(${i})">${locked?'🔒 قفل':completed?'مرور درس':'ورود'}</button></div>`}).join('');
 }
-function openAcademyLesson(i){const lesson=ACADEMY_BLW_LESSONS[i];if(!lesson)return;if(!academyHasAccess()&&i!==0){showMsg('این درس پس از خرید و تأیید دسترسی باز می‌شود.');return;}academyCurrentLesson=i;$('academyLessonViewer').style.display='block';$('academyLessonNumber').textContent=`درس ${i+1} از ${ACADEMY_BLW_LESSONS.length}`;$('academyLessonTitle').textContent=lesson.title;const lessonBody=lesson.body.replace(/<h4[^>]*>\s*منابع[\s\S]*$/i,'');$('academyLessonBody').innerHTML=lessonBody;$('academyLessonSource').textContent='';$('academyCompleteBtn').style.display=academyHasAccess()?'inline-block':'none';$('academyLessonViewer').scrollIntoView({behavior:'smooth',block:'start'});}
-function closeAcademyLesson(){$('academyLessonViewer').style.display='none'}
+function openAcademyLesson(i){
+ const lesson=ACADEMY_BLW_LESSONS[i];if(!lesson)return;
+ if(!academyHasAccess()&&i!==0){showMsg('این درس پس از خرید و تأیید دسترسی باز می‌شود.');return;}
+ academyCurrentLesson=i;$('academyLessonViewer').style.display='block';
+ $('academyLessonNumber').textContent='درس '+(i+1)+' از '+ACADEMY_BLW_LESSONS.length;
+ $('academyLessonTitle').textContent=lesson.title;
+ const lessonBody=lesson.body.replace(/<h4[^>]*>\s*منابع[\s\S]*$/i,'');
+ $('academyLessonBody').innerHTML=lessonBody;$('academyLessonSource').textContent='';
+ $('academyCompleteBtn').style.display=academyHasAccess()?'inline-block':'none';
+ openGlobalGlassModal(lesson.title,$('academyLessonViewer'));
+}
+function closeAcademyLesson(){closeGlobalGlassModal();$('academyLessonViewer').style.display='none'}
 function completeAcademyLesson(){if(!academyHasAccess()){showMsg('برای ثبت پیشرفت کامل دوره، دسترسی خریداری‌شده لازم است.');return;}const done=getAcademyProgress();done.push(academyCurrentLesson);saveAcademyProgress(done);showMsg('پیشرفت درس ذخیره شد.');}
 function nextAcademyLesson(){const next=academyCurrentLesson+1;if(next>=ACADEMY_BLW_LESSONS.length){showMsg('به پایان درس‌های این دوره رسیدید.');return;}openAcademyLesson(next)}
 function buyAcademyBlw(){const product=BOOK_CATALOG.find(x=>x.id==='blw');if(!product)return;selectedBooks.add('blw');switchTab('books');renderBooksStore();updateCart();showMsg('دوره BLW به سبد خرید اضافه شد؛ پس از تأیید پرداخت، دسترسی باز می‌شود.');}
@@ -3864,14 +3943,20 @@ window.devRenderGrowthWeek=function(){
  const week=devBuildWeek(ctx);let done={};
  try{done=JSON.parse(localStorage.getItem(devWeekKey(ctx)+'_done')||'{}');}catch(e){}
  const today=new Date(),start=devWeekStart(),todayIndex=Math.max(0,Math.min(6,Math.floor((today-start)/86400000)));
- const selected=Number.isInteger(window.devSelectedGrowthDay)?Math.max(0,Math.min(6,window.devSelectedGrowthDay)):todayIndex;
+ const trialState=devTrialState(),isFreeTrial=trial&&!paid;
+ const trialStart=trialState?new Date(Number(trialState.started)):today;
+ const trialStartIndex=(trialStart.getDay()+1)%7;
+ const allowedDays=isFreeTrial?[0,1,2].map(offset=>(trialStartIndex+offset)%7):[0,1,2,3,4,5,6];
+ let selected=Number.isInteger(window.devSelectedGrowthDay)?Math.max(0,Math.min(6,window.devSelectedGrowthDay)):todayIndex;
+ if(!allowedDays.includes(selected))selected=allowedDays.includes(todayIndex)?todayIndex:allowedDays[0];
+ window.devSelectedGrowthDay=selected;
  const dayGames=week[selected]||[];
+ const dayButtons=allowedDays.map(i=>'<button type="button" class="btn '+(i===selected?'':'alt')+'" style="padding:8px 5px;font-size:11px" aria-pressed="'+(i===selected)+'" onclick="devSelectGrowthDay('+i+')">'+DEV_DAYS[i]+(i===todayIndex?' · امروز':'')+'</button>').join('');
  root.innerHTML='<div class="card" style="margin:10px 0"><h3>🗓️ برنامه بازی‌های '+devSafe(ctx.child.name||'کودک')+'</h3><p class="small muted">سن مبنا: '+ctx.age+' ماه'+(ctx.adjust?' · سن اصلاح‌شده':'')+' · روزانه دو فعالیت کوتاه و متنوع</p>'+
- (trial&&!paid?'<div class="notice good">دوره رایگان سه‌روزه فعال است؛ پس از پایان آن، برنامه یک‌ماهه متناسب با سن کودک پیشنهاد می‌شود.</div>':'')+
- '<div class="small muted">روز هفته را انتخاب کنید تا بازی‌های همان روز همین‌جا نمایش داده شود.</div>'+
- '<div class="grid" style="grid-template-columns:repeat(4,minmax(0,1fr));gap:6px;margin:10px 0">'+
- DEV_DAYS.map((day,i)=>'<button type="button" class="btn '+(i===selected?'':'alt')+'" style="padding:8px 3px;font-size:11px" aria-pressed="'+(i===selected)+'" onclick="devSelectGrowthDay('+i+')">'+day+(i===todayIndex?' · امروز':'')+'</button>').join('')+
- '</div><div class="notice muted"><strong>'+DEV_DAYS[selected]+'</strong> · '+dayGames.filter(g=>done[g[0]]).length+' از ۲ فعالیت انجام‌شده</div>'+
+ (isFreeTrial?'<div class="notice good">دوره رایگان سه‌روزه فعال است؛ در این دوره فقط سه روز نخست برنامه در دسترس است.</div>':'')+
+ '<div class="small muted">روز موردنظر را انتخاب کنید تا بازی‌های همان روز نمایش داده شود.</div>'+
+ '<div class="grid" style="grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;margin:10px 0">'+dayButtons+'</div>'+
+ '<div class="notice muted"><strong>'+DEV_DAYS[selected]+'</strong> · '+dayGames.filter(g=>done[g[0]]).length+' از ۲ فعالیت انجام‌شده</div>'+
  dayGames.map(g=>devRenderActivityCard(g,true,!!done[g[0]])).join('')+
  '<div class="notice muted">پیشنهادها با توجه به سن کودک و حیطه‌های ثبت‌شده در پایش تکامل اولویت‌بندی شده‌اند؛ این برنامه جایگزین ارزیابی یا درمان تخصصی نیست.</div></div>';
 };
@@ -3943,6 +4028,9 @@ try{if(window.activeChildId||typeof activeChildId!=='undefined'&&activeChildId){
   <div id="globalGlassModalBody" class="global-glass-body"></div>
  </section>
 </div>
+<script>
+document.addEventListener('DOMContentLoaded',function(){try{if(!getChildren().length){openProfileModal();$('addChildPanel').classList.remove('hidden');}}catch(error){console.error('خطای آغاز پرونده کودک:',error);}});
+</script>
 
 </body>
 </html>
