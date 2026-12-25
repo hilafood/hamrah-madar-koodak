@@ -3899,7 +3899,7 @@ const DEV_DAYS=['شنبه','یکشنبه','دوشنبه','سه‌شنبه','چه
 function devPremium(){
  return !!(typeof verifiedEntitlements!=='undefined'&&(
   verifiedEntitlements.has('growth_full')||verifiedEntitlements.has('asqbook')||
-  verifiedEntitlements.has('monthly')||verifiedEntitlements.has('quarterly')||verifiedEntitlements.has('six_months')||verifiedEntitlements.has('growth_full')
+  verifiedEntitlements.has('monthly')||verifiedEntitlements.has('quarterly')||verifiedEntitlements.has('six_months')
  ));
 }
 function devTrialState(){
