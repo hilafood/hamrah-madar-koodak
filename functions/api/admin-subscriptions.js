@@ -14,6 +14,7 @@ async function notify(env, text) {
 }
 
 export async function onRequestGet({ request, env }) {
+  if (!env.DB) return json({ error: "Database is not configured" }, 503);
   if (!authorized(request, env)) return json({ error: "Unauthorized" }, 401);
   const result = await env.DB.prepare(
     "SELECT id, payer_name, phone, tracking_number, items_json, amount, status, created_at FROM payment_requests ORDER BY created_at DESC LIMIT 100"
@@ -22,6 +23,7 @@ export async function onRequestGet({ request, env }) {
 }
 
 export async function onRequestPost({ request, env }) {
+  if (!env.DB) return json({ error: "Database is not configured" }, 503);
   if (!authorized(request, env)) return json({ error: "Unauthorized" }, 401);
   let body;
   try { body = await request.json(); } catch { return json({ error: "Invalid JSON" }, 400); }
@@ -49,7 +51,7 @@ export async function onRequestPost({ request, env }) {
     const expires = new Date(now.getTime() + item.days * 86400000).toISOString();
     for (const grant of item.grants) {
       batch.push(env.DB.prepare(
-        "INSERT INTO entitlements (id, request_id, entitlement_id, starts_at, expires_at) VALUES (?, ?, ?, ?, ?)"
+        "INSERT OR IGNORE INTO entitlements (id, request_id, entitlement_id, starts_at, expires_at) VALUES (?, ?, ?, ?, ?)"
       ).bind(crypto.randomUUID(), id, grant, now.toISOString(), expires));
     }
   }
