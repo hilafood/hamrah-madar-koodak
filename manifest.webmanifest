@@ -1,0 +1,21 @@
+{
+  "name": "ماماهیلا | همراه هوشمند مادر و کودک",
+  "short_name": "ماماهیلا",
+  "description": "برنامک همراه هوشمند مادر و کودک",
+  "lang": "fa",
+  "dir": "rtl",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "portrait-primary",
+  "background_color": "#f7f5fc",
+  "theme_color": "#8b5cf6",
+  "icons": [
+    {
+      "src": "assets/icons/app.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    }
+  ]
+}
