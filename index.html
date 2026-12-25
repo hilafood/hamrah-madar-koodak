@@ -782,7 +782,7 @@ html{scroll-behavior:auto}
 <div class="card"><h3>✨ پیشنهاد روزانه ماماهیلا</h3><p class="muted">هر روز دو پیشنهاد غذایی متناسب با سن و حساسیت‌های پرونده کودک؛ پیشنهادهای دستیار آشپز نیز در همین مسیر در دسترس‌اند.</p><div id="dailyRandomMeta" class="small muted"></div><div id="dailyRandomCards" style="margin-top:8px"></div><div class="row"><button class="btn" type="button" onclick="switchKitchenPanel('chef')">رفتن به دستیار آشپز</button><button class="btn alt" type="button" onclick="switchKitchenPanel('menuchin')">برنامه‌ریزی با منوچین</button></div></div>
 </div>
 <div class="kitchen-panel" id="kpanel-menuchin"><div class="card menuchin-card" id="menuchinPlanner">
- <div class="row" style="align-items:center;justify-content:space-between;gap:8px"><div><h2 class="h2" style="margin:0">🍽️ منوچین | برنامه‌ریز غذای کودک</h2><p class="muted small">برنامه پیشنهادی متناسب با سن، پرونده و حساسیت‌های کودک؛ قابل ویرایش توسط والد.</p></div><span class="badge">هوشمند</span></div>
+ <div class="row" style="align-items:center;justify-content:space-between;gap:8px"><div><h2 class="h2" style="margin:0">🍽️ منوچین | برنامه‌ریز غذای کودک</h2><p class="muted small">هر روز دو پیشنهاد غذایی متناسب با سن، پرونده و حساسیت‌های کودک؛ سهمیه رایگان روزانه.</p></div><span class="badge">هوشمند</span></div>
  <div id="menuchinChildSummary" class="notice small">برای برنامه اختصاصی، پرونده کودک را فعال کنید.</div>
  <div class="grid2" style="display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin:10px 0">
   <label>مدت برنامه<select class="field" id="menuchinDays"><option value="2" selected>۲ روز رایگان</option><option value="7">۷ روز</option><option value="30">۳۰ روز</option></select></label>
@@ -817,7 +817,7 @@ html{scroll-behavior:auto}
 <div class="kitchen-panel" id="kpanel-bank">
 <div class="card">
 <h3>🛍️ خرید بسته غذاهای کودک</h3>
-<p class="muted">بسته ۲۱۰ غذای کودک در چهار گروه سنی دسته‌بندی شده است. برای دسترسی به مجموعه کامل، بسته مناسب سن کودک را انتخاب و خریداری کنید. در پیشنهاد روزانه و دستیار آشپز حداکثر دو کارت می‌بینید؛ بانک کامل فقط با انتخاب بسته سنی و دسترسی مربوط نمایش داده می‌شود.</p>
+<p class="muted">بسته ۲۱۰ غذای کودک در چهار گروه سنی دسته‌بندی شده است. برای دسترسی به مجموعه کامل، بسته مناسب سن کودک را انتخاب و خریداری کنید. منوچین روزانه دو پیشنهاد، دستیار آشپز یک پیشنهاد و بخش میان‌وعده یک پیشنهاد رایگان دارد؛ بقیه دستورها با اشتراک باز می‌شوند.</p>
 <div class="age-pack-grid" id="foodAgePackages"></div>
 <div class="row">
 <div><label>دسته خوراکی</label><select class="field" id="foodTypeFilter" onchange="renderRecipeBank()"><option value="all">همه دسته‌ها</option><option value="غذای اصلی و مقوی">غذای اصلی و مقوی</option><option value="سوپ، آش و حلیم">سوپ، آش و حلیم</option><option value="فرنی، حریره و دسر">فرنی، حریره و دسر</option><option value="میان‌وعده سالم">میان‌وعده سالم</option><option value="بیسکویت خانگی">بیسکویت خانگی</option><option value="کیک خانگی">کیک خانگی</option><option value="لقمه و غذای انگشتی">لقمه و غذای انگشتی</option><option value="غذای کوچک و لقمه‌ای">غذای کوچک و لقمه‌ای</option></select></div>
@@ -1046,40 +1046,34 @@ function escapeWhoHtml(v){return String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp
 
 /* منوچین: برنامه‌ریز کودک‌محور متصل به بانک دستورهای موجود */
 function generateMenuchinPlan(){
- const out=$('menuchinPlanOutput'); if(!out) return;
+ const out=$('menuchinPlanOutput');if(!out)return;
  const age=getActiveChildAgeMonths();
- if(!activeChildId || age===null){out.innerHTML='<div class="notice warning">ابتدا پرونده کودک و تاریخ تولد را ثبت و کودک را فعال کنید.</div>';return;}
- if(age<6){out.innerHTML='<div class="notice warning">برای کودک زیر ۶ ماه برنامه غذای جامد ساخته نمی‌شود؛ تغذیه با شیر مادر یا شیرخشک ادامه یابد.</div>';return;}
+ if(!activeChildId||age===null){out.innerHTML='<div class="notice warning">ابتدا پرونده کودک و تاریخ تولد را ثبت و کودک را فعال کنید.</div>';return;}
+ if(age<6){out.innerHTML='<div class="notice warning">برای کودک زیر ۶ ماه برنامه غذای جامد ساخته نمی‌شود؛ شیر مادر یا شیرخشک ادامه یابد.</div>';return;}
  if(age>24){out.innerHTML='<div class="notice warning">این برنامه‌ریز برای بازه ۶ تا ۲۴ ماه طراحی شده است.</div>';return;}
- const dailyNow=new Date(),dailyDate=dailyNow.getFullYear()+'-'+String(dailyNow.getMonth()+1).padStart(2,'0')+'-'+String(dailyNow.getDate()).padStart(2,'0');
- const dailyKey='menuchinDaily_v1_'+activeChildId+'_'+dailyDate;
- try{const savedDaily=JSON.parse(localStorage.getItem(dailyKey)||'null');if(savedDaily&&savedDaily.html){out.innerHTML=savedDaily.html+'<div class="notice small">پیشنهاد امروز قبلاً ساخته شده است؛ امکان ساخت پیشنهاد تازه تا فردا وجود ندارد.</div>';return;}}catch(_){}
- const requestedDays=Math.max(2,Math.min(30,Number(($('menuchinDays')||{}).value)||2));
- const hasPlanAccess=verifiedEntitlements.has('menuchin_monthly')||verifiedEntitlements.has('menuchin_quarterly')||verifiedEntitlements.has('menuchin_six_months')||verifiedEntitlements.has('kitchen_full');
- const days=hasPlanAccess?requestedDays:2;
- if(requestedDays>2&&!hasPlanAccess){out.innerHTML='<div class="recipe-lock-banner">🔒 نسخه رایگان منوچین فقط برنامه ۲ روزه دارد. برای برنامه‌های طولانی‌تر اشتراک یک‌ماهه، سه‌ماهه یا شش‌ماهه تهیه کنید. <button class="btn alt" type="button" onclick="switchKitchenPanel(&quot;sub&quot;)">مشاهده اشتراک‌ها</button></div>';return;}
- const meals=Math.max(2,Math.min(3,Number(($('menuchinMeals')||{}).value)||3));
+ const now=new Date(),today=now.getFullYear()+'-'+String(now.getMonth()+1).padStart(2,'0')+'-'+String(now.getDate()).padStart(2,'0');
+ const key='menuchinDaily_v2_'+activeChildId+'_'+today;
+ try{const saved=JSON.parse(localStorage.getItem(key)||'null');if(saved&&saved.html){out.innerHTML=saved.html+'<div class="notice small">سهمیه امروز استفاده شده است؛ همین دو پیشنهاد تا فردا در دسترس می‌ماند.</div>';return;}}catch(_){}
  const pantry=typeof selectedPantry!=='undefined'?[...selectedPantry]:[];
- let pool=(typeof KITCHEN_ACTIONABLE_RECIPES!=='undefined'?KITCHEN_ACTIONABLE_RECIPES:[]).filter(r=>r && Number(r.min||6)<=Math.floor(age) && !recipeHasAllergy(r) && Array.isArray(r.required) && r.required.length);
- if(pantry.length) pool=pool.filter(r=>r.required.every(id=>pantry.includes(id)));
- if(!pool.length){out.innerHTML='<div class="notice warning">با مواد انتخاب‌شده دستور سازگار کافی پیدا نشد. مواد بیشتری انتخاب کنید یا انتخاب مواد خانه را پاک کنید.</div>';return;}
- const intro=new Set(getChildIntroduced());
- const familiar=pool.filter(r=>r.required.every(id=>intro.has(id)));
- if(familiar.length>=meals) pool=familiar;
- const shuffled=[...pool]; for(let i=shuffled.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[shuffled[i],shuffled[j]]=[shuffled[j],shuffled[i]];}
- const slots=['صبحانه','ناهار','شام']; let html='<div class="notice good small">پیش‌نویس برنامه؛ پیش از اجرا، با اشتها و علائم گرسنگی و سیری کودک تطبیق دهید. غذاهای جدید را جداگانه و با توجه به راهنمای معرفی آلرژن‌ها ارائه کنید.</div>';
- for(let d=0;d<days;d++){html+=`<div class="card" style="margin:8px 0"><h3>روز ${d+1}</h3>`; for(let m=0;m<meals;m++){const r=shuffled[(d*meals+m)%shuffled.length];html+=`<div class="notice small" style="margin:6px 0"><strong>${slots[m]}:</strong> ${escapeWhoHtml(r.title||'غذای پیشنهادی')} <span class="muted">· حداقل سن ${Number(r.min||6)} ماه</span></div>`;} html+='</div>'; }
- html+='<p class="muted small">این برنامه نمونه و قابل تنظیم است؛ مقدار مصرف را بر اساس اشتهای کودک تعیین کنید و وعده‌ها را جایگزین شیر نکنید. برای رژیم درمانی یا اختلال رشد، نظر متخصص لازم است.</p>';
+ let pool=(typeof KITCHEN_ACTIONABLE_RECIPES!=='undefined'?KITCHEN_ACTIONABLE_RECIPES:[]).filter(r=>r&&Number(r.min||6)<=Math.floor(age)&&!recipeHasAllergy(r)&&Array.isArray(r.required)&&r.required.length>0);
+ if(pantry.length)pool=pool.filter(r=>r.required.every(id=>pantry.includes(id)));
+ const introduced=new Set(getChildIntroduced()),familiar=pool.filter(r=>r.required.every(id=>introduced.has(id)));
+ if(familiar.length>=2)pool=familiar;
+ if(!pool.length){out.innerHTML='<div class="notice warning">با مواد انتخاب‌شده و شرایط سن و حساسیت، پیشنهاد سازگار پیدا نشد. مواد را بررسی کنید؛ سهمیه تا زمان دریافت پیشنهاد مصرف نمی‌شود.</div>';return;}
+ const shuffled=[...pool];for(let i=shuffled.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[shuffled[i],shuffled[j]]=[shuffled[j],shuffled[i]];}
+ const picks=shuffled.slice(0,2);
+ let html='<div class="notice good small">دو پیشنهاد امروز منوچین · متناسب با سن و حساسیت‌های ثبت‌شده. مواد تازه را جداگانه و با فاصله مناسب معرفی کنید.</div>'+picks.map((r,i)=>card(r,{badge:'پیشنهاد منوچین '+(i+1)})).join('');
+ if(picks.length<2)html+='<div class="notice warning small">فعلاً فقط یک دستور سازگار پیدا شد.</div>';
+ html+='<div class="notice small">این دو پیشنهاد تا پایان امروز ثابت می‌مانند؛ فردا پیشنهادهای تازه باز می‌شوند.</div>';
  out.innerHTML=html;
- try{localStorage.setItem('menuchinPlan_'+activeChildId,JSON.stringify({age,days,meals,html,updatedAt:Date.now()}));}catch(e){}
- try{localStorage.setItem(dailyKey,JSON.stringify({date:dailyDate,html,age,days,meals,updatedAt:Date.now()}));}catch(e){}
+ try{localStorage.setItem(key,JSON.stringify({date:today,ids:picks.map(r=>r.id),html,updatedAt:Date.now()}));localStorage.setItem('menuchinPlan_'+activeChildId,JSON.stringify({age,days:1,meals:2,html,updatedAt:Date.now()}));}catch(_){}
 }
 function clearMenuchinPlan(){
  const out=$('menuchinPlanOutput');if(!out)return;
  if(!activeChildId){out.innerHTML='<div class="notice warning">ابتدا پرونده کودک را فعال کنید.</div>';return;}
- const now=new Date(),day=now.getFullYear()+'-'+String(now.getMonth()+1).padStart(2,'0')+'-'+String(now.getDate()).padStart(2,'0');
- try{const saved=JSON.parse(localStorage.getItem('menuchinDaily_v1_'+activeChildId+'_'+day)||'null');if(saved&&saved.html){out.innerHTML=saved.html+'<div class="notice small">این پیشنهاد روزانه قابل حذف و تولید مجدد نیست؛ فردا پیشنهاد تازه در دسترس خواهد بود.</div>';return;}}catch(_){}
- out.innerHTML='<div class="notice small">هنوز برنامه‌ای برای امروز ساخته نشده است.</div>';
+ const now=new Date(),today=now.getFullYear()+'-'+String(now.getMonth()+1).padStart(2,'0')+'-'+String(now.getDate()).padStart(2,'0');
+ try{const saved=JSON.parse(localStorage.getItem('menuchinDaily_v2_'+activeChildId+'_'+today)||'null');if(saved&&saved.html){out.innerHTML=saved.html+'<div class="notice small">پیشنهاد روزانه قابل پاک‌کردن یا جایگزینی نیست؛ فردا تازه می‌شود.</div>';return;}}catch(_){}
+ out.innerHTML='<div class="notice small">هنوز پیشنهاد امروز ساخته نشده است.</div>';
 }
 function renderMenuchinSummary(){const el=$('menuchinChildSummary');if(!el)return;const c=(typeof getChildren==='function'?getChildren():[]).find(x=>x.id===activeChildId);const age=getActiveChildAgeMonths();if(!c||age===null){el.textContent='پرونده فعالی انتخاب نشده است؛ کودک را انتخاب کنید تا سن و حساسیت‌ها لحاظ شوند.';return;}const a=getChildAllergies();const labels=(a.preset||[]).map(id=>(ALLERGY_OPTIONS.find(x=>x.id===id)||{}).label).filter(Boolean).concat(a.custom||[]);el.textContent=`کودک فعال: ${c.name} · ${Math.floor(age)} ماهه · حساسیت‌های ثبت‌شده: ${labels.join('، ')||'ثبت نشده'}`;}
 
@@ -2575,28 +2569,28 @@ function renderAgeOrderedBabyFoods(){
 }
 
 function renderBiscuits() {
-  const box = $('biscuitList');
-  if (!box) return;
-  const ageM = getActiveChildAgeMonths();
-  const effAge = ageM === null ? 0 : Math.floor(ageM);
-  const recipes = [
-    { min: 6, title: 'بیسکویت نرم موز و جو دوسر (۶+ ماه)', desc: '۱ موز کاملاً رسیده را له کرده و با نصف پیمانه آرد جو دوسر مخلوط کنید؛ ۱۰ تا ۱۲ دقیقه در فر ۱۸۰ درجه بپزید تا نرم بماند.' },
-    { min: 7, title: 'بیسکویت سیب و دارچین ملایم (۷+ ماه)', desc: 'نصف پیمانه پوره سیب بخارپز، دو سوم پیمانه آرد جو دوسر و مقدار بسیار کمی دارچین را خمیر کرده و ۱۲ دقیقه در فر بپزید.' },
-    { min: 8, title: 'بیسکویت زرده تخم‌مرغ و کره (۸+ ماه)', desc: '۱ زرده تخم‌مرغ، ۲ قاشق کره نرم پاستوریزه و نصف پیمانه آرد گندم کامل را ترکیب کرده و در فر ۱۷۰ درجه بپزید.' },
-    { min: 10, title: 'بیسکویت خرما و بادام (۱۰+ ماه)', desc: '۳ خرمای بدون پوست له‌شده، ۲ قاشق پودر بادام و آرد گندم را خمیر کنید و به شکل انگشتی بپزید.' },
-    { min: 12, title: 'بیسکویت خانگی کامل (بالای ۱ سال)', desc: '۱ تخم‌مرغ کامل، ۲ قاشق کره نرم و آرد جو یا گندم؛ کاملاً مغذی و مناسب میان‌وعده.' }
-  ];
-  const al = getChildAllergies();
-  const items = recipes.filter(r => {
-    if (r.min > effAge) return false;
-    if (al.preset.includes('egg') && r.title.includes('تخم‌مرغ')) return false;
-    if (al.preset.includes('dairy') && r.title.includes('کره')) return false;
-    if (al.preset.includes('treenuts') && r.title.includes('بادام')) return false;
-    return true;
-  });
-  box.innerHTML = items.map(r => `<div class="book" style="margin:0"><span class="book-badge unlocked">مناسب ${r.min}+ ماه</span><h3>${escapeWhoHtml(r.title)}</h3><p>${escapeWhoHtml(r.desc)}</p></div>`).join('');
+ const box=$('biscuitList');if(!box)return;
+ const age=getActiveChildAgeMonths();
+ if(!activeChildId||age===null){box.innerHTML='<div class="notice warning">ابتدا پرونده کودک و سن او را ثبت کنید.</div>';return;}
+ if(age<6){box.innerHTML='<div class="notice warning">برای کودک زیر ۶ ماه میان‌وعده جامد پیشنهاد نمی‌شود.</div>';return;}
+ const now=new Date(),today=now.getFullYear()+'-'+String(now.getMonth()+1).padStart(2,'0')+'-'+String(now.getDate()).padStart(2,'0');
+ const key='snackDaily_v1_'+activeChildId+'_'+today;
+ try{const saved=JSON.parse(localStorage.getItem(key)||'null');if(saved&&saved.html){box.innerHTML=saved.html+'<div class="notice small">پیشنهاد رایگان امروز دریافت شده است؛ پیشنهاد بعدی فردا باز می‌شود.</div>';lockExtraSnacks();return;}}catch(_){}
+ const all=[...(typeof RECIPE_BANK!=='undefined'?RECIPE_BANK:[]),...(typeof EXTRA_KITCHEN_RECIPES!=='undefined'?EXTRA_KITCHEN_RECIPES:[])];
+ const effAge=Math.floor(age),intro=new Set(getChildIntroduced());
+ let pool=all.filter(r=>r&&Number(r.min||6)<=effAge&&r.completeRecipe&&!window.recipeHasAllergy(r)&&/میان.?وعده|بیسکویت|کیک|لقمه|پنکیک|غذای انگشتی/i.test((r.foodType||'')+' '+(r.title||''))&&Array.isArray(r.required)&&r.required.length);
+ const familiar=pool.filter(r=>r.required.every(id=>intro.has(id)));if(familiar.length)pool=familiar;
+ if(!pool.length){box.innerHTML='<div class="notice warning">برای سن و شرایط ثبت‌شده، میان‌وعده سازگار پیدا نشد. مواد تحمل‌شده را در پرونده ثبت کنید.</div>';lockExtraSnacks();return;}
+ const chosen=pool[Math.floor(Math.random()*pool.length)],html=card(chosen,{badge:'میان‌وعده رایگان امروز'});
+ box.innerHTML=html+'<div class="notice small">فقط یک میان‌وعده در روز رایگان است؛ پیشنهاد تازه فردا باز می‌شود.</div>';
+ try{localStorage.setItem(key,JSON.stringify({date:today,id:chosen.id,html,updatedAt:Date.now()}));}catch(_){}
+ lockExtraSnacks();
 }
-
+function lockExtraSnacks(){
+ const extra=document.querySelector('#kpanel-snacks .snack-extra');if(!extra||extra.dataset.locked==='1')return;
+ extra.dataset.locked='1';
+ extra.innerHTML='<summary>🔒 مجموعه کامل میان‌وعده‌ها و دستورهای ویژه</summary><div class="recipe-lock-banner">برای مشاهده سایر میان‌وعده‌ها، بیسکویت‌ها و لقمه‌ها، اشتراک مجموعه آشپزی را تهیه کنید. <button type="button" class="btn alt" onclick="openSubscriptionModal()">مشاهده اشتراک‌ها</button></div>';
+}
 /* --- ۵. حساسیت‌ها و مواد معرفی‌شده --- */
 function renderAllergyProfile() {
   const box = $('allergyChips');
@@ -3345,7 +3339,6 @@ renderBiscuits();
   window.runChefAssistant=function(){
     const out=$('chefResults');if(!out)return;
     if(!activeChildId){out.innerHTML='<div class="notice warning">ابتدا پرونده کودک را فعال کنید.</div>';return;}
-    if(!verifiedEntitlements.has('kitchen_full')){out.innerHTML='<div class="recipe-lock-banner">🔒 دسترسی نامحدود به دستیار آشپز در اشتراک کامل است. <button class="btn alt" onclick="openSubscriptionModal()">مشاهده اشتراک</button></div>';return;}
     const dailyNow=new Date(),dailyDate=dailyNow.getFullYear()+'-'+String(dailyNow.getMonth()+1).padStart(2,'0')+'-'+String(dailyNow.getDate()).padStart(2,'0');
     const dailyKey='chefDaily_v2_'+activeChildId+'_'+dailyDate;
     try{const savedDaily=JSON.parse(localStorage.getItem(dailyKey)||'null');if(savedDaily&&savedDaily.html){out.innerHTML=savedDaily.html+'<div class="notice small">پیشنهاد دستیار آشپز برای امروز قبلاً دریافت شده است؛ با پاک کردن انتخاب مواد هم پیشنهاد تازه تا فردا ساخته نمی‌شود.</div>';return;}}catch(_){}
@@ -3360,8 +3353,8 @@ renderBiscuits();
     });
     if(!pool.length){const unknown=selected.filter(id=>!intro.has(id)).map(id=>(PANTRY_ITEMS.find(x=>x.id===id)||{name:id}).name);out.innerHTML=`<div class="notice warning"><strong>با مواد انتخابی فعلی دستور مناسبی پیدا نشد.</strong>${unknown.length?` ابتدا این مواد باید جداگانه معرفی و در پرونده ثبت شوند: ${escapeWhoHtml(unknown.join('، '))}.`:''}<p>هیچ دستور موجودی هم‌زمان تمام مواد ضروری را ندارد و از همه مواد انتخابی استفاده نمی‌کند. یک ماده را بردارید یا ماده سازگار دیگری اضافه کنید؛ برنامه غذای نامرتبط پیشنهاد نمی‌دهد.</p></div>`;return;}
     const sorted=[...pool].sort((a,b)=>{const aSnack=/میان.?وعده|بیسکویت|کیک|لقمه|پنکیک/.test(a.foodType),bSnack=/میان.?وعده|بیسکویت|کیک|لقمه|پنکیک/.test(b.foodType);return Number(bSnack)-Number(aSnack)});
-    const top=sorted.slice(0,2);out.innerHTML=`<div class="notice good small"><strong>${top.length} دستور با تطبیق کامل ۱۰۰٪</strong> · همه مواد ضروری انتخاب شده‌اند، تمام مواد انتخابی استفاده می‌شوند و سن و حساسیت کنترل شده است.</div>`+top.map((r,i)=>card(r,{badge:'تطبیق کامل '+(i+1)})).join('');
-    try{localStorage.setItem(dailyKey,JSON.stringify({date:dailyDate,ids:top.map(r=>r.id),html:out.innerHTML,updatedAt:Date.now()}));}catch(_){}
+    const top=sorted.slice(0,1);out.innerHTML=`<div class="notice good small"><strong>یک پیشنهاد رایگان امروز با تطبیق کامل</strong> · همه مواد ضروری انتخاب شده‌اند، تمام مواد انتخابی استفاده می‌شوند و سن و حساسیت کنترل شده است.</div>`+top.map((r,i)=>card(r,{badge:'تطبیق کامل '+(i+1)})).join('');
+    out.innerHTML+='<div class="notice small">سهمیه امروز استفاده شد؛ پیشنهاد تازه فردا باز می‌شود.</div>';try{localStorage.setItem(dailyKey,JSON.stringify({date:dailyDate,ids:top.map(r=>r.id),html:out.innerHTML,updatedAt:Date.now()}));}catch(_){}
   };
   function renderPackCards(){
     const box=$('foodAgePackages');if(!box)return;const m=getActiveChildAgeMonths();const active=m===null?null:packForAge(Math.floor(m));
