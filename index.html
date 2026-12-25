@@ -247,6 +247,12 @@ body[data-theme="dark"] .vax-row.done{background:#12291e} body[data-theme="dark"
 
 
 .vax-aftercare{min-width:250px;max-width:560px;white-space:normal;line-height:1.9;padding:6px 2px}.vax-aftercare h5{margin:8px 0 3px}.vax-aftercare ul{padding-right:20px;margin:5px 0}.vax-aftercare .notice{white-space:normal;margin:8px 0}.academy-free-course{border:1px solid #9ccfb6;background:rgba(232,248,239,.55)}
+
+/* اصلاح دسترسی به ابتدای فهرست واکسن و لحن آموزشی */
+.vax-jump-top{display:none;position:fixed;z-index:9999;right:50%;transform:translateX(50%);bottom:calc(18px + env(safe-area-inset-bottom));box-shadow:0 5px 22px #24104435;border-radius:999px;padding:11px 18px;font-weight:700}
+body.vaccine-active .vax-jump-top{display:inline-flex}
+#academyLessonSource{display:none!important}
+
 </style>
 <style id="v15-enhancements-css">
 /* Version 15: compact, mobile-first accordions and inline photography */
@@ -585,7 +591,8 @@ html{scroll-behavior:auto}
 <h2 class="h2" id="vaxTitle" style="margin:12px 2px">💉 تقویم واکسیناسیون کودک در ایران</h2>
 <button class="btn teal no-print" id="printVaxBtn" onclick="window.print()" style="flex:0 0 auto" type="button">چاپ تقویم</button>
 </div>
-<div class="notice good" id="vaxBanner"></div><details class="v15-accordion v15-vaccine-accordion" data-v15-group="global"><summary class="v15-accordion-summary">نمایش تقویم واکسن، یادآورها و منابع</summary><div class="v15-accordion-inner"><input id="vaxDateInput" type="hidden" value=""/><div id="vaxReminderBox"></div><div class="vax-summary" id="vaxSummaryBox"></div><div class="card" id="vaxNextBox"></div><div class="card" id="vaxOptionalBox"></div><div class="card small muted" id="vaxSourceBox"></div></div></details>
+<div class="notice good" id="vaxBanner"></div>
+<button class="btn teal vax-jump-top no-print" id="vaxJumpTop" type="button" onclick="scrollToVaccineList()">↑ بازگشت به ابتدای فهرست واکسن</button><details class="v15-accordion v15-vaccine-accordion" data-v15-group="global"><summary class="v15-accordion-summary">نمایش تقویم واکسن، یادآورها و منابع</summary><div class="v15-accordion-inner"><input id="vaxDateInput" type="hidden" value=""/><div id="vaxReminderBox"></div><div class="vax-summary" id="vaxSummaryBox"></div><div class="card" id="vaxNextBox"></div><div class="card" id="vaxOptionalBox"></div><div class="card small muted" id="vaxSourceBox"></div></div></details>
 <details class="v15-accordion" data-v15-group="global"><summary class="v15-accordion-summary">نمایش فهرست واکسن‌ها</summary><div data-v15-accordion-done="1" id="vaxListBox"></div></details>
 </section>
 <!-- تب شیر -->
@@ -1123,6 +1130,7 @@ function closeUnifiedCourse(){
 
 function switchTab(name){
   document.querySelectorAll('.section').forEach(x=>x.classList.remove('active'));
+  document.body.classList.toggle('vaccine-active',name==='vaccine');
   const sec=$(name); if(sec) sec.classList.add('active');
   document.querySelectorAll('.nav button').forEach(b=>b.classList.toggle('on',b.dataset.tab===name));
   if(name==='home') renderHomeDashboard();
@@ -1133,6 +1141,14 @@ renderMamahilaRecipes(); }
   if(name==='danger') renderDangerSection();
   if(name==='vaccine') renderVaccineSection();
   window.scrollTo(0,0);
+}
+
+function scrollToVaccineList(){
+ const list=$('vaxListBox');
+ if(!list)return;
+ let parent=list.parentElement;
+ while(parent && parent!==document.body){if(parent.tagName==='DETAILS')parent.open=true;parent=parent.parentElement;}
+ requestAnimationFrame(()=>{list.scrollIntoView({behavior:'smooth',block:'start'});});
 }
 
 /* ================= ترجمه چهارزبانه (fa, en, ar, tr) ================= */
@@ -2803,11 +2819,62 @@ function renderAcademy(){
  $('academyProgressBar').style.width=(done.length/ACADEMY_BLW_LESSONS.length*100)+'%';
  list.innerHTML=ACADEMY_BLW_LESSONS.map((l,i)=>{const locked=!access&&i!==0,completed=done.includes(i);return `<div class="academy-lesson ${locked?'locked':''} ${completed?'done':''}"><span class="lesson-num">${completed?'✓':i+1}</span><div class="lesson-info"><strong>${escapeWhoHtml(l.title)}</strong><small>${escapeWhoHtml(l.summary)}</small></div><button class="btn ${locked?'alt':''}" type="button" onclick="openAcademyLesson(${i})">${locked?'🔒 قفل':completed?'مرور درس':'ورود'}</button></div>`}).join('');
 }
-function openAcademyLesson(i){const lesson=ACADEMY_BLW_LESSONS[i];if(!lesson)return;if(!academyHasAccess()&&i!==0){showMsg('این درس پس از خرید و تأیید دسترسی باز می‌شود.');return;}academyCurrentLesson=i;$('academyLessonViewer').style.display='block';$('academyLessonNumber').textContent=`درس ${i+1} از ${ACADEMY_BLW_LESSONS.length}`;$('academyLessonTitle').textContent=lesson.title;$('academyLessonBody').innerHTML=lesson.body;$('academyLessonSource').textContent='منابع علمی: '+lesson.source;$('academyCompleteBtn').style.display=academyHasAccess()?'inline-block':'none';$('academyLessonViewer').scrollIntoView({behavior:'smooth',block:'start'});}
+function openAcademyLesson(i){const lesson=ACADEMY_BLW_LESSONS[i];if(!lesson)return;if(!academyHasAccess()&&i!==0){showMsg('این درس پس از خرید و تأیید دسترسی باز می‌شود.');return;}academyCurrentLesson=i;$('academyLessonViewer').style.display='block';$('academyLessonNumber').textContent=`درس ${i+1} از ${ACADEMY_BLW_LESSONS.length}`;$('academyLessonTitle').textContent=lesson.title;$('academyLessonBody').innerHTML=lesson.body;$('academyLessonSource').textContent='';$('academyCompleteBtn').style.display=academyHasAccess()?'inline-block':'none';$('academyLessonViewer').scrollIntoView({behavior:'smooth',block:'start'});}
 function closeAcademyLesson(){$('academyLessonViewer').style.display='none'}
 function completeAcademyLesson(){if(!academyHasAccess()){showMsg('برای ثبت پیشرفت کامل دوره، دسترسی خریداری‌شده لازم است.');return;}const done=getAcademyProgress();done.push(academyCurrentLesson);saveAcademyProgress(done);showMsg('پیشرفت درس ذخیره شد.');}
 function nextAcademyLesson(){const next=academyCurrentLesson+1;if(next>=ACADEMY_BLW_LESSONS.length){showMsg('به پایان درس‌های این دوره رسیدید.');return;}openAcademyLesson(next)}
 function buyAcademyBlw(){const product=BOOK_CATALOG.find(x=>x.id==='blw');if(!product)return;selectedBooks.add('blw');switchTab('books');renderBooksStore();updateCart();showMsg('دوره BLW به سبد خرید اضافه شد؛ پس از تأیید پرداخت، دسترسی باز می‌شود.');}
+
+
+/* لحن محاوره‌ایِ محترمانه برای متن‌های آموزشی */
+function applyMotherFriendlyTone(root){
+ if(!root)return;
+ const replacements=[
+  [/توصیه می‌شود/g,'بهتره'],
+  [/توصیه می‌کنند/g,'پیشنهاد می‌کنن'],
+  [/می‌توانید/g,'می‌تونید'],
+  [/می‌توانند/g,'می‌تونن'],
+  [/می‌توانیم/g,'می‌تونیم'],
+  [/می‌شود/g,'می‌شه'],
+  [/می‌شوند/g,'می‌شن'],
+  [/می‌کند/g,'می‌کنه'],
+  [/می‌کنند/g,'می‌کنن'],
+  [/می‌کنید/g,'می‌کنید'],
+  [/می‌کنم/g,'می‌کنم'],
+  [/می‌باشد/g,'هست'],
+  [/می‌باشند/g,'هستن'],
+  [/در صورت/g,'اگه'],
+  [/در صورتی که/g,'اگه'],
+  [/لازم است/g,'لازمه'],
+  [/ضروری است/g,'ضروریه'],
+  [/مراجعه فرمایید/g,'مراجعه کنید'],
+  [/قرار دهید/g,'بذارید'],
+  [/قرار دهید/g,'بذارید'],
+  [/انجام دهید/g,'انجام بدید'],
+  [/استفاده کنید/g,'استفاده کنید'],
+  [/توجه داشته باشید/g,'یادتون باشه'],
+  [/به‌تدریج/g,'کم‌کم'],
+  [/متناسب با/g,'هماهنگ با']
+ ];
+ const walker=document.createTreeWalker(root,NodeFilter.SHOW_TEXT);
+ const nodes=[];while(walker.nextNode())nodes.push(walker.currentNode);
+ for(const node of nodes){
+  if(!node.nodeValue || !node.nodeValue.trim())continue;
+  let value=node.nodeValue;
+  for(const [pattern,replacement] of replacements)value=value.replace(pattern,replacement);
+  if(value!==node.nodeValue)node.nodeValue=value;
+ }
+}
+function refreshEducationalTone(){
+ ['milk','swallow','growth','development','academy'].forEach(id=>applyMotherFriendlyTone($(id)));
+}
+
+
+const educationalToneObserver=new MutationObserver(()=>{refreshEducationalTone();});
+document.addEventListener('DOMContentLoaded',()=>{
+ refreshEducationalTone();
+ ['milk','swallow','growth','development','academy'].forEach(id=>{const el=$(id);if(el)educationalToneObserver.observe(el,{childList:true,subtree:true,characterData:true});});
+});
 
 /* ================= تنظیمات و رویدادها ================= */
 /* ================= بسته زبان سراسری و آفلاین =================
