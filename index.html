@@ -3828,30 +3828,18 @@ window.devRenderGrowthWeek=function(){
 };
 window.renderDevelopmentGames=function(){
  const panel=document.getElementById('devGamesPanel');if(!panel)return;
- const ctx=devGetContext(),info=document.getElementById('devGamesAgeInfo'),access=document.getElementById('devGamesAccess'),lib=document.getElementById('devGameLibrary');
- const week=document.getElementById('devWeeklyPlan');if(!ctx){if(info)info.textContent='برای نمایش بازی‌ها، پرونده کودک، تاریخ تولد و وضعیت تولد زودرس را تکمیل کنید.';if(access)access.innerHTML='<div class="notice muted">پس از تکمیل اطلاعات تولد، بازی‌های مناسب سن کودک نمایش داده می‌شود.</div>';if(lib)lib.innerHTML='';if(week)week.innerHTML='';return;}
+ const ctx=devGetContext(),info=document.getElementById('devGamesAgeInfo'),access=document.getElementById('devGamesAccess');
+ const week=document.getElementById('devWeeklyPlan');if(!ctx){if(info)info.textContent='برای نمایش بازی‌ها، پرونده کودک، تاریخ تولد و وضعیت تولد زودرس را تکمیل کنید.';if(access)access.innerHTML='<div class="notice muted">پس از تکمیل اطلاعات تولد، بازی‌های مناسب سن کودک نمایش داده می‌شود.</div>';if(week)week.innerHTML='';return;}
  const paid=devPremium(),trial=devTrialActive(),available=devTrialAvailable(),full=paid||trial;
- if(info)info.textContent='پرونده: '+(ctx.child.name||'کودک')+' · سن مبنا: '+ctx.age+' ماه'+(ctx.adjust?' (سن اصلاح‌شده نوزاد نارس)':'')+' · بانک بازی متناسب با بازه سنی';
+ if(info)info.textContent='پرونده: '+(ctx.child.name||'کودک')+' · سن مبنا: '+ctx.age+' ماه'+(ctx.adjust?' (سن اصلاح‌شده نوزاد نارس)':'')+' · فعالیت‌های متناسب با بازه سنی';
  if(access){
-  access.innerHTML=paid?'<div class="notice good">اشتراک/بسته تکامل فعال است؛ بانک کامل و برنامه روزانه و هفتگی در دسترس است.</div>':
+  access.innerHTML=paid?'<div class="notice good">اشتراک/بسته تکامل فعال است؛ همه فعالیت‌ها و برنامه روزانه و هفتگی در دسترس است.</div>':
    trial?'<div class="notice good">دوره آزمایشی سه‌روزه شما فعال است.</div>':
    available?'<div class="card" style="margin:10px 0"><h3>🎁 یک دوره کامل رایگان برای شروع</h3><p>سه روز دسترسی رایگان به برنامه بازی‌های متناسب با سن کودک، روش اجرا، مهارت هدف، نکات ایمنی و پیوندهای تصویری/ویدئویی.</p><button class="btn" type="button" onclick="devStartFreeTrial()">شروع دوره رایگان ۳ روزه</button></div>':
    '<div class="card" style="margin:10px 0"><h3>🌱 پیشنهاد برنامه یک‌ماهه متناسب با سن کودک</h3><p>برنامه یک‌ماهه بازی و فعالیت برای '+devSafe(ctx.child.name||'کودک')+'، ویژه '+ctx.age+' ماهگی؛ با بازی‌های روزانه، راهکارهای حیطه‌های نیازمند تمرین و پیگیری هفتگی.</p><p class="small muted">با تغییر سن کودک، پیشنهاد برنامه نیز بر اساس سن فعلی او به‌روزرسانی می‌شود.</p><button class="btn" type="button" onclick="devOpenGrowthStore()">مشاهده برنامه یک‌ماهه و دریافت اشتراک</button></div>';
  }
  if(week)window.devRenderGrowthWeek();
- const pool=DEV_GAME_BANK.filter(g=>g[1]===ctx.band);
- const focus=devFocusDomains(ctx);
- const sorted=pool.slice().sort((a,b)=>{
-  const ai=focus.indexOf(a[2]),bi=focus.indexOf(b[2]);
-  if(ai>=0||bi>=0)return (ai<0?99:ai)-(bi<0?99:bi);
-  return 0;
- });
- const shown=full?sorted:sorted.slice(0,1);
- if(lib)lib.innerHTML='<h3 style="margin-top:16px">📚 بانک بازی‌های '+(ctx.band==='a'?'۰ تا ۶ ماه':ctx.band==='b'?'۶ تا ۱۲ ماه':ctx.band==='c'?'۱۲ تا ۲۴ ماه':ctx.band==='d'?'۲ تا ۳ سال':'۳ تا ۵ سال')+'</h3>'+
- (focus.length?'<div class="notice muted">بازی‌های حیطه‌های نیازمند فرصت تمرین بیشتر در اولویت نمایش قرار گرفته‌اند.</div>':'')+
- (full?'<p class="small muted">در این بازه '+pool.length+' فعالیت در بانک ثبت شده است.</p>':'<p class="small muted">یک نمونه رایگان از بانک بازی‌ها؛ مشاهده روش اجرای کامل و برنامه هفتگی با دوره آزمایشی یا اشتراک.</p>')+
- shown.map(g=>devRenderActivityCard(g,full,false)).join('')+
- (!full?'<button class="btn alt" type="button" onclick="devOpenGrowthStore()">بازکردن بانک کامل بازی‌ها</button>':'');
+
 };
 })();
 </script>
