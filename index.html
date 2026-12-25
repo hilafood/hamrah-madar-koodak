@@ -1116,7 +1116,7 @@ window.generateMenuchinPlan=function(){
  if(age<6){out.innerHTML='<div class="notice warning">برای کودک زیر ۶ ماه غذای جامد پیشنهاد نمی‌شود؛ شیر مادر یا شیرخشک ادامه یابد.</div>';return;}
  const now=new Date(),today=now.getFullYear()+'-'+String(now.getMonth()+1).padStart(2,'0')+'-'+String(now.getDate()).padStart(2,'0');
  const key='menuchinDaily_v6_'+activeChildId+'_'+today;
- const paid=verifiedEntitlements.has('kitchen_full')||verifiedEntitlements.has('monthly')||verifiedEntitlements.has('quarterly')||verifiedEntitlements.has('six_months');
+ const paid=verifiedEntitlements.has('kitchen_full')||verifiedEntitlements.has('monthly')||verifiedEntitlements.has('quarterly')||verifiedEntitlements.has('six_months')||verifiedEntitlements.has('menuchin');
  const mealCount=Math.floor(age)<9?2:3;
  const banks=[...(Array.isArray(KITCHEN_ACTIONABLE_RECIPES)?KITCHEN_ACTIONABLE_RECIPES:[])];
  try{if(Array.isArray(window.EXTRA_KITCHEN_RECIPES))banks.push(...window.EXTRA_KITCHEN_RECIPES);}catch(_){}
@@ -2624,7 +2624,7 @@ function runChefAssistant() {
     out.innerHTML = '<div class="notice warning">ابتدا پرونده کودک را ایجاد و فعال کنید تا سن، حساسیت و مواد معرفی‌شده بررسی شوند.</div>';
     return;
   }
-  const chefUnlimited=verifiedEntitlements.has('kitchen_full')||verifiedEntitlements.has('monthly')||verifiedEntitlements.has('quarterly')||verifiedEntitlements.has('six_months');
+  const chefUnlimited=verifiedEntitlements.has('kitchen_full')||verifiedEntitlements.has('monthly')||verifiedEntitlements.has('quarterly')||verifiedEntitlements.has('six_months')||verifiedEntitlements.has('chef');
   const chefKey='chefDaily_'+activeChildId+'_'+new Date().toISOString().slice(0,10);
   let chefUsed=Number(localStorage.getItem(chefKey)||0);
   if(!chefUnlimited && chefUsed>=2){out.innerHTML='<div class="recipe-lock-banner">سهمیه رایگان دستیار آشپز امروز (۲ غذا) استفاده شده است. با اشتراک، پیشنهادهای بیشتر در دسترس است. <button type="button" class="btn alt" onclick="switchKitchenPanel(&quot;sub&quot;)">مشاهده اشتراک</button></div>';return;}
@@ -3899,7 +3899,7 @@ const DEV_DAYS=['شنبه','یکشنبه','دوشنبه','سه‌شنبه','چه
 function devPremium(){
  return !!(typeof verifiedEntitlements!=='undefined'&&(
   verifiedEntitlements.has('growth_full')||verifiedEntitlements.has('asqbook')||
-  verifiedEntitlements.has('monthly')||verifiedEntitlements.has('quarterly')||verifiedEntitlements.has('six_months')
+  verifiedEntitlements.has('monthly')||verifiedEntitlements.has('quarterly')||verifiedEntitlements.has('six_months')||verifiedEntitlements.has('growth_full')
  ));
 }
 function devTrialState(){
@@ -4092,5 +4092,108 @@ try{if(window.activeChildId||typeof activeChildId!=='undefined'&&activeChildId){
 document.addEventListener('DOMContentLoaded',function(){try{if(!getChildren().length){openProfileModal();$('addChildPanel').classList.remove('hidden');}}catch(error){console.error('خطای آغاز پرونده کودک:',error);}});
 </script>
 
+
+<script>
+/* مامان‌یار: خرید اشتراک و بررسی امن دسترسی‌ها */
+const MAMANYAR_OFFERS = [
+  {id:'monthly',title:'اشتراک کامل یک‌ماهه',price:299000,days:30},
+  {id:'quarterly',title:'اشتراک کامل سه‌ماهه',price:799000,days:90},
+  {id:'six_months',title:'اشتراک کامل شش‌ماهه',price:1399000,days:180},
+  {id:'yearly',title:'اشتراک کامل یک‌ساله',price:2499000,days:365},
+  {id:'food_category',title:'یک دسته غذایی',price:99000,days:30},
+  {id:'growth',title:'بخش تکامل کودک',price:149000,days:30},
+  {id:'chef',title:'دستیار هوشمند آشپز',price:199000,days:30},
+  {id:'menuchin',title:'منوچین',price:149000,days:30},
+  {id:'meal_plan',title:'برنامه غذا',price:149000,days:30}
+];
+const mamanyarMoney = n => Number(n).toLocaleString('fa-IR')+' تومان';
+window.renderSubscriptionPlans = function(){
+  const grid=$('subPlansGrid'); if(!grid)return;
+  const full=MAMANYAR_OFFERS.slice(0,4), singles=MAMANYAR_OFFERS.slice(4);
+  const card=x=>`<article class="sub-plan-card" style="text-align:right">
+    <strong>${escapeWhoHtml(x.title)}</strong>
+    <div class="sub-price">${mamanyarMoney(x.price)}</div>
+    <p class="small muted">${x.days} روز دسترسی از زمان تأیید پرداخت مدیر</p>
+    <button class="btn teal" type="button" onclick="openMamanyarCheckout('${x.id}')">خرید و ارسال رسید</button>
+  </article>`;
+  grid.innerHTML='<h3>💎 اشتراک کامل مامان‌یار</h3><p class="small muted">همه امکانات ویژه به‌جز دوره‌های آموزشی آکادمی</p><div class="sub-plan-grid">'+full.map(card).join('')+'</div><h3 style="margin-top:18px">🧩 خرید تکی امکانات</h3><p class="small muted">هر خرید تکی به مدت ۳۰ روز فعال می‌شود.</p><div class="sub-plan-grid">'+singles.map(card).join('')+'</div><p class="small muted">پس از بررسی رسید و تأیید مدیر، دسترسی به‌صورت خودکار فعال می‌شود.</p>';
+};
+window.openMamanyarCheckout = function(id){
+  const offer=MAMANYAR_OFFERS.find(x=>x.id===id); if(!offer)return;
+  const html=`<div class="notice good"><strong>${escapeWhoHtml(offer.title)}</strong><br>مبلغ: <strong>${mamanyarMoney(offer.price)}</strong><br>بانک ملی<br><span dir="ltr">6037997385729612</span><br>به نام: مرضیه عسگری</div>
+  <label>نام پرداخت‌کننده</label><input class="field" id="myPayerName" maxlength="100" placeholder="نام و نام خانوادگی"/>
+  <label>شماره موبایل</label><input class="field" id="myPhone" inputmode="tel" maxlength="20" placeholder="09xxxxxxxxx"/>
+  <label>شماره پیگیری پرداخت</label><input class="field" id="myTracking" maxlength="80" placeholder="شماره پیگیری روی رسید"/>
+  <label>تصویر رسید (JPG یا PNG، حداکثر ۵ مگابایت)</label><input class="field" id="myReceipt" type="file" accept="image/jpeg,image/png,image/webp"/>
+  <button class="btn" type="button" onclick="submitMamanyarPayment('${offer.id}')">ارسال رسید برای بررسی مدیر</button>
+  <p class="small muted" id="myPaymentFeedback">دسترسی پس از تأیید پرداخت فعال می‌شود.</p>`;
+  openGlobalGlassModal('خرید '+offer.title,html);
+};
+window.submitMamanyarPayment = async function(id){
+  const file=$('myReceipt')?.files?.[0], payer=$('myPayerName')?.value.trim(), phone=$('myPhone')?.value.trim(), tracking=$('myTracking')?.value.trim(), feedback=$('myPaymentFeedback');
+  const offer=MAMANYAR_OFFERS.find(x=>x.id===id);
+  if(!offer||!file||!payer||!phone||!tracking){if(feedback)feedback.textContent='همه موارد و تصویر رسید را تکمیل کنید.';return;}
+  if(file.size>5*1024*1024||!['image/jpeg','image/png','image/webp'].includes(file.type)){if(feedback)feedback.textContent='فرمت تصویر یا حجم فایل معتبر نیست.';return;}
+  if(feedback)feedback.textContent='در حال ارسال امن درخواست…';
+  const data=new FormData();data.append('plan_id',['monthly','quarterly','six_months','yearly'].includes(id)?id:'');data.append('items',JSON.stringify(['monthly','quarterly','six_months','yearly'].includes(id)?[]:[{id}]));data.append('payer_name',payer);data.append('phone',phone);data.append('tracking_number',tracking);data.append('receipt',file);
+  try{
+    const response=await fetch('/api/subscription-request',{method:'POST',body:data,credentials:'same-origin'});
+    const result=await response.json();
+    if(!response.ok||!result.ok)throw new Error(result.error||'ارسال درخواست ناموفق بود.');
+    localStorage.setItem('mamanyar_access_key',result.accessKey);
+    if(feedback)feedback.textContent='درخواست ثبت و رسید به کانال مدیریت ارسال شد. شناسه: '+result.requestId+'؛ پس از تأیید مدیر دسترسی فعال می‌شود.';
+    showMsg('رسید برای بررسی مدیر ارسال شد.');
+  }catch(error){if(feedback)feedback.textContent=error.message||'خطا در ارسال درخواست.';}
+};
+window.refreshMamanyarEntitlements = async function(){
+  const key=localStorage.getItem('mamanyar_access_key'); if(!key)return;
+  try{
+    const response=await fetch('/api/subscription-status?key='+encodeURIComponent(key),{cache:'no-store',credentials:'same-origin'});
+    if(!response.ok)return;
+    const result=await response.json();
+    verifiedEntitlements.clear();
+    (result.entitlements||[]).forEach(item=>verifiedEntitlements.add(item.id));
+    if(typeof renderKitchenChildSummary==='function')renderKitchenChildSummary();
+    if(typeof renderRecipeBank==='function')renderRecipeBank();
+    if(typeof renderSubscriptionPlans==='function')renderSubscriptionPlans();
+    if(typeof renderBooksStore==='function')renderBooksStore();
+    if(typeof renderHomeDashboard==='function')renderHomeDashboard();
+  }catch(error){console.warn('دریافت وضعیت اشتراک انجام نشد',error);}
+};
+window.loadMamanyarAdminRequests = async function(){
+  const secret=$('mamanyarAdminSecret')?.value.trim(), out=$('mamanyarAdminRequests');
+  if(!secret||!out){if(out)out.textContent='رمز مدیریت را وارد کنید.';return;}
+  out.textContent='در حال دریافت درخواست‌ها…';
+  try{
+    const response=await fetch('/api/admin-subscriptions',{headers:{'x-admin-secret':secret},cache:'no-store'});
+    const result=await response.json();if(!response.ok)throw new Error(result.error||'دسترسی مدیر تأیید نشد.');
+    window.__mamanyarAdminSecret=secret;
+    const rows=result.requests||[];
+    out.innerHTML=rows.length?rows.map(r=>`<div class="card" style="margin:8px 0"><strong>${escapeWhoHtml(r.payer_name)}</strong><br>موبایل: ${escapeWhoHtml(r.phone)}<br>پیگیری: ${escapeWhoHtml(r.tracking_number)}<br>بسته: ${escapeWhoHtml((r.items||[]).map(x=>x.title).join('، '))}<br>مبلغ: ${mamanyarMoney(r.amount)}<br>وضعیت: ${escapeWhoHtml(r.status)}<br>تاریخ: ${escapeWhoHtml(r.created_at)}${r.status==='pending'?'<div class="row"><button class="btn" onclick="reviewMamanyarRequest(\''+r.id+'\',\'approve\')">تأیید پرداخت</button><button class="btn alt" onclick="reviewMamanyarRequest(\''+r.id+'\',\'reject\')">رد درخواست</button></div>':''}</div>`).join(''):'درخواستی ثبت نشده است.';
+  }catch(error){out.textContent=error.message||'خطا در دریافت درخواست‌ها.';}
+};
+window.reviewMamanyarRequest = async function(id,action){
+  const secret=window.__mamanyarAdminSecret;if(!secret){showMsg('ابتدا رمز مدیر را وارد کنید.');return;}
+  if(!confirm(action==='approve'?'پرداخت را بررسی کرده‌اید و از تأیید آن مطمئن هستید؟':'درخواست رد شود؟'))return;
+  try{
+    const response=await fetch('/api/admin-subscriptions',{method:'POST',headers:{'content-type':'application/json','x-admin-secret':secret},body:JSON.stringify({id,action})});
+    const result=await response.json();if(!response.ok)throw new Error(result.error||'ثبت نتیجه انجام نشد.');
+    showMsg(action==='approve'?'پرداخت تأیید و دسترسی فعال شد.':'درخواست رد شد.');
+    loadMamanyarAdminRequests();
+  }catch(error){showMsg(error.message||'خطا در ثبت نتیجه.');}
+};
+document.addEventListener('DOMContentLoaded',()=>{
+  try{
+    renderSubscriptionPlans();
+    refreshMamanyarEntitlements();
+    const panel=$('salesAdminPanel');
+    if(panel&&!$('mamanyarAdminBox')){
+      const box=document.createElement('div');box.id='mamanyarAdminBox';box.className='card no-print';
+      box.innerHTML='<h3>🛡️ بررسی و تأیید پرداخت‌های مامان‌یار</h3><p class="small muted">رمز مدیریت فقط برای همین نشست استفاده می‌شود و در مرورگر ذخیره نخواهد شد.</p><label>رمز محرمانه مدیر</label><input class="field" id="mamanyarAdminSecret" type="password" autocomplete="off" placeholder="ADMIN_SECRET سرور"/><button class="btn" type="button" onclick="loadMamanyarAdminRequests()">نمایش درخواست‌ها</button><div id="mamanyarAdminRequests" class="small" style="margin-top:10px"></div>';
+      panel.querySelector('.card')?.appendChild(box);
+    }
+  }catch(error){console.warn('راه‌اندازی پرداخت مامان‌یار:',error);}
+});
+</script>
 </body>
 </html>
