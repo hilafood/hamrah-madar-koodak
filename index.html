@@ -795,7 +795,7 @@ html{scroll-behavior:auto}
 <!-- ۲. دستیار هوشمند آشپز -->
 <div class="kitchen-panel" id="kpanel-chef">
 <div class="card no-print" id="smartKitchenCard">
-<h3>👩‍🍳 دستیار هوشمند آشپز (تطبیق دقیق با مواد انتخابی)</h3>
+<h3>👩‍🍳 دستیار هوشمند آشپز (رتبه‌بندی بر اساس مواد موجود)</h3>
 <p class="muted">روزانه یک پیشنهاد رایگان دریافت کنید. غذاها بر اساس تعداد مواد موجود شما رتبه‌بندی می‌شوند؛ اگر دست‌کم دو ماده از یک دستور را داشته باشید، می‌تواند پیشنهاد شود. سن، حساسیت و معرفی جداگانه مواد بررسی می‌شود.</p>
 <div class="notice good small" id="pantryAgeInfo"></div>
 <div class="row" style="margin-bottom:6px">
@@ -1041,31 +1041,52 @@ function showMsg(text){
 function escapeWhoHtml(v){return String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
 
 /* منوچین: برنامه‌ریز کودک‌محور متصل به بانک دستورهای موجود */
-function generateMenuchinPlan(){
+window.generateMenuchinPlan=function(){
  const out=$('menuchinPlanOutput');if(!out)return;
  const age=getActiveChildAgeMonths();
  if(!activeChildId||age===null){out.innerHTML='<div class="notice warning">ابتدا پرونده کودک و تاریخ تولد را ثبت و کودک را فعال کنید.</div>';return;}
- if(age<6){out.innerHTML='<div class="notice warning">برای کودک زیر ۶ ماه برنامه غذای جامد ساخته نمی‌شود؛ شیر مادر یا شیرخشک ادامه یابد.</div>';return;}
- if(age>24){out.innerHTML='<div class="notice warning">این برنامه‌ریز برای بازه ۶ تا ۲۴ ماه طراحی شده است.</div>';return;}
+ if(age<6){out.innerHTML='<div class="notice warning">برای کودک زیر ۶ ماه غذای جامد پیشنهاد نمی‌شود؛ شیر مادر یا شیرخشک ادامه یابد.</div>';return;}
  const now=new Date(),today=now.getFullYear()+'-'+String(now.getMonth()+1).padStart(2,'0')+'-'+String(now.getDate()).padStart(2,'0');
- const key='menuchinDaily_v3_'+activeChildId+'_'+today;
- try{const saved=JSON.parse(localStorage.getItem(key)||'null');if(saved&&saved.html){out.innerHTML=saved.html+'<div class="notice small">همین دو پیشنهاد تا پایان امروز در دسترس می‌مانند؛ فردا تازه می‌شوند.</div>';return;}}catch(_){}
- // منوچین مستقل از انتخاب مواد دستیار آشپز است؛ انتخاب مواد نباید کل برنامه را قفل کند.
- const source=[...(typeof KITCHEN_ACTIONABLE_RECIPES!=='undefined'?KITCHEN_ACTIONABLE_RECIPES:[]),...(typeof BASE_RECIPES!=='undefined'?BASE_RECIPES:[])];
- const seen=new Set();
- let pool=source.filter(r=>r&&r.id&&!seen.has(r.id)&&seen.add(r.id)&&Number(r.min||6)<=Math.floor(age)&&!recipeHasAllergy(r)&&Array.isArray(r.required)&&r.required.length>0);
+ const key='menuchinDaily_v4_'+activeChildId+'_'+today;
+ try{const saved=JSON.parse(localStorage.getItem(key)||'null');if(saved&&Array.isArray(saved.ids)&&saved.ids.length){out.innerHTML=saved.html+'<div class="notice small">دو پیشنهاد امروز نمایش داده شده‌اند؛ پیشنهادهای تازه فردا در دسترس‌اند.</div>';return;}}catch(_){}
+ const banks=[];
+ try{if(typeof KITCHEN_ACTIONABLE_RECIPES!=='undefined'&&Array.isArray(KITCHEN_ACTIONABLE_RECIPES))banks.push(...KITCHEN_ACTIONABLE_RECIPES);}catch(_){}
+ try{if(typeof BASE_RECIPES!=='undefined'&&Array.isArray(BASE_RECIPES))banks.push(...BASE_RECIPES);}catch(_){}
+ try{if(typeof RECIPE_BANK!=='undefined'&&Array.isArray(RECIPE_BANK))banks.push(...RECIPE_BANK);}catch(_){}
+ try{if(Array.isArray(window.EXTRA_KITCHEN_RECIPES))banks.push(...window.EXTRA_KITCHEN_RECIPES);}catch(_){}
+ const byId=new Map();
+ banks.forEach(r=>{if(r&&r.id&&!byId.has(String(r.id)))byId.set(String(r.id),r);});
+ const pool=[...byId.values()].filter(r=>{
+   if(Number(r.min||6)>Math.floor(age))return false;
+   try{if(typeof recipeHasAllergy==='function'&&recipeHasAllergy(r))return false;}catch(_){}
+   return Array.isArray(r.required)&&r.required.length>0;
+ });
+ if(!pool.length){out.innerHTML='<div class="notice warning">در بانک فعلی دستور سازگار با سن کودک پیدا نشد. اگر حساسیت «نامشخص/سایر» ثبت شده، ابتدا جزئیات آن را مشخص کنید.</div>';return;}
+ // Prefer already introduced recipes when there are enough, otherwise show safe candidates with an introduction warning.
  const introduced=new Set(getChildIntroduced());
- const familiar=pool.filter(r=>r.required.every(id=>introduced.has(id)));
- if(familiar.length>=2)pool=familiar;
- if(!pool.length){out.innerHTML='<div class="notice warning">فعلاً دستور کامل و سازگار با سن و حساسیت ثبت‌شده پیدا نشد. اطلاعات حساسیت پرونده را بررسی کنید.</div>';return;}
- const shuffled=[...pool];for(let i=shuffled.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[shuffled[i],shuffled[j]]=[shuffled[j],shuffled[i]];}
- const picks=shuffled.slice(0,2);
- let html='<div class="notice good small">دو پیشنهاد امروز منوچین · مستقل از انتخاب مواد دستیار آشپز و متناسب با سن و حساسیت‌های ثبت‌شده. مواد جدید را جداگانه و با فاصله مناسب معرفی کنید.</div>'+picks.map((r,i)=>window.renderRecipeCardHtml(r,{badge:'پیشنهاد منوچین '+(i+1)})).join('');
- if(picks.length<2)html+='<div class="notice warning small">فعلاً فقط یک دستور سازگار در بانک موجود است.</div>';
- html+='<div class="notice small">این دو پیشنهاد تا پایان امروز ثابت می‌مانند؛ فردا پیشنهادهای تازه باز می‌شوند.</div>';
+ const familiar=pool.filter(r=>(r.required||[]).every(id=>introduced.has(id)));
+ const eligible=familiar.length>=2?familiar:pool;
+ const ranked=[...eligible].sort((a,b)=>{
+   const score=r=>((r.required||[]).length+(r.optional||[]).length);
+   return (Number(a.min||6)-Number(b.min||6)) || String(a.title||'').localeCompare(String(b.title||''));
+ });
+ // Rotate deterministically per day so reopening does not reshuffle today's two ideas.
+ const seed=Number(today.replace(/-/g,''))+String(activeChildId).split('').reduce((n,c)=>n+c.charCodeAt(0),0);
+ const offset=ranked.length?seed%ranked.length:0;
+ const rotated=ranked.slice(offset).concat(ranked.slice(0,offset));
+ const picks=rotated.slice(0,2);
+ const render=r=>{
+   try{if(typeof window.renderRecipeCardHtml==='function')return window.renderRecipeCardHtml(r,{badge:'پیشنهاد منوچین'});}catch(_){}
+   const ingredients=Array.isArray(r.ingredients)?r.ingredients:[];
+   const steps=Array.isArray(r.steps)?r.steps:[];
+   return '<article class="recipe-card"><strong>'+escapeWhoHtml(r.title||'پیشنهاد غذایی')+'</strong><p>مناسب '+escapeWhoHtml(r.min||6)+' ماه به بالا</p><p><strong>مواد لازم:</strong> '+escapeWhoHtml(ingredients.join('، '))+'</p><ol>'+steps.map(x=>'<li>'+escapeWhoHtml(x)+'</li>').join('')+'</ol></article>';
+ };
+ let html='<div class="notice good small">دو پیشنهاد امروز منوچین · مستقل از انتخاب مواد دستیار آشپز و متناسب با سن و حساسیت‌های ثبت‌شده.</div>'+picks.map(render).join('');
+ if(picks.length<2)html+='<div class="notice warning small">فعلاً فقط یک دستور در بانک سازگار پیدا شد.</div>';
+ if(familiar.length<2)html+='<div class="notice small">اگر ماده‌ای در دستور برای کودک تازه است، آن را پیش از ترکیب با مواد دیگر جداگانه معرفی و واکنش کودک را بررسی کنید.</div>';
  out.innerHTML=html;
- try{localStorage.setItem(key,JSON.stringify({date:today,ids:picks.map(r=>r.id),html,updatedAt:Date.now()}));localStorage.setItem('menuchinPlan_'+activeChildId,JSON.stringify({age,days:1,meals:2,html,updatedAt:Date.now()}));}catch(_){}
-}
+ try{localStorage.setItem(key,JSON.stringify({date:today,ids:picks.map(r=>r.id),html,updatedAt:Date.now()}));}catch(_){}
+};
 function clearMenuchinPlan(){
  const out=$('menuchinPlanOutput');if(!out)return;
  if(!activeChildId){out.innerHTML='<div class="notice warning">ابتدا پرونده کودک را فعال کنید.</div>';return;}
@@ -3335,46 +3356,65 @@ renderBiscuits();
     c.innerHTML=list.map(x=>`<button type="button" class="kitchen-chip ${selectedPantry.has(x.id)?'selected':''}" onclick="togglePantryItem('${x.id}')">${selectedPantry.has(x.id)?'✓ ':''}${escapeWhoHtml(x.name)}</button>`).join('')||'<span class="muted small">ماده‌ای یافت نشد.</span>';
   };
   window.runChefAssistant=function(){
-    const out=$('chefResults');if(!out)return;
-    if(!activeChildId){out.innerHTML='<div class="notice warning">ابتدا پرونده کودک را فعال کنید.</div>';return;}
-    const now=new Date(),today=now.getFullYear()+'-'+String(now.getMonth()+1).padStart(2,'0')+'-'+String(now.getDate()).padStart(2,'0');
-    const dailyKey='chefDaily_v3_'+activeChildId+'_'+today;
-    try{const saved=JSON.parse(localStorage.getItem(dailyKey)||'null');if(saved&&saved.html){out.innerHTML=saved.html+'<div class="notice small">پیشنهاد رایگان امروز قبلاً دریافت شده است؛ پیشنهاد بعدی فردا در دسترس خواهد بود.</div>';return;}}catch(_){}
-    const age=getActiveChildAgeMonths();if(age===null||age<6){out.innerHTML='<div class="notice warning">برای کودک زیر شش ماه غذای جامد پیشنهاد نمی‌شود؛ سن و تاریخ تولد را بررسی کنید.</div>';return;}
-    if(!selectedPantry||!selectedPantry.size){out.innerHTML='<div class="notice warning">حداقل دو ماده غذایی مناسب سن کودک را از فهرست مواد موجود انتخاب کنید.</div>';return;}
-    const selected=[...selectedPantry],introduced=new Set(getChildIntroduced()),allergy=getChildAllergies(),effAge=Math.floor(age);
-    const pantryById=new Map(PANTRY_ITEMS.map(x=>[x.id,x]));
-    const recipes=[...(Array.isArray(RECIPE_BANK)?RECIPE_BANK:[]),...(Array.isArray(EXTRA_KITCHEN_RECIPES)?EXTRA_KITCHEN_RECIPES:[])];
-    const unique=new Map();recipes.forEach(r=>{if(r&&r.id&&r.completeRecipe&& !unique.has(r.id))unique.set(r.id,r);});
-    const candidates=[];
-    for(const r of unique.values()){
-      if(Number(r.min||6)>effAge||recipeHasAllergy(r))continue;
-      const required=Array.isArray(r.required)?r.required:[],optional=Array.isArray(r.optional)?r.optional:[];
-      const recipeIngredients=[...new Set([...required,...optional])];
-      const matched=recipeIngredients.filter(id=>selected.includes(id));
-      if(matched.length<2)continue;
-      const safeMatched=matched.every(id=>{const item=pantryById.get(id);return !!item&&item.min<=effAge&&!item.allergens.some(a=>(allergy.preset||[]).includes(a));});
-      if(!safeMatched)continue;
-      // موادِ منطبق باید قبلاً جداگانه معرفی و در پرونده کودک ثبت شده باشند.
-      if(!matched.every(id=>introduced.has(id)))continue;
-      const requiredMatched=required.filter(id=>selected.includes(id)).length;
-      const coverage=recipeIngredients.length?matched.length/recipeIngredients.length:0;
-      candidates.push({recipe:r,matched,requiredMatched,coverage,score:matched.length});
-    }
-    candidates.sort((a,b)=>b.score-a.score||b.coverage-a.coverage||b.requiredMatched-a.requiredMatched);
-    if(!candidates.length){
-      const possible=unique.size;
-      const selectedNames=selected.map(id=>(pantryById.get(id)||{name:id}).name);
-      const unintroduced=selected.filter(id=>!introduced.has(id)&&pantryById.has(id)).map(id=>pantryById.get(id).name);
-      out.innerHTML='<div class="notice warning"><strong>فعلاً دستوری با دست‌کم دو ماده منطبق و ایمن پیدا نشد.</strong><p>مواد انتخابی: '+escapeWhoHtml(selectedNames.join('، '))+'</p>'+(unintroduced.length?'<p>این مواد هنوز در پرونده کودک به‌عنوان معرفی‌شده ثبت نشده‌اند: '+escapeWhoHtml(unintroduced.join('، '))+'؛ ابتدا هرکدام را جداگانه معرفی و پس از تحمل ثبت کنید.</p>':'')+'<p>دستیار اکنون غذاهایی را بررسی می‌کند که حداقل دو ماده از مواد انتخابی شما را داشته باشند؛ سن، حساسیت و معرفی جداگانه مواد همچنان کنترل می‌شود.</p></div>';
-      return;
-    }
-    const best=candidates[0],names=best.matched.map(id=>(pantryById.get(id)||{name:id}).name),missing=(best.recipe.required||[]).filter(id=>!selected.includes(id)).map(id=>(pantryById.get(id)||{name:id}).name);
-    let html='<div class="notice good small"><strong>بهترین تطبیق امروز: '+best.score+' ماده از مواد انتخابی شما</strong> · غذاها بر اساس تعداد مواد منطبق و سپس درصد پوشش رتبه‌بندی شده‌اند. مواد منطبق از نظر سن، حساسیت و معرفی قبلی بررسی شده‌اند.</div><div class="notice small"><strong>مواد موجود و منطبق:</strong> '+escapeWhoHtml(names.join('، '))+(missing.length?'<br><strong>مواد ضروریِ تکمیل‌نشده:</strong> '+escapeWhoHtml(missing.join('، ')):'')+'</div>'+card(best.recipe,{badge:'رتبه اول · '+best.score+' ماده منطبق'});
-    html+='<div class="notice small">سهمیه یک پیشنهاد رایگان امروز استفاده شد؛ پیشنهاد بعدی فردا در دسترس است.</div>';
-    out.innerHTML=html;
-    try{localStorage.setItem(dailyKey,JSON.stringify({date:today,id:best.recipe.id,html,updatedAt:Date.now()}));}catch(_){}
-  };
+ const out=$('chefResults');if(!out)return;
+ if(!activeChildId){out.innerHTML='<div class="notice warning">ابتدا پرونده کودک را فعال کنید.</div>';return;}
+ const now=new Date(),today=now.getFullYear()+'-'+String(now.getMonth()+1).padStart(2,'0')+'-'+String(now.getDate()).padStart(2,'0');
+ const dailyKey='chefDaily_v4_'+activeChildId+'_'+today;
+ try{const saved=JSON.parse(localStorage.getItem(dailyKey)||'null');if(saved&&saved.html){out.innerHTML=saved.html+'<div class="notice small">پیشنهاد رایگان امروز قبلاً دریافت شده است؛ پیشنهاد بعدی فردا در دسترس خواهد بود.</div>';return;}}catch(_){}
+ const age=getActiveChildAgeMonths();
+ if(age===null||age<6){out.innerHTML='<div class="notice warning">برای کودک زیر شش ماه غذای جامد پیشنهاد نمی‌شود؛ سن و تاریخ تولد را بررسی کنید.</div>';return;}
+ const selected=[...(selectedPantry||[])];
+ if(selected.length<2){out.innerHTML='<div class="notice warning">برای دریافت پیشنهاد، دست‌کم دو ماده غذایی موجود در خانه را انتخاب کنید.</div>';return;}
+ const introduced=new Set(getChildIntroduced()),allergy=getChildAllergies(),effAge=Math.floor(age);
+ const pantryById=new Map((Array.isArray(PANTRY_ITEMS)?PANTRY_ITEMS:[]).map(x=>[String(x.id),x]));
+ const banks=[];
+ try{if(typeof RECIPE_BANK!=='undefined'&&Array.isArray(RECIPE_BANK))banks.push(...RECIPE_BANK);}catch(_){}
+ try{if(Array.isArray(window.EXTRA_KITCHEN_RECIPES))banks.push(...window.EXTRA_KITCHEN_RECIPES);}catch(_){}
+ try{if(typeof BASE_RECIPES!=='undefined'&&Array.isArray(BASE_RECIPES))banks.push(...BASE_RECIPES);}catch(_){}
+ const unique=new Map();
+ banks.forEach(r=>{if(r&&r.id&&!unique.has(String(r.id)))unique.set(String(r.id),r);});
+ const candidates=[];
+ for(const r of unique.values()){
+   if(Number(r.min||6)>effAge)continue;
+   try{if(typeof recipeHasAllergy==='function'&&recipeHasAllergy(r))continue;}catch(_){continue;}
+   const required=Array.isArray(r.required)?r.required.map(String):[];
+   const optional=Array.isArray(r.optional)?r.optional.map(String):[];
+   const allIngredients=[...new Set([...required,...optional])];
+   const matched=allIngredients.filter(id=>selected.includes(id));
+   if(matched.length<2)continue;
+   // Do not require the mother to have marked every matched ingredient as introduced.
+   // Keep age/allergy checks for selected matches; unintroduced items are shown as a safety note.
+   const safe=matched.every(id=>{
+     const item=pantryById.get(id);
+     if(!item)return false;
+     if(Number(item.min||6)>effAge)return false;
+     if((item.allergens||[]).some(a=>(allergy.preset||[]).includes(a)))return false;
+     return true;
+   });
+   if(!safe)continue;
+   const requiredMatched=required.filter(id=>matched.includes(id)).length;
+   const coverage=allIngredients.length?matched.length/allIngredients.length:0;
+   candidates.push({recipe:r,matched,requiredMatched,coverage,score:matched.length,unintroduced:matched.filter(id=>!introduced.has(id))});
+ }
+ candidates.sort((a,b)=>b.score-a.score||b.requiredMatched-a.requiredMatched||b.coverage-a.coverage);
+ if(!candidates.length){
+   const selectedNames=selected.map(id=>(pantryById.get(id)||{name:id}).name);
+   out.innerHTML='<div class="notice warning"><strong>با این انتخاب‌ها غذایی با حداقل دو ماده منطبق و سازگار با سن و حساسیت پیدا نشد.</strong><p>مواد انتخابی: '+escapeWhoHtml(selectedNames.join('، '))+'</p><p>اگر دو ماده انتخابی در یک دستور مشترک باشند، دستیار آن را پیشنهاد می‌دهد؛ لازم نیست تمام مواد دستور را در خانه داشته باشید.</p></div>';
+   return;
+ }
+ const best=candidates[0],names=best.matched.map(id=>(pantryById.get(id)||{name:id}).name);
+ const missing=(best.recipe.required||[]).map(String).filter(id=>!selected.includes(id)).map(id=>(pantryById.get(id)||{name:id}).name);
+ const notIntroduced=best.unintroduced.map(id=>(pantryById.get(id)||{name:id}).name);
+ let html='<div class="notice good small"><strong>رتبه اول تطبیق: '+best.score+' ماده منطبق</strong> · پیشنهادها بر اساس تعداد مواد موجود، سپس مواد ضروری منطبق و درصد پوشش رتبه‌بندی می‌شوند.</div>';
+ html+='<div class="notice small"><strong>مواد موجود در خانه:</strong> '+escapeWhoHtml(names.join('، '))+(missing.length?'<br><strong>مواد دیگر دستور که در خانه انتخاب نشده‌اند:</strong> '+escapeWhoHtml(missing.join('، ')):'')+'</div>';
+ if(notIntroduced.length)html+='<div class="notice warning small">این مواد هنوز در پرونده به‌عنوان معرفی‌شده ثبت نشده‌اند: '+escapeWhoHtml(notIntroduced.join('، '))+'؛ پیش از ترکیب، هرکدام را جداگانه و با مقدار کم معرفی کنید و واکنش را زیر نظر بگیرید.</div>';
+ const render=window.renderRecipeCardHtml;
+ if(typeof render==='function')html+=render(best.recipe,{badge:'رتبه اول · '+best.score+' ماده منطبق'});
+ else html+='<article class="recipe-card"><strong>'+escapeWhoHtml(best.recipe.title||'پیشنهاد غذایی')+'</strong><p>'+escapeWhoHtml((best.recipe.ingredients||[]).join('، '))+'</p><ol>'+((best.recipe.steps)||[]).map(x=>'<li>'+escapeWhoHtml(x)+'</li>').join('')+'</ol></article>';
+ html+='<div class="notice small">سهمیه یک پیشنهاد رایگان امروز استفاده شد؛ پیشنهاد بعدی فردا در دسترس است.</div>';
+ out.innerHTML=html;
+ try{localStorage.setItem(dailyKey,JSON.stringify({date:today,id:best.recipe.id,html,updatedAt:Date.now()}));}catch(_){}
+};
   function renderPackCards(){
     const box=$('foodAgePackages');if(!box)return;const m=getActiveChildAgeMonths();const active=m===null?null:packForAge(Math.floor(m));
     box.innerHTML=AGE_PACKS.map(pack=>{const count=RECIPE_BANK.filter(r=>r.min>=pack.min&&r.min<=pack.max).length;return `<div class="age-pack ${selectedPack===pack.id||(!selectedPack&&active&&active.id===pack.id)?'active':''}"><strong>${pack.title}</strong><small>${pack.desc}<br>${count} دستور در بانک این گروه</small><button class="btn alt" type="button" onclick="selectFoodAgePack('${pack.id}')">مشاهده این بسته</button><button class="btn" type="button" onclick="buyFoodAgePack('${pack.id}')">خرید بسته سنی</button></div>`}).join('');
