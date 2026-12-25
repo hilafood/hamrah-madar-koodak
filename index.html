@@ -782,7 +782,7 @@ html{scroll-behavior:auto}
 <div class="card"><h3>✨ پیشنهاد روزانه ماماهیلا</h3><p class="muted">هر روز یک پیشنهاد غذایی متناسب با سن و حساسیت‌های پرونده کودک؛ پیشنهادهای دستیار آشپز نیز در همین مسیر در دسترس‌اند.</p><div id="dailyRandomMeta" class="small muted"></div><div id="dailyRandomCards" style="margin-top:8px"></div><div class="row"><button class="btn" type="button" onclick="switchKitchenPanel('chef')">رفتن به دستیار آشپز</button><button class="btn alt" type="button" onclick="switchKitchenPanel('menuchin')">برنامه‌ریزی با منوچین</button></div></div>
 </div>
 <div class="kitchen-panel" id="kpanel-menuchin"><div class="card menuchin-card" id="menuchinPlanner">
- <div class="row" style="align-items:center;justify-content:space-between;gap:8px"><div><h2 class="h2" style="margin:0">🍽️ منوچین | برنامه‌ریز غذای کودک</h2><p class="muted small">برنامه یک‌روزه رایگان متناسب با سن، پرونده و حساسیت‌های کودک.</p></div><span class="badge">هوشمند</span></div>
+ <div class="row" style="align-items:center;justify-content:space-between;gap:8px"><div><h2 class="h2" style="margin:0">🍽️ منوچین | برنامه‌ریز غذای کودک</h2><p class="muted small">برنامه روزانه دو یا سه وعده‌ای متناسب با سن و حساسیت کودک؛ در نسخه رایگان یک دستور کامل تصادفی و در اشتراک کامل دستور همه وعده‌ها.</p></div><span class="badge">هوشمند</span></div>
  <div id="menuchinChildSummary" class="notice small">برای برنامه اختصاصی، پرونده کودک را فعال کنید.</div>
   <div class="notice small">منوچین از بانک دستورهای موجود استفاده می‌کند و دستورهای ناسازگار با سن یا حساسیت ثبت‌شده را کنار می‌گذارد. شیر مادر یا شیرخشک همچنان بخش اصلی تغذیه شیرخوار است.</div>
  <div class="row" style="gap:8px;flex-wrap:wrap"><button class="btn" type="button" onclick="generateMenuchinPlan()">دریافت برنامه رایگان امروز</button></div>
@@ -1047,30 +1047,47 @@ window.generateMenuchinPlan=function(){
  if(!activeChildId||age===null){out.innerHTML='<div class="notice warning">ابتدا پرونده کودک و تاریخ تولد را ثبت و کودک را فعال کنید.</div>';return;}
  if(age<6){out.innerHTML='<div class="notice warning">برای کودک زیر ۶ ماه غذای جامد پیشنهاد نمی‌شود؛ شیر مادر یا شیرخشک ادامه یابد.</div>';return;}
  const now=new Date(),today=now.getFullYear()+'-'+String(now.getMonth()+1).padStart(2,'0')+'-'+String(now.getDate()).padStart(2,'0');
- const key='menuchinDaily_v5_'+activeChildId+'_'+today;
- try{const saved=JSON.parse(localStorage.getItem(key)||'null');if(saved&&saved.html){out.innerHTML=saved.html;return;}}catch(_){}
+ const key='menuchinDaily_v6_'+activeChildId+'_'+today;
+ const paid=verifiedEntitlements.has('kitchen_full')||verifiedEntitlements.has('monthly')||verifiedEntitlements.has('quarterly')||verifiedEntitlements.has('six_months');
+ const mealCount=Math.floor(age)<9?2:3;
  const banks=[...(Array.isArray(KITCHEN_ACTIONABLE_RECIPES)?KITCHEN_ACTIONABLE_RECIPES:[])];
  try{if(Array.isArray(window.EXTRA_KITCHEN_RECIPES))banks.push(...window.EXTRA_KITCHEN_RECIPES);}catch(_){}
- const byId=new Map();banks.forEach(r=>{if(r&&r.id&&!byId.has(String(r.id)))byId.set(String(r.id),r);});
+ const byId=new Map();
+ banks.forEach(r=>{if(r&&r.id&&!byId.has(String(r.id)))byId.set(String(r.id),r);});
  const pool=[...byId.values()].filter(r=>{
    if(Number(r.min||6)>Math.floor(age))return false;
+   if(!Array.isArray(r.required)||!r.required.length)return false;
+   if(!Array.isArray(r.ingredients)||!r.ingredients.length||!Array.isArray(r.steps)||!r.steps.length)return false;
+   if(['snack','biscuit'].includes(String(r.kind||'')))return false;
+   if(['snack','biscuit'].includes(String(r.category||'')))return false;
    try{if(recipeHasAllergy(r))return false;}catch(_){return false;}
-   return Array.isArray(r.required)&&r.required.length>0;
+   return true;
  });
- if(!pool.length){out.innerHTML='<div class="notice warning">در بانک فعلی دستور سازگار با سن و حساسیت کودک پیدا نشد.</div>';return;}
+ if(!pool.length){out.innerHTML='<div class="notice warning">در بانک فعلی غذای اصلیِ دارای مواد لازم و دستور آماده‌سازی سازگار با سن و حساسیت کودک پیدا نشد.</div>';return;}
  const introduced=new Set(getChildIntroduced());
  const familiar=pool.filter(r=>r.required.every(id=>introduced.has(id)));
- const eligible=familiar.length?familiar:pool;
+ const eligible=familiar.length>=mealCount?familiar:pool;
  const seed=Number(today.replace(/-/g,''))+String(activeChildId).split('').reduce((n,c)=>n+c.charCodeAt(0),0);
- const ranked=[...eligible].sort((a,b)=>(Number(a.min||6)-Number(b.min||6))||String(a.title||'').localeCompare(String(b.title||'')));
+ const ranked=[...eligible].sort((a,b)=>String(a.title||'').localeCompare(String(b.title||''),'fa'));
  const offset=seed%ranked.length,rotated=ranked.slice(offset).concat(ranked.slice(0,offset));
- // یک برنامه رایگان یک‌روزه: دو وعده/ایده غذایی در قالب یک برنامه روزانه.
- const picks=rotated.slice(0,2);
- const html='<div class="notice good small"><strong>برنامه رایگان امروز منوچین</strong> · این برنامه برای امروز است و فردا به‌روزرسانی می‌شود.</div>'+
-   picks.map((r,i)=>window.renderRecipeCardHtml(r,{badge:i===0?'وعده پیشنهادی اول':'وعده پیشنهادی دوم'})).join('')+
-   (familiar.length<2?'<div class="notice small">اگر ماده‌ای برای کودک تازه است، آن را جداگانه و با فاصله مناسب معرفی کنید و واکنش را زیر نظر بگیرید.</div>':'');
+ const picks=rotated.slice(0,Math.min(mealCount,rotated.length));
+ if(!picks.length){out.innerHTML='<div class="notice warning">برای ساخت برنامه روزانه، غذای اصلی کافی در بانک پیدا نشد.</div>';return;}
+ const slots=mealCount===2?['وعده اول','وعده دوم']:['صبحانه','ناهار','شام'];
+ const detailIndex=(seed+17)%picks.length;
+ const menuList='<div class="menuchin-menu-list">'+picks.map((r,i)=>'<div class="menuchin-menu-item"><strong>'+slots[i]+'</strong><span>'+escapeWhoHtml(r.title)+'</span></div>').join('')+'</div>';
+ let recipeHtml='';
+ if(paid){
+   recipeHtml=picks.map((r,i)=>window.renderRecipeCardHtml(r,{badge:slots[i]+' · دستور کامل'})).join('');
+ }else{
+   const chosen=picks[detailIndex];
+   recipeHtml='<div class="notice good small">یک دستور آماده‌سازی به‌صورت تصادفی از میان غذاهای این منو برای دسترسی رایگان نمایش داده شده است.</div>'+
+     window.renderRecipeCardHtml(chosen,{badge:'دستور رایگان امروز · '+slots[detailIndex]});
+ }
+ const html='<div class="notice good small"><strong>برنامه روزانه منوچین</strong> · '+(mealCount===2?'دو وعده':'سه وعده')+' متناسب با سن کودک · '+(paid?'اشتراک فعال: دستور کامل همه وعده‌ها':'نسخه رایگان: یک دستور کامل تصادفی از منو')+'</div>'+
+   menuList+recipeHtml+
+   '<div class="notice small">این برنامه برای امروز تنظیم شده است. مقدار و بافت غذا را با اشتها و مهارت خوردن کودک هماهنگ کنید؛ شیر مادر یا شیرخشک همچنان طبق نیاز کودک ادامه دارد.</div>';
  out.innerHTML=html;
- try{localStorage.setItem(key,JSON.stringify({date:today,ids:picks.map(r=>r.id),html,updatedAt:Date.now()}));}catch(_){}
+ try{localStorage.setItem(key,JSON.stringify({date:today,ids:picks.map(r=>r.id),detailId:picks[detailIndex].id,html,updatedAt:Date.now()}));}catch(_){}
 };
 function clearMenuchinPlan(){
  const out=$('menuchinPlanOutput');if(!out)return;
@@ -2301,6 +2318,7 @@ function renderDailyRandomMeals() {
   const metaEl = $('dailyRandomMeta');
   const box = $('dailyRandomCards');
   if (!metaEl || !box) return;
+  box.replaceChildren();
   const ageM = getActiveChildAgeMonths();
   if (!activeChildId || ageM === null) {
     metaEl.textContent = 'برای دریافت پیشنهاد اختصاصی، ابتدا پرونده کودک و تاریخ تولد را ثبت و فعال کنید.';
@@ -2313,9 +2331,10 @@ function renderDailyRandomMeals() {
     return;
   }
   const effAge = Math.floor(ageM);
-  const banks = [...KITCHEN_ACTIONABLE_RECIPES];
   const unique = new Map();
-  banks.forEach(r => { if (r && r.id && !unique.has(String(r.id))) unique.set(String(r.id), r); });
+  [...KITCHEN_ACTIONABLE_RECIPES].forEach(r => {
+    if (r && r.id && !unique.has(String(r.id))) unique.set(String(r.id), r);
+  });
   const safePool = [...unique.values()].filter(r =>
     Number(r.min || 6) <= effAge &&
     Array.isArray(r.required) && r.required.length > 0 &&
@@ -2327,23 +2346,29 @@ function renderDailyRandomMeals() {
   const eligible = knownPool.length ? knownPool : safePool;
   const now = new Date();
   const todayKey = `${now.getFullYear()}-${String(now.getMonth()+1).padStart(2,'0')}-${String(now.getDate()).padStart(2,'0')}`;
-  const storeKey = 'dailyFoodPick_v2_' + activeChildId;
+  const storeKey = 'dailyFoodPick_v3_' + activeChildId;
   let saved = null;
   try { saved = JSON.parse(localStorage.getItem(storeKey) || 'null'); } catch (_) {}
-  let pick = saved && saved.date === todayKey && Array.isArray(saved.ids)
-    ? eligible.find(r => r.id === saved.ids[0]) : null;
+  let pick = saved && saved.date === todayKey
+    ? eligible.find(r => String(r.id) === String(saved.id)) : null;
   if (!pick && eligible.length) {
-    const prevId = saved && Array.isArray(saved.ids) ? saved.ids[0] : null;
-    const pool = eligible.filter(r => r.id !== prevId);
-    const candidates = pool.length ? pool : eligible;
+    const prevId = saved && saved.id ? saved.id : null;
+    const candidates = eligible.filter(r => String(r.id) !== String(prevId));
+    const pool = candidates.length ? candidates : eligible;
     const seed = Number(todayKey.replace(/-/g,'')) + String(activeChildId).split('').reduce((n,c)=>n+c.charCodeAt(0),0);
-    pick = candidates[seed % candidates.length];
-    try { localStorage.setItem(storeKey, JSON.stringify({ date: todayKey, ids: [pick.id] })); } catch (_) {}
+    pick = pool[seed % pool.length];
+    try { localStorage.setItem(storeKey, JSON.stringify({ date: todayKey, id: pick.id })); } catch (_) {}
   }
-  metaEl.textContent = `تاریخ امروز: ${isoToJalali(todayKey)} · یک پیشنهاد رایگان روزانه برای ${effAge} ماهگی`;
-  box.innerHTML = pick
-    ? renderRecipeCardHtml(pick, { badge: 'پیشنهاد رایگان امروز' })
-    : '<div class="notice warning small">با توجه به سن و حساسیت ثبت‌شده، دستور سازگار و قابل پیشنهاد در بانک پیدا نشد.</div>';
+  metaEl.textContent = `تاریخ امروز: ${isoToJalali(todayKey)} · فقط یک پیشنهاد رایگان برای ${effAge} ماهگی`;
+  if (pick) {
+    box.innerHTML = '';
+    const card = document.createElement('div');
+    card.className = 'daily-single-pick';
+    card.innerHTML = window.renderRecipeCardHtml(pick, { badge: 'پیشنهاد رایگان امروز' });
+    box.appendChild(card);
+  } else {
+    box.innerHTML = '<div class="notice warning small">با توجه به سن و حساسیت ثبت‌شده، دستور سازگار و قابل پیشنهاد در بانک پیدا نشد.</div>';
+  }
 }
 
 /* --- ۱. دستیار هوشمند آشپز (قواعد دقیق تطبیق) --- */
@@ -3029,7 +3054,7 @@ renderBiscuits();
 /* ================= به‌روزرسانی آنلاین خودکار ================= */
 (function initAutoUpdate(){
   if(!('serviceWorker' in navigator))return;
-  const swUrl=new URL('./sw.js?v=20261225-2',location.href);
+  const swUrl=new URL('./sw.js?v=20261225-3',location.href);
   let hadController=!!navigator.serviceWorker.controller;
   let reloading=false;
   navigator.serviceWorker.addEventListener('controllerchange',()=>{
