@@ -3797,7 +3797,8 @@ window.devMarkGame=function(id,checked){
 };
 window.devRenderSuggestedGames=function(domain){
  const ctx=devGetContext();if(!ctx)return '';
- return DEV_GAME_BANK.filter(g=>g[1]===ctx.band&&g[2]===domain).slice(0,2).map(g=>devRenderActivityCard(g,true,false)).join('');
+ const bankDomain=({communication:'language',problem:'cognitive',personal:'social'})[domain]||domain;
+ return DEV_GAME_BANK.filter(g=>g[1]===ctx.band&&g[2]===bankDomain).slice(0,2).map(g=>devRenderActivityCard(g,true,false)).join('');
 };
 window.devStartFreeTrial=function(){
  if(!devTrialAvailable())return;
