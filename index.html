@@ -4203,11 +4203,14 @@ async function submitPaymentRequest(){
   if(!keys.length)return;
   try{
     const results=await Promise.all(keys.map(async key=>{const response=await fetch(MAMANYAR_API_ENDPOINT+'?key='+encodeURIComponent(key),{cache:'no-store',credentials:'omit'});if(!response.ok)throw new Error('وضعیت دسترسی از سرور دریافت نشد.');return response.json();}));
-    const previous=[...verifiedEntitlements];
+    let previouslyKnown=[];
+    try{previouslyKnown=JSON.parse(localStorage.getItem('mamanyar_verified_entitlements')||'[]');}catch(_){}
+    const previous=[...new Set([...verifiedEntitlements,...previouslyKnown])];
     const current=new Set(results.flatMap(result=>result.entitlements||[]).map(item=>item.id));
     const expired=previous.filter(id=>!current.has(id));
     verifiedEntitlements.clear();
     current.forEach(id=>verifiedEntitlements.add(id));
+    localStorage.setItem('mamanyar_verified_entitlements',JSON.stringify([...current]));
     if(expired.length&&typeof showMsg==='function')showMsg('مدت اشتراک زمان‌دار شما به پایان رسید و دسترسی مربوطه قفل شد.');
     localStorage.setItem('mamanyar_access_keys',JSON.stringify(keys));
     localStorage.removeItem('mamanyar_access_key');
