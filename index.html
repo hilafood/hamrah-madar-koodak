@@ -283,6 +283,11 @@ body.vaccine-active .vax-jump-top{display:inline-flex}
 /* ===== نسخه ۲۲ بازبینی دوم: راهنمای افقی واکسن، تصاویر خفگی و پیش‌نمایش بسته‌ها ===== */
 .vax-scroll-guide{margin:8px 0 10px;padding:8px;border:1px solid var(--line);border-radius:12px;background:var(--card)}
 .vax-age-strip{display:flex;gap:7px;overflow-x:auto;overflow-y:hidden;white-space:nowrap;padding:8px 2px 4px;scrollbar-width:thin;direction:rtl;-webkit-overflow-scrolling:touch;touch-action:pan-x}
+.recipe-detail-body,.glass-inline-detail{margin-top:8px;padding:10px;border:1px solid var(--line);border-radius:14px;background:rgba(255,255,255,.55)}
+.recipe-plus,.menuchin-plus{min-width:34px;padding:5px 10px!important;font-size:18px!important;line-height:1}
+.recipe-head{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.recipe-head>strong{flex:1 1 auto}
+
 .vax-age-chip{flex:0 0 auto;border:1px solid var(--line);background:var(--bg);color:var(--ink);border-radius:999px;padding:7px 12px;font-size:12px;cursor:pointer}
 .vax-age-chip:active{background:var(--p);color:#fff}
 .table-scroll{max-width:100%;overflow-x:auto;overflow-y:hidden;touch-action:pan-x;overscroll-behavior-x:contain;-webkit-overflow-scrolling:touch}
@@ -1101,7 +1106,7 @@ window.generateMenuchinPlan=function(){
  if(!picks.length){out.innerHTML='<div class="notice warning">برای ساخت برنامه روزانه، غذای اصلی کافی در بانک پیدا نشد.</div>';return;}
  const slots=mealCount===2?['صبحانه:','ناهار:']:['صبحانه:','ناهار:','شام:'];
  const detailIndex=(seed+17)%picks.length;
- const menuList='<div class="menuchin-menu-list" dir="rtl" style="display:flex;flex-direction:column;gap:10px;text-align:right;line-height:1.9">'+picks.map((r,i)=>'<div class="menuchin-menu-item" dir="rtl" style="display:flex;align-items:flex-start;gap:8px;flex-wrap:wrap;text-align:right;line-height:1.9"><strong style="display:inline-block;white-space:nowrap;min-width:82px;flex:0 0 auto">'+slots[i]+'</strong><span dir="rtl" style="display:inline-block;flex:1 1 180px;min-width:0;overflow-wrap:anywhere;white-space:normal">'+escapeWhoHtml(r.title)+'</span></div>').join('')+'</div>';
+ const menuList='<div class="menuchin-menu-list" dir="rtl" style="display:flex;flex-direction:column;gap:10px;text-align:right;line-height:1.9">'+picks.map((r,i)=>'<div class="menuchin-menu-item" dir="rtl" style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;text-align:right;line-height:1.9"><strong style="display:inline-block;white-space:nowrap;min-width:82px;flex:0 0 auto">'+slots[i]+'</strong><span dir="rtl" style="display:inline-block;flex:1 1 150px;min-width:0;overflow-wrap:anywhere;white-space:normal">'+escapeWhoHtml(r.title)+'</span><button type="button" class="btn alt menuchin-plus" aria-label="نمایش جزئیات '+slots[i]+'" onclick="toggleGlassDetails(\'menuchin-detail-'+i+'\',this)">＋</button></div><div id="menuchin-detail-'+i+'" class="glass-inline-detail hidden">'+(paid?window.renderRecipeCardHtml(r,{badge:slots[i]+' · دستور کامل'}):(i===detailIndex?window.renderRecipeCardHtml(r,{badge:'دستور رایگان امروز · '+slots[i]}):'<div class="recipe-lock-banner">جزئیات این وعده با اشتراک کامل باز می‌شود. <button class="btn alt" type="button" onclick="openSubscriptionModal()">مشاهده اشتراک</button></div>'))+'</div>').join('')+'</div>';
  let recipeHtml='';
  if(paid){
    recipeHtml=picks.map((r,i)=>window.renderRecipeCardHtml(r,{badge:slots[i]+' · دستور کامل'})).join('');
@@ -2020,9 +2025,17 @@ function renderVaccineSection(){
   rem+='<div class="small muted" style="margin:4px 2px">نمایش بر اساس تاریخ تولد پرونده فعال است. پس از تغییر کودک، فقط سوابق همان کودک خوانده می‌شود. ثبت تاریخ در این صفحه جایگزین ثبت رسمی در کارت واکسن نیست.</div>';
   $('vaxReminderBox').innerHTML=rem;
   $('vaxNextBox').innerHTML=nextItem?`<strong>نوبت بعدی یا نیازمند بررسی:</strong> ${vaxEscape(nextItem.ageLabel)} — ${vaxEscape(nextItem.name)} <span class="small muted">(تاریخ پیشنهادی: ${vaxEscape(isoToJalali(vaxAddMonthsISO(c.dob,nextItem.ageM)))})</span>`:'<strong>نوبت دیگری در برنامه روتین تا پایان ۶ سالگی باقی نمانده است.</strong>';
-  $('vaxListBox').innerHTML=html?`<div class="vax-scroll-guide"><div class="small muted">برای رفتن به سن موردنظر، فهرست زیر را لمس کنید؛ جدول را نیز می‌توانید افقی به چپ و راست بکشید.</div><div class="vax-age-strip">${[...new Map(visible.map(v=>[v.ageM,v.ageLabel])).entries()].map(([m,label])=>`<button type="button" class="vax-age-chip" onclick="scrollVaxAge(${m})">${vaxEscape(label)}</button>`).join('')}</div></div><div class="table-scroll"><table class="vax-table"><thead><tr><th>سن</th><th>واکسن و بیماری قابل پیشگیری</th><th>دوز</th><th>تاریخ پیشنهادی</th><th>وضعیت</th><th>تاریخ ثبت‌شده</th><th>تیک مادر</th><th>جزئیات</th></tr></thead><tbody>${html}</tbody></table></div>`:'<div class="card muted">برای این سن، نوبت قابل نمایشی وجود ندارد.</div>';
+  const monthGroups=[...new Map(IRAN_VAX_SCHEDULE.map(v=>[v.ageM,v.ageLabel])).entries()];
+  const monthPicker='<div class="card"><h3>انتخاب ماه واکسیناسیون</h3><p class="small muted">ماه موردنظر را انتخاب کنید تا واکسن‌ها و مراقبت‌های همان ماه در پنجره شیشه‌ای جدا باز شود.</p><div class="vax-age-strip">'+monthGroups.map(([m,label])=>'<button type="button" class="vax-age-chip" onclick="openVaxMonthModal('+m+')">'+vaxEscape(label)+'</button>').join('')+'</div></div>';
+  $('vaxListBox').innerHTML=monthPicker+(html?`<div class="vax-scroll-guide"><div class="small muted">برای رفتن به سن موردنظر، فهرست زیر را لمس کنید؛ جدول را نیز می‌توانید افقی به چپ و راست بکشید.</div><div class="vax-age-strip">${[...new Map(visible.map(v=>[v.ageM,v.ageLabel])).entries()].map(([m,label])=>`<button type="button" class="vax-age-chip" onclick="scrollVaxAge(${m})">${vaxEscape(label)}</button>`).join('')}</div></div><div class="table-scroll"><table class="vax-table"><thead><tr><th>سن</th><th>واکسن و بیماری قابل پیشگیری</th><th>دوز</th><th>تاریخ پیشنهادی</th><th>وضعیت</th><th>تاریخ ثبت‌شده</th><th>تیک مادر</th><th>جزئیات</th></tr></thead><tbody>${html}</tbody></table></div>`:'<div class="card muted">برای این سن، نوبت قابل نمایشی وجود ندارد.</div>');
 }
 
+function openVaxMonthModal(ageM){
+ const group=IRAN_VAX_SCHEDULE.filter(v=>Number(v.ageM)===Number(ageM));if(!group.length)return;
+ const label=group[0].ageLabel||('سن '+ageM+' ماهگی');
+ const html='<div class="vax-month-modal">'+group.map(v=>'<div class="card" style="margin:8px 0"><h3>'+vaxEscape(v.name)+'</h3><p class="small muted">'+vaxEscape(v.dose)+' · '+vaxEscape(v.diseases)+'</p><p>'+vaxEscape(v.note||'')+'</p><button class="btn alt" type="button" onclick="openVaxAftercare(\''+String(v.id).replace(/'/g,'')+'\')">مراقبت پس از این واکسن</button></div>').join('')+'</div>';
+ openGlobalGlassModal('واکسن‌های '+label,html);
+}
 function scrollVaxAge(ageM){
   const row=document.getElementById('vax-age-'+ageM);
   if(!row)return;
@@ -2391,6 +2404,8 @@ function switchKitchenPanel(panelId) {
   if (panelId === 'profile') { renderAllergyProfile(); renderIntroducedProfile(); }
   if (panelId === 'sub') renderSubscriptionPlans();
   window.scrollTo({top:0,left:0,behavior:'instant'});
+  const glassPanels={start:['kpanel-start','پیشنهاد روزانه'],daily:['kpanel-daily','پیشنهاد روزانه'],menuchin:['kpanel-menuchin','منوچین'],chef:['kpanel-chef','دستیار هوشمند آشپز'],sub:['kpanel-sub','اشتراک ماماهیلا']};
+  if(glassPanels[panelId])openGlassElement(glassPanels[panelId][0],glassPanels[panelId][1]);
 }
 
 function renderKitchenChildSummary() {
@@ -2443,7 +2458,9 @@ window.renderRecipeCardHtml = function(r, opts = {}) {
     <div class="recipe-head">
       <strong>${escapeWhoHtml(r.title)}</strong>
       <span class="book-badge ${opts.locked ? 'locked' : 'unlocked'}">${opts.locked ? 'اشتراک کامل' : (opts.badge || r.min + '+ ماه')}</span>
+      <button type="button" class="btn alt recipe-plus" aria-label="نمایش جزئیات غذا" onclick="toggleGlassDetails(this.nextElementSibling.id,this)">＋</button>
     </div>
+    <div id="recipe-detail-${String(r.id||'recipe').replace(/[^a-zA-Z0-9_-]/g,'-')}-${Math.random().toString(36).slice(2,7)}" class="recipe-detail-body hidden">
     <div class="recipe-meta">
       <span>⏱ ${escapeWhoHtml(r.prep)}</span>
       <span>👶 مناسب ${r.min}+ ماه</span>
@@ -2458,8 +2475,14 @@ window.renderRecipeCardHtml = function(r, opts = {}) {
     <div class="small"><strong>ایمنی و حساسیت:</strong> مواد حساسیت‌زای ثبت‌شده حذف می‌شوند. غذای تازه و کاملاً پخته سرو شود؛ از نمک و شکر افزوده پرهیز کنید و عسل تا پایان ۱۲ ماهگی ممنوع است. کودک هنگام خوردن نشسته و زیر نظر بزرگسال باشد.</div>
     ${String(r.id || '').startsWith('nat_') ? `<div class="notice warning small"><strong>یادداشت ویرایشی:</strong> این مورد فعلاً یک ایده غذایی بومی است؛ مقدار دقیق مواد و مراحل اختصاصی آن هنوز در این نسخه تکمیل و بازبینی نشده است. به همین دلیل دستیار آشپز آن را پیشنهاد نمی‌کند.</div>` : ''}
     ${String(r.id || '').startsWith('nat_') ? `<div class="notice warning small"><strong>یادداشت ویرایشی:</strong> این مورد فعلاً یک ایده غذایی بومی است؛ مقدار دقیق مواد و مراحل اختصاصی آن هنوز در این نسخه تکمیل و بازبینی نشده است. به همین دلیل دستیار آشپز آن را پیشنهاد نمی‌کند.</div>` : ''}
-    ${r.substitutions ? `<div class="small"><strong>جایگزین‌های پیشنهادی:</strong> ${escapeWhoHtml(r.substitutions)}</div>` : ''}
+    ${r.substitutions ? `<div class="small"><strong>جایگزین‌های پیشنهادی:</strong> ${escapeWhoHtml(r.substitutions)}</div>`}
+    </div>
   </div>`;
+}
+function toggleGlassDetails(id,button){
+ const node=document.getElementById(id);if(!node)return;
+ node.classList.toggle('hidden');
+ if(button){const open=!node.classList.contains('hidden');button.textContent=open?'−':'＋';button.setAttribute('aria-expanded',String(open));}
 }
 
 /* --- ۲. پیشنهاد روزانه تصادفی (۲ مورد رایگان بدون تکرار متوالی) --- */
