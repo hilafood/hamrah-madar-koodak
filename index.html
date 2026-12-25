@@ -631,7 +631,7 @@ window.addEventListener('DOMContentLoaded',function(){
 <div id="devGamesAgeInfo" class="notice muted">پس از انتخاب پرونده کودک، بازی‌های متناسب با سن نمایش داده می‌شود.</div>
 <div id="devGamesAccess"></div>
 <div id="devWeeklyPlan"></div>
-<div class="card growth-subscription-offer"><h3>🌱 برنامه کامل تکامل کودک</h3><p class="small muted">پس از سه روز استفاده رایگان، برنامه یک‌ماهه بازی‌ها و تمرین‌های متناسب با سن کودک در دسترس قرار می‌گیرد.</p><div class="row" style="align-items:center;justify-content:space-between"><strong>قیمت پیشنهادی: ۱۴۹٬۰۰۰ تومان</strong><button class="btn" type="button" onclick="openGlobalGlassModal('خرید برنامه تکامل کودک','<div class=&quot;notice good&quot;><strong>برنامه یک‌ماهه تکامل کودک</strong><p>قیمت پیشنهادی: ۱۴۹٬۰۰۰ تومان</p><p>شامل بازی‌های روزانه، راهکارهای حیطه‌های نیازمند تمرین و پیگیری هفتگی.</p><button class=&quot;btn&quot; type=&quot;button&quot; onclick=&quot;closeGlobalGlassModal();devOpenGrowthStore()&quot;>مشاهده بسته و ادامه</button></div>')">＋ خرید اشتراک</button></div><p class="small muted">این قیمت پیشنهادی است؛ فعال‌سازی واقعی اشتراک به پرداخت و تأیید امن سرور نیاز دارد.</p></div>
+<div class="card growth-subscription-offer"><h3>🌱 برنامه کامل تکامل کودک</h3><p class="small muted">پس از سه روز استفاده رایگان، برنامه یک‌ماهه بازی‌ها و تمرین‌های متناسب با سن کودک در دسترس قرار می‌گیرد.</p><div class="row" style="align-items:center;justify-content:space-between"><strong>قیمت پیشنهادی: ۱۴۹٬۰۰۰ تومان</strong><button class="btn" type="button" onclick="openMamanyarCheckout('growth')">＋ خرید اشتراک</button></div><p class="small muted">این قیمت پیشنهادی است؛ فعال‌سازی واقعی اشتراک به پرداخت و تأیید امن سرور نیاز دارد.</p></div>
 <p class="small muted">تصاویر نمونه و پیوندهای ویدئویی به منابع رسمی CDC ارجاع داده شده‌اند. بازی‌ها ابزار درمان یا آزمون تشخیصی نیستند.</p>
 </section>
 <details class="v15-accordion" data-v15-group="development"><summary class="v15-accordion-summary">مبنای علمی و محدودیت:</summary><div class="card small" data-v15-accordion-done="1">
@@ -3072,7 +3072,7 @@ function openAcademyLesson(i){
 function closeAcademyLesson(){closeGlobalGlassModal();$('academyLessonViewer').style.display='none'}
 function completeAcademyLesson(){if(!academyHasAccess()){showMsg('برای ثبت پیشرفت کامل دوره، دسترسی خریداری‌شده لازم است.');return;}const done=getAcademyProgress();done.push(academyCurrentLesson);saveAcademyProgress(done);showMsg('پیشرفت درس ذخیره شد.');}
 function nextAcademyLesson(){const next=academyCurrentLesson+1;if(next>=ACADEMY_BLW_LESSONS.length){showMsg('به پایان درس‌های این دوره رسیدید.');return;}openAcademyLesson(next)}
-function buyAcademyBlw(){const product=BOOK_CATALOG.find(x=>x.id==='blw');if(!product)return;selectedBooks.add('blw');switchTab('books');renderBooksStore();updateCart();showMsg('دوره BLW به سبد خرید اضافه شد؛ پس از تأیید پرداخت، دسترسی باز می‌شود.');}
+function buyAcademyBlw(){if(typeof openMamanyarCheckout==='function')openMamanyarCheckout('blw');}
 
 
 /* لحن محاوره‌ایِ محترمانه برای متن‌های آموزشی */
@@ -3660,7 +3660,7 @@ renderBiscuits();
     box.innerHTML=AGE_PACKS.map(pack=>{const count=RECIPE_BANK.filter(r=>r.min>=pack.min&&r.min<=pack.max).length;return `<div class="age-pack ${selectedPack===pack.id||(!selectedPack&&active&&active.id===pack.id)?'active':''}"><strong>${pack.title}</strong><small>${pack.desc}<br>${count} دستور در بانک این گروه</small><button class="btn alt" type="button" onclick="selectFoodAgePack('${pack.id}')">مشاهده این بسته</button><button class="btn" type="button" onclick="buyFoodAgePack('${pack.id}')">خرید بسته سنی</button></div>`}).join('');
   }
   window.selectFoodAgePack=function(id){selectedPack=id;renderPackCards();renderRecipeBank();};
-  window.buyFoodAgePack=function(id){const product=BOOK_CATALOG.find(x=>x.id==='foodpack_'+id);if(!product)return;if(!product.price){showMsg('قیمت این بسته هنوز تعیین نشده است؛ مدیر می‌تواند آن را در تنظیمات وارد کند.');return;}selectedBooks.add(product.id);switchTab('books');renderBooksStore();updateCart();showMsg('بسته به سبد خرید اضافه شد؛ رسید پرداخت را می‌توانید از بخش دوره آموزشی‌ها ثبت کنید.');};
+  window.buyFoodAgePack=function(id){if(typeof openMamanyarCheckout==='function')openMamanyarCheckout('foodpack_'+id);};
   window.renderRecipeBank=function(){
     renderKitchenChildSummary();const box=$('recipeBankList');if(!box)return;const q=(($('recipeSearchInput')||{}).value||'').trim().toLowerCase();const cat=(($('recipeCategoryFilter')||{}).value)||'all';const ageSafe=$('recipeAgeSafeOnly')?$('recipeAgeSafeOnly').checked:true;const m=getActiveChildAgeMonths();
     if(!activeChildId||m===null){box.innerHTML='<div class="notice warning">برای مشاهده بسته غذایی، پرونده کودک و تاریخ تولد را ثبت کنید.</div>';return;}if(m<6){box.innerHTML='<div class="notice warning">برای زیر شش ماه دستور غذای جامد نمایش داده نمی‌شود.</div>';return;}
@@ -4107,7 +4107,14 @@ const MAMANYAR_OFFERS = [
   {id:'growth',title:'بخش تکامل کودک',price:149000,days:30},
   {id:'chef',title:'دستیار هوشمند آشپز',price:199000,days:30},
   {id:'menuchin',title:'منوچین',price:149000,days:30},
-  {id:'meal_plan',title:'برنامه غذا',price:149000,days:30}
+  {id:'meal_plan',title:'برنامه غذا',price:149000,days:30},
+  {id:'allergy',title:'شروع غذای کمکی و معرفی آلرژن‌ها',price:110880,days:30},
+  {id:'blw',title:'تغذیه به روش BLW',price:99680,days:30},
+  {id:'picky_eater',title:'راهکارهای علمی رفع بدغذایی کودک',price:77280,days:30},
+  {id:'menu',title:'منوی غذای کمکی کودک',price:133280,days:30},
+  {id:'asqbook',title:'برنامه یک‌ماهه بازی و تکامل کودک',price:149000,days:30},
+  {id:'sawiq_pack',title:'بسته طب ایرانی: سویق کودک',price:66080,days:30},
+  {id:'iranian_weight',title:'رژیم غذایی ۷ روزه افزایش وزن کودک',price:99680,days:30}
 ];
 const MAMANYAR_API_ENDPOINT = 'https://hilafood.pages.dev/api/mamanyar-subscription';
 const mamanyarMoney = n => Number(n).toLocaleString('fa-IR')+' تومان';
@@ -4122,33 +4129,53 @@ window.renderSubscriptionPlans = function(){
   </article>`;
   grid.innerHTML='<h3>💎 اشتراک کامل مامان‌یار</h3><p class="small muted">همه امکانات ویژه به‌جز دوره‌های آموزشی آکادمی</p><div class="sub-plan-grid">'+full.map(card).join('')+'</div><h3 style="margin-top:18px">🧩 خرید تکی امکانات</h3><p class="small muted">هر خرید تکی به مدت ۳۰ روز فعال می‌شود.</p><div class="sub-plan-grid">'+singles.map(card).join('')+'</div><p class="small muted">پس از بررسی رسید و تأیید مدیر، دسترسی به‌صورت خودکار فعال می‌شود.</p>';
 };
+function openMamanyarPaymentForm(items,amount,requestId){
+  const names=items.map(x=>escapeWhoHtml(x.title)).join('، ');
+  const html=`<div class="notice good"><strong>${names}</strong><br>مبلغ قابل پرداخت: <strong>${mamanyarMoney(amount)}</strong><br>بانک ملی<br><span dir="ltr">6037997385729612</span><br>به نام: مرضیه عسگری</div>
+  <label>نام و نام خانوادگی</label><input class="field" id="myPayerName" maxlength="100" placeholder="نام و نام خانوادگی"/>
+  <label>شماره تماس</label><input class="field" id="myPhone" inputmode="tel" maxlength="20" placeholder="09xxxxxxxxx"/>
+  <label>تصویر فیش پرداخت (JPG یا PNG، حداکثر ۵ مگابایت)</label><input class="field" id="myReceipt" type="file" accept="image/jpeg,image/png,image/webp"/>
+  <button class="btn" type="button" onclick="submitMamanyarPayment('${requestId}')">ارسال فیش برای بررسی مدیر</button>
+  <p class="small muted" id="myPaymentFeedback">پس از ارسال، فیش در کانال ایتای مدیریت بررسی می‌شود و اشتراک فقط بعد از تأیید شما فعال خواهد شد.</p>`;
+  openGlobalGlassModal('پرداخت کارت‌به‌کارت',html);
+}
 window.openMamanyarCheckout = function(id){
   const offer=MAMANYAR_OFFERS.find(x=>x.id===id); if(!offer)return;
-  const html=`<div class="notice good"><strong>${escapeWhoHtml(offer.title)}</strong><br>مبلغ: <strong>${mamanyarMoney(offer.price)}</strong><br>بانک ملی<br><span dir="ltr">6037997385729612</span><br>به نام: مرضیه عسگری</div>
-  <label>نام پرداخت‌کننده</label><input class="field" id="myPayerName" maxlength="100" placeholder="نام و نام خانوادگی"/>
-  <label>شماره موبایل</label><input class="field" id="myPhone" inputmode="tel" maxlength="20" placeholder="09xxxxxxxxx"/>
-  <label>تصویر رسید (JPG یا PNG، حداکثر ۵ مگابایت)</label><input class="field" id="myReceipt" type="file" accept="image/jpeg,image/png,image/webp"/>
-  <button class="btn" type="button" onclick="submitMamanyarPayment('${offer.id}')">ارسال رسید برای بررسی مدیر</button>
-  <p class="small muted" id="myPaymentFeedback">دسترسی پس از تأیید پرداخت فعال می‌شود.</p>`;
-  openGlobalGlassModal('خرید '+offer.title,html);
+  openMamanyarPaymentForm([offer],offer.price,id);
+};
+window.openMamanyarCartCheckout = function(){
+  const items=[...selectedBooks].map(id=>MAMANYAR_OFFERS.find(x=>x.id===id)).filter(Boolean);
+  if(!items.length){showMsg('ابتدا بسته‌های موردنظر را انتخاب کنید.');return;}
+  const sum=items.reduce((total,item)=>total+item.price,0);
+  const amount=items.length>=2?sum-Math.round(sum*.2):sum;
+  openMamanyarPaymentForm(items,amount,'books_cart');
 };
 window.submitMamanyarPayment = async function(id){
   const file=$('myReceipt')?.files?.[0], payer=$('myPayerName')?.value.trim(), phone=$('myPhone')?.value.trim(), feedback=$('myPaymentFeedback');
-  const offer=MAMANYAR_OFFERS.find(x=>x.id===id);
-  if(!offer||!file||!payer||!phone){if(feedback)feedback.textContent='نام و نام خانوادگی، شماره تماس و تصویر رسید را تکمیل کنید.';return;}
+  const isCart=id==='books_cart';
+  const items=isCart?[...selectedBooks].map(key=>MAMANYAR_OFFERS.find(x=>x.id===key)).filter(Boolean):[MAMANYAR_OFFERS.find(x=>x.id===id)].filter(Boolean);
+  const fullPlan=!isCart&&['monthly','quarterly','six_months','yearly'].includes(id);
+  if(!items.length||!file||!payer||!phone){if(feedback)feedback.textContent='نام و نام خانوادگی، شماره تماس و تصویر فیش را تکمیل کنید.';return;}
   if(file.size>5*1024*1024||!['image/jpeg','image/png','image/webp'].includes(file.type)){if(feedback)feedback.textContent='فرمت تصویر یا حجم فایل معتبر نیست.';return;}
   if(feedback)feedback.textContent='در حال ارسال امن درخواست…';
-  const data=new FormData();data.append('plan_id',['monthly','quarterly','six_months','yearly'].includes(id)?id:'');data.append('items',JSON.stringify(['monthly','quarterly','six_months','yearly'].includes(id)?[]:[{id}]));data.append('payer_name',payer);data.append('phone',phone);data.append('tracking_number','');data.append('receipt',file);
+  const data=new FormData();
+  data.append('plan_id',fullPlan?id:'');
+  data.append('items',JSON.stringify(fullPlan?[]:items.map(x=>({id:x.id}))));
+  data.append('payer_name',payer);data.append('phone',phone);data.append('tracking_number','');data.append('receipt',file);
   try{
     const response=await fetch(MAMANYAR_API_ENDPOINT,{method:'POST',body:data,credentials:'omit'});
     const result=await response.json();
     if(!response.ok||!result.ok)throw new Error(result.error||'ارسال درخواست ناموفق بود.');
     const keys=JSON.parse(localStorage.getItem('mamanyar_access_keys')||'[]');if(!keys.includes(result.accessKey))keys.push(result.accessKey);localStorage.setItem('mamanyar_access_keys',JSON.stringify(keys));
-    if(feedback)feedback.textContent='درخواست ثبت و رسید به کانال مدیریت ارسال شد. شناسه: '+result.requestId+'؛ پس از تأیید مدیر دسترسی فعال می‌شود.';
-    showMsg('رسید برای بررسی مدیر ارسال شد.');
+    if(feedback)feedback.textContent='فیش به کانال ایتای مدیریت ارسال شد. شناسه درخواست: '+result.requestId+'؛ پس از تأیید مدیر، دسترسی فعال می‌شود.';
+    if(isCart){selectedBooks.clear();updateCart();}
+    showMsg('فیش برای بررسی مدیر ارسال شد.');
   }catch(error){if(feedback)feedback.textContent=error.message||'خطا در ارسال درخواست.';}
 };
-window.refreshMamanyarEntitlements = async function(){
+async function submitPaymentRequest(){
+  if(!selectedBooks.size){showMsg('ابتدا بسته‌های موردنظر را انتخاب کنید.');return;}
+  openMamanyarCartCheckout();
+};window.refreshMamanyarEntitlements = async function(){
   let keys=[];try{keys=JSON.parse(localStorage.getItem('mamanyar_access_keys')||'[]');}catch(_){}
   const legacy=localStorage.getItem('mamanyar_access_key');if(legacy&&!keys.includes(legacy))keys.push(legacy);
   if(!keys.length)return;
