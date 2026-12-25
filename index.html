@@ -3850,6 +3850,8 @@ window.renderDevelopmentGames=function(){
  if(week)window.devRenderGrowthWeek();
 
 };
+// پس از تعریف کامل بانک بازی‌ها، پنل را دوباره با اطلاعات کودک فعال رندر کن.
+try{if(window.activeChildId||typeof activeChildId!=='undefined'&&activeChildId){window.renderDevelopmentGames();}}catch(error){console.error('خطای نمایش بازی‌ها و فعالیت‌های تکاملی:',error);}
 })();
 </script>
 <script id="v15-enhancements-js">
