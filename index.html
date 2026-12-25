@@ -2065,6 +2065,39 @@ function openIranianTopic(topic){
   const content=$('iranianContent');
   if(topic==='healthy'){
     content.innerHTML=`<h3>📘 اصول کودک سالم از دیدگاه طب ایرانی</h3><ul><li>پیشگیری بر درمان مقدم است؛ اصل اول توجه به سبک زندگی و اصلاح خطاها است.</li><li>توصیه‌های تغذیه‌ای مهم‌ترین قدم است و تجویز داروهای گیاهی قوی برای کودکان نهی شده است.</li><li>خواب سرِ شب (حدود دو ساعت پس از غروب آفتاب تا حوالی طلوع) و فاصله حداقل ۲ ساعته شام تا خواب بسیار مهم است.</li><li>ورزش، بازی و حفظ نشاط کودک سبب تقویت قوا و بهبود رشد جسمی و فکری می‌شود.</li></ul>`;
+  } else if(topic==='sawiq'){
+    content.innerHTML=`
+      <h3>🌾 راهنمای سویق کودک</h3>
+      <p>بر پایه فایل آموزشی ماماهیلا، سویق پودر یا ترکیبی از غلات، سبوس، حبوبات، میوه‌ها یا سنجد است. می‌توان آن را از یک ماده یا از ترکیب چند ماده تهیه کرد.</p>
+      <h4>۱. روش کلی آماده‌سازی</h4>
+      <ol>
+        <li>مواد اولیه را متناسب با نوع سویق پاک‌سازی و آماده کنید.</li>
+        <li>مواد را بدون روغن و با حرارت ملایم تفت دهید؛ سبوس گندم و جو نسبت به دانه‌ها به تفت کمتری نیاز دارد.</li>
+        <li>مواد را جداگانه آسیاب کنید و در صورت نیاز الک کنید.</li>
+        <li>در پایان، مواد آماده‌شده را با نسبت انتخابی مخلوط کنید.</li>
+      </ol>
+      <h4>۲. انواعی که در راهنمای ماماهیلا آمده است</h4>
+      <ul>
+        <li><strong>سویق برنج:</strong> آرد برنج و سبوس برنج را آسیاب و سپس تفت دهید.</li>
+        <li><strong>سویق گندم یا جو:</strong> دانه و سبوس هرکدام را جداگانه آسیاب و تفت دهید؛ سپس مخلوط کنید.</li>
+        <li><strong>ترکیب گندم و جو:</strong> در فایل، ترکیب متداول با نسبت مساوی معرفی شده؛ دانه و سبوس هرکدام جداگانه آماده و سپس ترکیب می‌شوند.</li>
+        <li><strong>سویق سیب و میوه:</strong> میوه را ورقه کنید و کاملاً خشک کنید؛ سپس آسیاب و در تابه خشک تفت دهید تا رطوبت آن گرفته شود.</li>
+        <li><strong>سویق حبوبات:</strong> نمونه‌های عدس و نخود ذکر شده‌اند؛ حبوبات آسیاب، بدون روغن تفت، دوباره آسیاب و در پایان الک می‌شوند.</li>
+        <li><strong>سویق سنجد:</strong> هسته و گوشت سنجد جداگانه آسیاب و تفت داده و الک می‌شوند؛ سپس با هم ترکیب می‌شوند.</li>
+        <li><strong>سویق کامل:</strong> فایل، ترکیب چند سویق آماده را توضیح می‌دهد؛ افزودن شکر به این ترکیب برای کودک توصیه نمی‌شود.</li>
+      </ul>
+      <h4>۳. روش‌های مصرف ذکرشده در فایل</h4>
+      <p>در فایل، مخلوط‌کردن با آب یا شیر، ماست، فرنی و حریره، سوپ یا اسموتی پیشنهاد شده است. بافت و ماده همراه باید با سن و توانایی بلع کودک سازگار باشد.</p>
+      <div class="notice warning"><strong>نکات ایمنی مهم برای کودک:</strong><ul>
+        <li>این فایل به‌تنهایی سن شروع یا مقدار استاندارد مصرف را تعیین نمی‌کند؛ برای کودک زیر ۶ ماه سویق یا غذای کمکی استفاده نکنید. شروع غذای کمکی معمولاً حوالی ۶ ماهگی و با آمادگی کودک است.</li>
+        <li>گندم و برخی حبوبات می‌توانند آلرژن باشند؛ مواد جدید را جداگانه و با مقدار کم معرفی کنید تا واکنش احتمالی قابل تشخیص باشد.</li>
+        <li>برای کودک زیر ۱۲ ماه، شیر گاو نباید نوشیدنی اصلی باشد؛ نوع شیر و ترکیب غذا را با سن کودک هماهنگ کنید.</li>
+        <li>از افزودن شکر، نمک یا شیرین‌کننده به غذای کودک خودداری کنید.</li>
+        <li>تفت‌دادن خانگی به‌تنهایی ایمنی میکروبی یا ماندگاری طولانی را تضمین نمی‌کند؛ مواد اولیه سالم، خشک‌بودن کامل و نگهداری بهداشتی ضروری است.</li>
+      </ul></div>
+      <p class="small muted">ادعاهای کلی درباره تقویت ایمنی، بهبود گوارش یا افزایش رشد که در تصویر آموزشی آمده‌اند، به‌معنای اثر قطعی یا درمانی برای همه کودکان نیستند.</p>
+      <p class="small muted">منبع محتوای دستورها: فایل تصویری «سویق کودک» بارگذاری‌شده در این گفتگو، صفحات ۱ تا ۸.</p>
+    `;
   } else if(topic==='wheatpuff'){
     content.innerHTML=`<h3>🌾 طرز تهیه پفک گندم خانگی (سالم و بدون روغن مضر)</h3>
     <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:10px;margin:10px 0">
@@ -3598,14 +3631,22 @@ function buildDevelopmentCheck(){
 }
 function scoreDevelopment(){
  const age=Math.max(0,Math.min(60,Number($('devAge')?.value||0))),band=devBand(age),result=[],answers={};
- DEV_DOMAINS.forEach((d,di)=>{let sum=0,answered=0;d.items[band].forEach((_,i)=>{const v=document.querySelector(`input[name="dev_${di}_${i}"]:checked`);if(v){sum+=Number(v.value);answered++;answers[`${di}_${i}`]=v.value;}});result.push({key:d.key,name:d.name,sum,answered});});
- const incomplete=result.some(x=>x.answered<3);
+ DEV_DOMAINS.forEach((d,di)=>{let sum=0,answered=0;d.items[band].forEach((_,i)=>{const v=document.querySelector('input[name="dev_'+di+'_'+i+'"]:checked');if(v){sum+=Number(v.value);answered++;answers[di+'_'+i]=v.value;}});result.push({key:d.key,name:d.name,sum,answered});});
+ const complete=result.every(x=>x.answered===3),total=result.reduce((a,x)=>a+x.sum,0);
  try{localStorage.setItem('devAnswers_'+activeChildId+'_'+band,JSON.stringify(answers));localStorage.setItem('devCheck_'+activeChildId+'_'+band,JSON.stringify(result));}catch(e){}
- const needs=result.filter(x=>x.answered===3&&x.sum<20);
- const suggestions=incomplete?'<div class="notice warning">برای نتیجه کامل، هر ۱۵ پرسش را پاسخ دهید. پیشنهاد تمرینی پس از تکمیل پاسخ‌ها نمایش داده می‌شود.</div>':needs.length?`<div class="notice warning">در این حیطه‌ها امتیاز پاسخ‌ها کمتر از ۲۰ از ۳۰ است؛ این عدد فقط یک معیار داخلی برای پیشنهاد تمرین در برنامه است و نقطه برش تشخیصی یا نمره رسمی ASQ/WHO نیست.</div>${needs.map(x=>`<div class="card"><h4>${x.name} · ${x.sum} از ۳۰</h4><ul>${(DEV_PRACTICE_BY_AGE[band]?.[x.key]||[]).map(t=>`<li>${t}</li>`).join('')}</ul></div>`).join('')}`:'<div class="notice good">در این چک‌لیست، حیطه‌ای با امتیاز کمتر از ۲۰ ثبت نشده است. بازی‌های متناسب با سن را همچنان در برنامه روزانه قرار دهید؛ این نتیجه تشخیص پزشکی یا تضمین طبیعی‌بودن تکامل نیست.</div>';
- $('developmentResult').innerHTML=`<h3>نتیجه پایش ${$('devName')?.value||''}</h3><p>سن بررسی: ${age} ماه</p>${result.map(x=>`<div style="margin:10px 0"><strong>${x.name}: ${x.sum} از ۳۰</strong><div class="muted small">${x.answered} از ۳ پرسش پاسخ داده شده</div><div style="height:8px;background:#eee;border-radius:9px;overflow:hidden"><div style="height:8px;width:${x.sum/30*100}%;background:var(--teal)"></div></div></div>`).join('')}<div id="developmentRecommendations">${suggestions}</div><p class="small muted">اگر کودک مهارتی را که قبلاً داشته از دست داده، نگرانی جدی دارید یا چند مهارت را انجام نمی‌دهد، منتظر نمانید و برای ارزیابی حضوری با پزشک یا کارشناس رشد مشورت کنید.</p><button class="btn alt no-print" onclick="window.print()">چاپ نتیجه</button>`;
+ const rows=result.map(x=>{
+  const concern=x.answered===3&&x.sum<20,waiting=x.answered<3;
+  const practice=DEV_PRACTICE_BY_AGE[band]?.[x.key]||[];
+  const games=concern&&typeof window.devRenderSuggestedGames==='function'?window.devRenderSuggestedGames(x.key):'';
+  let html='<div class="card" style="margin:10px 0;padding:12px"><div style="display:flex;justify-content:space-between;gap:8px;align-items:center;flex-wrap:wrap"><strong>'+(concern?'⚠️':waiting?'⏳':'✅')+' '+x.name+'</strong><strong>'+x.sum+' از ۳۰</strong></div><div class="small muted">'+x.answered+' از ۳ پرسش پاسخ داده شده</div><div style="height:8px;background:#eee;border-radius:9px;overflow:hidden;margin:7px 0"><div style="height:8px;width:'+(x.sum/30*100)+'%;background:var(--teal)"></div></div>';
+  if(waiting)html+='<p class="small muted">برای نتیجه این حیطه، به هر سه پرسش پاسخ دهید.</p>';
+  else if(concern)html+='<div class="notice warning"><strong>🛠 راهکارهای پیشنهادی:</strong><ul>'+practice.map(t=>'<li>'+t+'</li>').join('')+'</ul></div><div><strong>🎲 بازی‌های پیشنهادی همین حیطه:</strong>'+(games||'<p class="small muted">بازی متناسب در برنامه هفتگی نمایش داده می‌شود.</p>')+'</div>';
+  else html+='<div class="notice good">در این چک‌لیست، فعلاً این حیطه به پیشنهاد تمرین اضافه نیاز نشان نمی‌دهد.</div>';
+  return html+'</div>';
+ }).join('');
+ const overall=complete?'<div class="notice '+(result.some(x=>x.sum<20)?'warning':'good')+'"><strong>امتیاز کل پایش: '+total+' از ۱۵۰</strong><p class="small">این عدد خلاصه پاسخ‌های همین چک‌لیست آموزشی است و نمره تشخیصی یا نمره رسمی ASQ نیست.</p></div>':'<div class="notice muted">امتیازها هم‌زمان با پاسخ‌ها به‌روز می‌شوند. پس از پاسخ به هر ۱۵ پرسش، امتیاز کل نیز نمایش داده خواهد شد.</div>';
+ $('developmentResult').innerHTML='<h3>نتیجه پایش '+($('devName')?.value||'')+'</h3><p>سن بررسی: '+age+' ماه</p>'+overall+rows+'<p class="small muted">امتیاز کمتر از ۲۰ از ۳۰ در هر حیطه، فقط معیار داخلی برنامه برای پیشنهاد تمرین است و نقطه برش تشخیصی یا نمره رسمی ASQ/WHO نیست. اگر کودک مهارتی را که قبلاً داشته از دست داده، نگرانی جدی دارید یا چند مهارت را انجام نمی‌دهد، منتظر نمانید و برای ارزیابی حضوری با پزشک یا کارشناس رشد مشورت کنید.</p><button class="btn alt no-print" onclick="window.print()">چاپ نتیجه</button>';
 }
-
 </script>
 
 <script id="development-play-bank-v1">
@@ -3753,6 +3794,10 @@ window.devMarkGame=function(id,checked){
  const key=devWeekKey(ctx);let state={};
  try{state=JSON.parse(localStorage.getItem(key+'_done')||'{}');}catch(e){}
  state[id]=!!checked;localStorage.setItem(key+'_done',JSON.stringify(state));
+};
+window.devRenderSuggestedGames=function(domain){
+ const ctx=devGetContext();if(!ctx)return '';
+ return DEV_GAME_BANK.filter(g=>g[1]===ctx.band&&g[2]===domain).slice(0,2).map(g=>devRenderActivityCard(g,true,false)).join('');
 };
 window.devStartFreeTrial=function(){
  if(!devTrialAvailable())return;
