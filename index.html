@@ -284,6 +284,11 @@ body.vaccine-active .vax-jump-top{display:inline-flex}
 .vax-scroll-guide{margin:8px 0 10px;padding:8px;border:1px solid var(--line);border-radius:12px;background:var(--card)}
 .vax-age-strip{display:flex;gap:7px;overflow-x:auto;overflow-y:hidden;white-space:nowrap;padding:8px 2px 4px;scrollbar-width:thin;direction:rtl;-webkit-overflow-scrolling:touch;touch-action:pan-x}
 .recipe-detail-body,.glass-inline-detail{margin-top:8px;padding:10px;border:1px solid var(--line);border-radius:14px;background:rgba(255,255,255,.55)}
+.mamahila-icon{display:block;width:52px;height:52px;max-width:100%;margin:auto}
+.home-category-grid .emoji{display:flex;align-items:center;justify-content:center;min-height:56px}
+.nav .mamahila-icon{width:26px;height:26px}
+.growth-subscription-offer{border:1px solid var(--line);border-radius:16px;background:linear-gradient(135deg,rgba(232,246,241,.92),rgba(245,239,255,.92))}
+
 .recipe-plus,.menuchin-plus{min-width:34px;padding:5px 10px!important;font-size:18px!important;line-height:1}
 .recipe-head{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
 .recipe-head>strong{flex:1 1 auto}
@@ -426,10 +431,10 @@ body[data-theme="dark"] .global-glass-head{background:rgba(32,39,53,.85)}
 </div>
 <p class="muted">بخش موردنیاز را انتخاب کنید؛ اطلاعات و ابزارهای هر حوزه در صفحه اختصاصی خودش قرار دارد.</p>
 <div class="grid home-category-grid">
-<button class="tile" onclick="openHomeCategory('healthHub')" type="button"><span class="emoji">💚</span><b>سلامت کودک</b><small>رشد، تکامل، واکسن و مراقبت</small></button>
-<button class="tile" onclick="openHomeCategory('nutritionHub')" type="button"><span class="emoji">🥣</span><b>تغذیه کودک</b><small>شیر، بلع و اصول تغذیه</small></button>
-<button class="tile" onclick="openHomeCategory('food')" type="button"><span class="emoji">🍽️</span><b>منوچین و آشپزی</b><small>برنامه غذا و پیشنهاد دستور</small></button>
-<button class="tile" onclick="openHomeCategory('academy')" type="button"><span class="emoji">🎓</span><b>آکادمی ماماهیلا</b><small>دوره‌های آموزشی یکپارچه</small></button>
+<button class="tile" onclick="openHomeCategory('healthHub')" type="button"><span class="emoji"><svg class="mamahila-icon" viewBox="0 0 64 64" role="img" aria-label="سلامت کودک"><rect x="3" y="3" width="58" height="58" rx="18" fill="#dff4ef"/><circle cx="30" cy="27" r="15" fill="#ffd7b5"/><path d="M16 23c2-13 25-18 30-2-7-2-12-5-17-10-2 7-6 10-13 12" fill="#71452e"/><circle cx="25" cy="28" r="2" fill="#563b31"/><circle cx="36" cy="28" r="2" fill="#563b31"/><path d="M26 35q5 5 10 0" fill="none" stroke="#b65c53" stroke-width="2" stroke-linecap="round"/><path d="M44 16v22m-8-11h16" stroke="#ef6c79" stroke-width="5" stroke-linecap="round"/><path d="M15 54q15-18 30 0" fill="#39a88e"/></svg></span><b>سلامت کودک</b><small>رشد، تکامل، واکسن و مراقبت</small></button>
+<button class="tile" onclick="openHomeCategory('nutritionHub')" type="button"><span class="emoji"><svg class="mamahila-icon" viewBox="0 0 64 64" role="img" aria-label="تغذیه کودک"><rect x="3" y="3" width="58" height="58" rx="18" fill="#fff1d9"/><path d="M12 31h40c-2 16-9 23-20 23S14 47 12 31Z" fill="#29b9b1" stroke="#168c88" stroke-width="2"/><path d="M17 30q15-14 30 0" fill="#fff9e9"/><path d="M22 25 18 10m4 8-7-5m7 4 6-7" stroke="#65b84c" stroke-width="4" stroke-linecap="round"/><path d="M39 23q-4-13 7-16 7 11-7 16Z" fill="#e84f45"/><path d="M40 11q-3-7 4-9" fill="none" stroke="#6b9b45" stroke-width="2"/><path d="M40 27 50 14" stroke="#168c88" stroke-width="3" stroke-linecap="round"/></svg></span><b>تغذیه کودک</b><small>شیر، بلع و اصول تغذیه</small></button>
+<button class="tile" onclick="openHomeCategory('food')" type="button"><span class="emoji"><svg class="mamahila-icon" viewBox="0 0 64 64" role="img" aria-label="منوچین"><rect x="3" y="3" width="58" height="58" rx="18" fill="#fff0bd"/><rect x="36" y="9" width="18" height="22" rx="4" fill="#ef7168"/><path d="M40 16h10M40 21h10M40 26h6" stroke="#fff" stroke-width="2"/><circle cx="26" cy="38" r="17" fill="#fff" stroke="#e5a84e" stroke-width="3"/><path d="M13 38q13-15 26 0-13 15-26 0Z" fill="#6fbf69"/><circle cx="25" cy="38" r="5" fill="#f3c95b"/><path d="M26 20V12m-5 5h10" stroke="#e5a84e" stroke-width="3" stroke-linecap="round"/></svg></span><b>منوچین و آشپزی</b><small>برنامه غذا و پیشنهاد دستور</small></button>
+<button class="tile" onclick="openHomeCategory('academy')" type="button"><span class="emoji"><svg class="mamahila-icon" viewBox="0 0 64 64" role="img" aria-label="آکادمی"><rect x="3" y="3" width="58" height="58" rx="18" fill="#eee5ff"/><path d="M10 28q11-8 22 0v25q-11-8-22 0Zm44 0q-11-8-22 0v25q11-8 22 0Z" fill="#fff" stroke="#7462bd" stroke-width="2.5" stroke-linejoin="round"/><path d="m8 17 24-9 24 9-24 10Z" fill="#263e66"/><path d="M49 19v13" stroke="#e7ad36" stroke-width="3"/><circle cx="49" cy="34" r="3" fill="#e7ad36"/><path d="M32 29v23" stroke="#7462bd" stroke-width="2"/></svg></span><b>آکادمی ماماهیلا</b><small>دوره‌های آموزشی یکپارچه</small></button>
 </div>
 <div class="notice">یادآوری: اطلاعات برنامک جایگزین معاینه و توصیه پزشک یا مراقب سلامت نیست.</div>
 </section>
@@ -593,6 +598,7 @@ body[data-theme="dark"] .global-glass-head{background:rgba(32,39,53,.85)}
 <div id="devGamesAgeInfo" class="notice muted">پس از انتخاب پرونده کودک، بازی‌های متناسب با سن نمایش داده می‌شود.</div>
 <div id="devGamesAccess"></div>
 <div id="devWeeklyPlan"></div>
+<div class="card growth-subscription-offer"><h3>🌱 برنامه کامل تکامل کودک</h3><p class="small muted">پس از سه روز استفاده رایگان، برنامه یک‌ماهه بازی‌ها و تمرین‌های متناسب با سن کودک در دسترس قرار می‌گیرد.</p><div class="row" style="align-items:center;justify-content:space-between"><strong>قیمت پیشنهادی: ۱۴۹٬۰۰۰ تومان</strong><button class="btn" type="button" onclick="openGlobalGlassModal('خرید برنامه تکامل کودک','<div class=&quot;notice good&quot;><strong>برنامه یک‌ماهه تکامل کودک</strong><p>قیمت پیشنهادی: ۱۴۹٬۰۰۰ تومان</p><p>شامل بازی‌های روزانه، راهکارهای حیطه‌های نیازمند تمرین و پیگیری هفتگی.</p><button class=&quot;btn&quot; type=&quot;button&quot; onclick=&quot;devOpenGrowthStore();closeGlobalGlassModal()&quot;>مشاهده بسته و ادامه</button></div>')">＋ خرید اشتراک</button></div><p class="small muted">این قیمت پیشنهادی است؛ فعال‌سازی واقعی اشتراک به پرداخت و تأیید امن سرور نیاز دارد.</p></div>
 <p class="small muted">تصاویر نمونه و پیوندهای ویدئویی به منابع رسمی CDC ارجاع داده شده‌اند. بازی‌ها ابزار درمان یا آزمون تشخیصی نیستند.</p>
 </section>
 <details class="v15-accordion" data-v15-group="development"><summary class="v15-accordion-summary">مبنای علمی و محدودیت:</summary><div class="card small" data-v15-accordion-done="1">
@@ -1040,7 +1046,7 @@ body[data-theme="dark"] .global-glass-head{background:rgba(32,39,53,.85)}
 <div class="brand-mark">hyranai</div>
 </main>
 <nav class="nav no-print">
-<button class="on" data-tab="home" onclick="switchTab('home')"><span>🏠</span><small>خانه</small></button>
+<button class="on" data-tab="home" onclick="switchTab('home')"><span><svg class="mamahila-icon" viewBox="0 0 64 64" role="img" aria-label="خانه"><rect x="3" y="3" width="58" height="58" rx="18" fill="#dff5f0"/><path d="M12 30 32 13l20 17v21H12Z" fill="#fff" stroke="#279b88" stroke-width="3" stroke-linejoin="round"/><path d="M25 51V36h14v15" fill="#ffbf69" stroke="#279b88" stroke-width="2.5"/><path d="M8 30 32 9l24 21" fill="none" stroke="#f08a62" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/><path d="M28 25c-5-6-12 1-4 8l8 6 8-6c8-7 1-14-4-8l-4 4Z" fill="#ef6c79"/></svg></span><small>خانه</small></button>
 <button data-tab="healthHub" onclick="switchTab('healthHub')"><span>💚</span><small>سلامت کودک</small></button>
 <button data-tab="nutritionHub" onclick="switchTab('nutritionHub')"><span>🥣</span><small>تغذیه</small></button>
 <button data-tab="food" onclick="switchTab('food')"><span>🍽️</span><small>منوچین</small></button>
@@ -2902,7 +2908,7 @@ const BOOK_CATALOG=[
   {id:'blw',oldPrice:89000,price:99680,icon:'👶',title:'تغذیه به روش BLW (ترکیبی و کودک‌محور)',desc:'آشنایی با معیارهای آمادگی، برش ایمن، بشقاب متعادل و ترکیب روش قاشقی با غذاهای انگشتی'},
   {id:'picky_eater',oldPrice:69000,price:77280,icon:'🎯',title:'راهکارهای علمی رفع بدغذایی کودک',desc:'انتخاب زمان مناسب، بازی، داستان‌سرایی، بشقاب و قاشق جذاب و مدیریت بی‌میلی بدون اجبار'},
   {id:'menu',oldPrice:119000,price:133280,icon:'🍲',title:'منوی غذای کمکی کودک',desc:'ایده و برنامه‌ریزی وعده‌های آغاز غذای کمکی'},
-  {id:'asqbook',oldPrice:129000,price:144480,icon:'🧩',title:'برنامه یک‌ماهه بازی و تکامل کودک',desc:'برنامه یک‌ماهه بازی‌ها و فعالیت‌های ایمن، متناسب با سن فعلی کودک، همراه با راهکارهای حیطه‌های نیازمند تمرین و پیگیری هفتگی'},
+  {id:'asqbook',oldPrice:169000,price:149000,icon:'🧩',title:'برنامه یک‌ماهه بازی و تکامل کودک',desc:'برنامه یک‌ماهه بازی‌ها و فعالیت‌های ایمن، متناسب با سن فعلی کودک، همراه با راهکارهای حیطه‌های نیازمند تمرین و پیگیری هفتگی'},
   {id:'sawiq_pack',oldPrice:59000,price:66080,icon:'🌿',title:'بسته طب ایرانی: طرز تهیه کامل سویق کودک',desc:'دستور کامل سویق برنج، جو، گندم، سیب، حبوبات و سنجد (مصرف از ۸ ماهگی)'},
   {id:'iranian_weight',oldPrice:89000,price:99680,icon:'📈',title:'رژیم غذایی ۷ روزه افزایش وزن کودک (طب ایرانی و رایج)',desc:'برنامه غذایی کامل صبحانه تا قبل خواب با تایید متخصصین طب ایرانی'}
 ];
