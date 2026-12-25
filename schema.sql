@@ -25,3 +25,5 @@ CREATE INDEX IF NOT EXISTS idx_payment_requests_status_created
   ON payment_requests(status, created_at);
 CREATE INDEX IF NOT EXISTS idx_entitlements_request_expiry
   ON entitlements(request_id, expires_at);
+
+CREATE UNIQUE INDEX IF NOT EXISTS idx_entitlements_request_grant ON entitlements(request_id, entitlement_id);
