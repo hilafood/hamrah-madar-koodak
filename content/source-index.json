@@ -1,0 +1,46 @@
+{
+  "project": "همراه هوشمند مادر و کودک — ماماهیلا",
+  "schema_version": "1.0.0",
+  "updated": "2026-12-25",
+  "sources": [
+    {
+      "id": "guide-6-12m",
+      "file": "راهنمای_تغذیه_کودک_۶_تا_۱۲_ماه_ماماهیلا_نسخه_اصلاح_شده.pdf",
+      "pages": 9,
+      "status": "ocr_partial_review_required"
+    },
+    {
+      "id": "blw-child",
+      "file": "تغذیهBLW کودک.pdf",
+      "pages": 14,
+      "processed_pages": [
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7
+      ],
+      "status": "ocr_partial_review_required"
+    },
+    {
+      "id": "complementary-foods",
+      "file": "مجموعه_غذاهای_کمکی_کودک_ماماهیلا.pdf",
+      "pages": 30,
+      "status": "pending_ocr"
+    },
+    {
+      "id": "swaeq-child",
+      "file": "سویق کودک.docx",
+      "embedded_images": 8,
+      "status": "ocr_done_review_required"
+    }
+  ],
+  "rules": {
+    "preserve_page_citations": true,
+    "unreviewed_ocr_is_not_clinical_advice": true,
+    "traditional_claims_are_not_medical_evidence": true,
+    "never_infer_missing_quantities_or_age_limits": true
+  }
+}
