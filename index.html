@@ -2481,7 +2481,7 @@ window.renderRecipeCardHtml = function(r, opts = {}) {
     <div class="small"><strong>ایمنی و حساسیت:</strong> مواد حساسیت‌زای ثبت‌شده حذف می‌شوند. غذای تازه و کاملاً پخته سرو شود؛ از نمک و شکر افزوده پرهیز کنید و عسل تا پایان ۱۲ ماهگی ممنوع است. کودک هنگام خوردن نشسته و زیر نظر بزرگسال باشد.</div>
     ${String(r.id || '').startsWith('nat_') ? `<div class="notice warning small"><strong>یادداشت ویرایشی:</strong> این مورد فعلاً یک ایده غذایی بومی است؛ مقدار دقیق مواد و مراحل اختصاصی آن هنوز در این نسخه تکمیل و بازبینی نشده است. به همین دلیل دستیار آشپز آن را پیشنهاد نمی‌کند.</div>` : ''}
     ${String(r.id || '').startsWith('nat_') ? `<div class="notice warning small"><strong>یادداشت ویرایشی:</strong> این مورد فعلاً یک ایده غذایی بومی است؛ مقدار دقیق مواد و مراحل اختصاصی آن هنوز در این نسخه تکمیل و بازبینی نشده است. به همین دلیل دستیار آشپز آن را پیشنهاد نمی‌کند.</div>` : ''}
-    ${r.substitutions ? `<div class="small"><strong>جایگزین‌های پیشنهادی:</strong> ${escapeWhoHtml(r.substitutions)}</div>`}
+    ${r.substitutions ? `<div class="small"><strong>جایگزین‌های پیشنهادی:</strong> ${escapeWhoHtml(r.substitutions)}</div>` : ''}
     </div>
   </div>`;
 }
