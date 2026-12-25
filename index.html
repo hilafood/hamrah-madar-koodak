@@ -784,12 +784,8 @@ html{scroll-behavior:auto}
 <div class="kitchen-panel" id="kpanel-menuchin"><div class="card menuchin-card" id="menuchinPlanner">
  <div class="row" style="align-items:center;justify-content:space-between;gap:8px"><div><h2 class="h2" style="margin:0">🍽️ منوچین | برنامه‌ریز غذای کودک</h2><p class="muted small">هر روز دو پیشنهاد غذایی متناسب با سن، پرونده و حساسیت‌های کودک؛ سهمیه رایگان روزانه.</p></div><span class="badge">هوشمند</span></div>
  <div id="menuchinChildSummary" class="notice small">برای برنامه اختصاصی، پرونده کودک را فعال کنید.</div>
- <div class="grid2" style="display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin:10px 0">
-  <label>مدت برنامه<select class="field" id="menuchinDays"><option value="2" selected>۲ روز رایگان</option><option value="7">۷ روز</option><option value="30">۳۰ روز</option></select></label>
-  <label>تعداد وعده پیشنهادی<select class="field" id="menuchinMeals"><option value="2">۲ وعده</option><option value="3" selected>۳ وعده</option></select></label>
- </div>
- <div class="notice small">منوچین از بانک دستورهای موجود استفاده می‌کند و دستورهای ناسازگار با سن یا حساسیت ثبت‌شده را کنار می‌گذارد. شیر مادر یا شیرخشک همچنان بخش اصلی تغذیه شیرخوار است.</div>
- <div class="row" style="gap:8px;flex-wrap:wrap"><button class="btn" type="button" onclick="generateMenuchinPlan()">ساخت برنامه غذایی</button><button class="btn alt" type="button" onclick="clearMenuchinPlan()">پاک کردن برنامه</button></div>
+  <div class="notice small">منوچین از بانک دستورهای موجود استفاده می‌کند و دستورهای ناسازگار با سن یا حساسیت ثبت‌شده را کنار می‌گذارد. شیر مادر یا شیرخشک همچنان بخش اصلی تغذیه شیرخوار است.</div>
+ <div class="row" style="gap:8px;flex-wrap:wrap"><button class="btn" type="button" onclick="generateMenuchinPlan()">دریافت دو پیشنهاد امروز</button></div>
  <div id="menuchinPlanOutput" style="margin-top:12px"></div>
 </div>
 
@@ -800,14 +796,14 @@ html{scroll-behavior:auto}
 <div class="kitchen-panel" id="kpanel-chef">
 <div class="card no-print" id="smartKitchenCard">
 <h3>👩‍🍳 دستیار هوشمند آشپز (تطبیق دقیق با مواد انتخابی)</h3>
-<p class="muted">مواد موجود در خانه را انتخاب کنید. فقط دستورهایی پیشنهاد می‌شوند که <strong>تمام مواد ضروری‌شان</strong> در انتخاب شما باشد و هیچ ماده انتخاب‌شده‌ای (به‌جز موارد اختیاری) بدون استفاده نماند.</p>
+<p class="muted">روزانه یک پیشنهاد رایگان، با تطبیق دقیق مواد موجود در خانه، سن و حساسیت کودک دریافت کنید. فقط دستورهایی پیشنهاد می‌شوند که <strong>تمام مواد ضروری‌شان</strong> در انتخاب شما باشد و هیچ ماده انتخاب‌شده‌ای (به‌جز موارد اختیاری) بدون استفاده نماند.</p>
 <div class="notice good small" id="pantryAgeInfo"></div>
 <div class="row" style="margin-bottom:6px">
 <input class="field" id="pantrySearch" oninput="renderPantry()" placeholder="جست‌وجوی سریع ماده غذایی (مثلاً برنج، هویج، موز)..." style="margin:0"/>
 </div>
 <div class="kitchen-chips" id="pantryIngredients"></div>
 <div class="row" style="margin-top:8px">
-<button class="btn" onclick="runChefAssistant()" type="button">🍽 یافتن دستور مطابق مواد</button>
+<button class="btn" onclick="runChefAssistant()" type="button">🍽 دریافت یک پیشنهاد رایگان امروز</button>
 <button class="btn alt" onclick="clearPantrySelection()" type="button">پاک کردن انتخاب‌ها</button>
 </div>
 <div id="chefResults" style="margin-top:12px"></div>
@@ -2572,7 +2568,7 @@ function renderBiscuits() {
  const box=$('biscuitList');if(!box)return;
  const age=getActiveChildAgeMonths();
  if(!activeChildId||age===null){box.innerHTML='<div class="notice warning">ابتدا پرونده کودک و سن او را ثبت کنید.</div>';return;}
- if(age<6){box.innerHTML='<div class="notice warning">برای کودک زیر ۶ ماه میان‌وعده جامد پیشنهاد نمی‌شود.</div>';return;}
+ if(age<6){box.innerHTML='<div class="notice warning">برای کودک زیر ۶ ماه میان‌وعده جامد پیشنهاد نمی‌شود.</div>';lockExtraSnacks();return;}
  const now=new Date(),today=now.getFullYear()+'-'+String(now.getMonth()+1).padStart(2,'0')+'-'+String(now.getDate()).padStart(2,'0');
  const key='snackDaily_v1_'+activeChildId+'_'+today;
  try{const saved=JSON.parse(localStorage.getItem(key)||'null');if(saved&&saved.html){box.innerHTML=saved.html+'<div class="notice small">پیشنهاد رایگان امروز دریافت شده است؛ پیشنهاد بعدی فردا باز می‌شود.</div>';lockExtraSnacks();return;}}catch(_){}
