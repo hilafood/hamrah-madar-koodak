@@ -328,6 +328,23 @@ html{scroll-behavior:auto}
 .home-daily-kicker{font-size:.82rem;color:var(--muted,#667);font-weight:700;margin-bottom:8px}.home-child-line{display:flex;gap:12px;align-items:baseline;flex-wrap:wrap;font-size:1.05rem}.home-daily-actions,.home-quick-links{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}.academy-library-list{display:grid;gap:10px}.academy-library-group{display:grid;gap:8px;margin-top:12px}.academy-library-group h4{margin:8px 0 2px}.academy-library-item{display:flex;gap:10px;align-items:center;padding:10px;border:1px solid var(--border,#d9e4df);border-radius:14px;background:var(--card,#fff)}.academy-library-icon{font-size:1.5rem;flex:0 0 34px}.academy-library-copy{display:grid;gap:3px;flex:1;min-width:0}.academy-library-copy small{color:var(--muted,#667);font-size:.82rem}.academy-library-item .btn{white-space:nowrap}
 @media(max-width:520px){.academy-library-item{align-items:flex-start;flex-wrap:wrap}.academy-library-item .btn{margin-right:44px}.home-daily-actions .btn,.home-quick-links .btn{flex:1 1 auto}}
 </style>
+
+<style id="global-glass-modal-css">
+body.glass-modal-open{overflow:hidden}
+.global-glass-modal{position:fixed;inset:0;z-index:10050;display:grid;place-items:center;padding:16px;background:rgba(20,18,35,.48);backdrop-filter:blur(9px);-webkit-backdrop-filter:blur(9px)}
+.global-glass-modal.hidden{display:none!important}
+.global-glass-panel{position:relative;width:min(100%,620px);max-height:min(86dvh,760px);display:flex;flex-direction:column;overflow:hidden;border:1px solid rgba(255,255,255,.55);border-radius:22px;background:rgba(255,255,255,.88);color:#293044;box-shadow:0 24px 80px rgba(13,10,35,.28);backdrop-filter:blur(22px);-webkit-backdrop-filter:blur(22px)}
+.global-glass-head{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:13px 16px;border-bottom:1px solid rgba(120,105,150,.18);background:rgba(255,255,255,.55)}
+.global-glass-head strong{font-size:14px;color:var(--p)}
+.global-glass-close{flex:0 0 36px;width:36px;height:36px;border:0;border-radius:50%;background:rgba(139,92,246,.13);color:var(--p);font-size:23px;line-height:1;cursor:pointer}
+.global-glass-body{overflow-y:auto;overscroll-behavior:contain;padding:14px 16px 18px;line-height:1.9}
+.global-glass-body .vax-aftercare{min-width:0;max-width:none;padding:0}
+.global-glass-body .notice{white-space:normal}
+body[data-theme="dark"] .global-glass-panel{background:rgba(32,39,53,.94);color:var(--ink);border-color:rgba(255,255,255,.15)}
+body[data-theme="dark"] .global-glass-head{background:rgba(32,39,53,.85)}
+@media(max-width:480px){.global-glass-modal{padding:9px}.global-glass-panel{max-height:88dvh;border-radius:18px}.global-glass-body{padding:12px}}
+</style>
+
 </head>
 <body>
 <header>
@@ -1854,6 +1871,29 @@ function renderVaxAftercare(v){
  return `<div class="vax-aftercare"><p><strong>مراقبت‌های پس از دریافت ${vaxEscape(v.name)} (${vaxEscape(v.dose)})</strong></p><ul><li>پس از تزریق، مطابق دستور مرکز واکسیناسیون مدتی در همان محل بمانید تا در صورت واکنش فوری، کمک در دسترس باشد.</li><li>در صورت بی‌قراری، کودک را در آغوش بگیرید و شیر مادر یا مایعات متناسب با سن را طبق روال معمول ارائه کنید.</li><li>تب خفیف، درد محل تزریق یا بی‌قراری کوتاه‌مدت ممکن است رخ دهد و معمولاً گذراست.</li><li>برای تب‌بر یا مسکن، دوز دارو را خودسرانه تعیین نکنید؛ درباره نیاز و مقدار متناسب با وزن کودک از پزشک یا مراقب سلامت سؤال کنید. دارو را پیشگیرانه و بدون توصیه ندهید.</li></ul>${specific}<div class="notice emergency"><strong>علائم هشدار و نیازمند اقدام فوری:</strong> دشواری تنفس، خس‌خس یا گرفتگی صدا، تورم لب/زبان/صورت، کهیر گسترده همراه با علائم دیگر، بی‌هوشی یا شل‌شدن ناگهانی، تشنج، یا بدحالی شدید. در این وضعیت فوراً با اورژانس تماس بگیرید.</div><p class="small muted">این راهنما عمومی است؛ دستور اختصاصی مرکز واکسیناسیون و پزشک کودک اولویت دارد. در شیرخوار زیر ۳ ماه، تب ۳۸ درجه یا بیشتر نیازمند ارزیابی فوری پزشکی است.</p></div>`;
 }
 
+
+function openVaxAftercare(id){
+ const v=IRAN_VAX_SCHEDULE.find(item=>item.id===id);
+ const modal=document.getElementById('globalGlassModal');
+ const body=document.getElementById('globalGlassModalBody');
+ const title=document.getElementById('globalGlassModalTitle');
+ if(!v||!modal||!body||!title)return;
+ title.textContent='مراقبت پس از واکسن';
+ body.innerHTML='<div class="vax-aftercare"><p><strong>'+vaxEscape(v.name)+' · '+vaxEscape(v.dose)+'</strong></p><div class="notice muted"><strong>توضیح واکسن:</strong> '+vaxEscape(v.note)+'</div>'+renderVaxAftercare(v)+'</div>';
+ modal.classList.remove('hidden');
+ modal.setAttribute('aria-hidden','false');
+ document.body.classList.add('glass-modal-open');
+ const close=modal.querySelector('.glass-modal-close');if(close)close.focus();
+}
+function closeGlobalGlassModal(){
+ const modal=document.getElementById('globalGlassModal');if(!modal)return;
+ modal.classList.add('hidden');modal.setAttribute('aria-hidden','true');
+ document.body.classList.remove('glass-modal-open');
+}
+document.addEventListener('keydown',function(event){
+ if(event.key==='Escape')closeGlobalGlassModal();
+});
+
 function renderVaccineSection(){
   const t=tr();
   $('vaxTitle').textContent=t.vaxTitle;
@@ -1895,7 +1935,7 @@ function renderVaccineSection(){
       <td><span class="book-badge ${badgeCls}">${statusLabel}</span></td>
       <td>${vaxEscape(r&&r.date?r.date:'—')}</td>
       <td><label class="vax-check"><input type="checkbox" ${isDone?'checked':''} aria-label="${vaxEscape(v.name)} دریافت شده" onchange="toggleVaxDone('${v.id}',this.checked)"><span>دریافت شد</span></label></td>
-      <td><button class="btn alt" type="button" onclick="pickVaxDate('${v.id}')" style="padding:5px 8px;white-space:nowrap">${isDone?'ویرایش تاریخ':'ثبت تاریخ'}</button><details class="vax-note"><summary>راهنما و مراقبت پس از این واکسن</summary><p>${vaxEscape(v.note)}</p>${renderVaxAftercare(v)}</details></td>
+      <td><div style="display:flex;flex-direction:column;gap:6px;align-items:flex-start"><button class="btn alt" type="button" onclick="pickVaxDate('${v.id}')" style="padding:5px 8px;white-space:nowrap">${isDone?'ویرایش تاریخ':'ثبت تاریخ'}</button><button class="btn" type="button" onclick="openVaxAftercare('${v.id}')" style="padding:6px 9px;white-space:nowrap">💗 مراقبت پس از واکسن</button></div></td>
     </tr>`;
   }).join('');
   $('vaxSummaryBox').innerHTML=`<div class="vax-stat"><b>${doneCount}</b>دریافت‌شده در موارد نمایش‌داده‌شده</div><div class="vax-stat"><b>${dueCount}</b>موعد امروز</div><div class="vax-stat"><b>${overdueCount}</b>موعد گذشته</div>`;
@@ -3896,5 +3936,13 @@ try{if(window.activeChildId||typeof activeChildId!=='undefined'&&activeChildId){
   });
 })();
 </script><script>document.addEventListener('DOMContentLoaded',()=>{try{renderHomeDashboard();}catch(e){} });</script>
+
+<div id="globalGlassModal" class="global-glass-modal hidden" aria-hidden="true" onclick="if(event.target===this)closeGlobalGlassModal()">
+ <section class="global-glass-panel" role="dialog" aria-modal="true" aria-labelledby="globalGlassModalTitle">
+  <header class="global-glass-head"><strong id="globalGlassModalTitle">نمایش جزئیات</strong><button class="global-glass-close" type="button" aria-label="بستن پنجره" onclick="closeGlobalGlassModal()">×</button></header>
+  <div id="globalGlassModalBody" class="global-glass-body"></div>
+ </section>
+</div>
+
 </body>
 </html>
