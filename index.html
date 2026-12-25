@@ -2805,7 +2805,7 @@ const ACADEMY_AGE_GUIDE={
  11:{title:'تداوم تنوع و تغذیه پاسخ‌گو',text:'کودک را در وعده‌های خانوادگیِ ایمن و متناسب مشارکت دهید. به نشانه‌های سیری احترام بگذارید و برای خوردن از اجبار یا حواس‌پرتی استفاده نکنید.'},
  12:{title:'گذار به الگوی غذایی خانواده',text:'پس از ۱۲ ماهگی، کودک به‌تدریج می‌تواند از الگوی متنوع خانواده با اصلاح بافت، اندازه و نمک/شکر بهره ببرد. نیازهای فردی و روند رشد همچنان مهم‌اند.'}
 };
-function renderAcademyAgePath(){const el=$('academyAgeContent'),sel=$('academyAgeMonth');if(!el||!sel)return;const m=Number(sel.value),d=ACADEMY_AGE_GUIDE[m];el.innerHTML=`<strong>${d.title}</strong><p>${d.text}</p><div class="notice warning">سن به‌تنهایی تعیین‌کننده نوع برش یا بافت نیست. وضعیت رشدی، توانایی خوردن، سابقه پزشکی و ارزیابی مراقب سلامت باید در نظر گرفته شود. این مسیر جایگزین برنامه تغذیه فردی نیست.</div><p class="small"><a href="https://www.who.int/news-room/fact-sheets/detail/infant-and-young-child-feeding" target="_blank" rel="noopener">منبع: توصیه‌های WHO درباره تغذیه تکمیلی</a></p>`;}
+function renderAcademyAgePath(){const el=$('academyAgeContent'),sel=$('academyAgeMonth');if(!el||!sel)return;const m=Number(sel.value),d=ACADEMY_AGE_GUIDE[m];el.innerHTML=`<strong>${d.title}</strong><p>${d.text}</p><div class="notice warning">سن به‌تنهایی تعیین‌کننده نوع برش یا بافت نیست. وضعیت رشدی، توانایی خوردن، سابقه پزشکی و ارزیابی مراقب سلامت باید در نظر گرفته شود. این مسیر جایگزین برنامه تغذیه فردی نیست.</div>`;}
 function academyHasAccess(){return verifiedEntitlements.has('blw');}
 function getAcademyProgress(){try{return JSON.parse(localStorage.getItem('mamahila_blw_progress_v1')||'[]').filter(x=>Number.isInteger(x)&&x>=0&&x<ACADEMY_BLW_LESSONS.length)}catch(e){return []}}
 function saveAcademyProgress(a){localStorage.setItem('mamahila_blw_progress_v1',JSON.stringify([...new Set(a)]));renderAcademy()}
@@ -2819,7 +2819,7 @@ function renderAcademy(){
  $('academyProgressBar').style.width=(done.length/ACADEMY_BLW_LESSONS.length*100)+'%';
  list.innerHTML=ACADEMY_BLW_LESSONS.map((l,i)=>{const locked=!access&&i!==0,completed=done.includes(i);return `<div class="academy-lesson ${locked?'locked':''} ${completed?'done':''}"><span class="lesson-num">${completed?'✓':i+1}</span><div class="lesson-info"><strong>${escapeWhoHtml(l.title)}</strong><small>${escapeWhoHtml(l.summary)}</small></div><button class="btn ${locked?'alt':''}" type="button" onclick="openAcademyLesson(${i})">${locked?'🔒 قفل':completed?'مرور درس':'ورود'}</button></div>`}).join('');
 }
-function openAcademyLesson(i){const lesson=ACADEMY_BLW_LESSONS[i];if(!lesson)return;if(!academyHasAccess()&&i!==0){showMsg('این درس پس از خرید و تأیید دسترسی باز می‌شود.');return;}academyCurrentLesson=i;$('academyLessonViewer').style.display='block';$('academyLessonNumber').textContent=`درس ${i+1} از ${ACADEMY_BLW_LESSONS.length}`;$('academyLessonTitle').textContent=lesson.title;$('academyLessonBody').innerHTML=lesson.body;$('academyLessonSource').textContent='';$('academyCompleteBtn').style.display=academyHasAccess()?'inline-block':'none';$('academyLessonViewer').scrollIntoView({behavior:'smooth',block:'start'});}
+function openAcademyLesson(i){const lesson=ACADEMY_BLW_LESSONS[i];if(!lesson)return;if(!academyHasAccess()&&i!==0){showMsg('این درس پس از خرید و تأیید دسترسی باز می‌شود.');return;}academyCurrentLesson=i;$('academyLessonViewer').style.display='block';$('academyLessonNumber').textContent=`درس ${i+1} از ${ACADEMY_BLW_LESSONS.length}`;$('academyLessonTitle').textContent=lesson.title;const lessonBody=lesson.body.replace(/<h4[^>]*>\\s*منابع[\\s\\S]*$/i,'');$('academyLessonBody').innerHTML=lessonBody;$('academyLessonSource').textContent='';$('academyCompleteBtn').style.display=academyHasAccess()?'inline-block':'none';$('academyLessonViewer').scrollIntoView({behavior:'smooth',block:'start'});}
 function closeAcademyLesson(){$('academyLessonViewer').style.display='none'}
 function completeAcademyLesson(){if(!academyHasAccess()){showMsg('برای ثبت پیشرفت کامل دوره، دسترسی خریداری‌شده لازم است.');return;}const done=getAcademyProgress();done.push(academyCurrentLesson);saveAcademyProgress(done);showMsg('پیشرفت درس ذخیره شد.');}
 function nextAcademyLesson(){const next=academyCurrentLesson+1;if(next>=ACADEMY_BLW_LESSONS.length){showMsg('به پایان درس‌های این دوره رسیدید.');return;}openAcademyLesson(next)}
@@ -2843,12 +2843,11 @@ function applyMotherFriendlyTone(root){
   [/می‌کنم/g,'می‌کنم'],
   [/می‌باشد/g,'هست'],
   [/می‌باشند/g,'هستن'],
-  [/در صورت/g,'اگه'],
   [/در صورتی که/g,'اگه'],
+  [/در صورت/g,'اگه'],
   [/لازم است/g,'لازمه'],
   [/ضروری است/g,'ضروریه'],
   [/مراجعه فرمایید/g,'مراجعه کنید'],
-  [/قرار دهید/g,'بذارید'],
   [/قرار دهید/g,'بذارید'],
   [/انجام دهید/g,'انجام بدید'],
   [/استفاده کنید/g,'استفاده کنید'],
