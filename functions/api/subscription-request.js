@@ -63,6 +63,8 @@ export async function onRequestPost({ request, env }) {
   const requestId = crypto.randomUUID();
   const accessKey = hex(crypto.getRandomValues(new Uint8Array(32)));
   const accessHash = await hash(accessKey);
+  const recent = await env.DB.prepare("SELECT id FROM payment_requests WHERE phone = ? AND status = 'pending' AND created_at > ? LIMIT 1").bind(phone, new Date(Date.now() - 60000).toISOString()).first();
+  if (recent) return json({ error: "یک درخواست با همین شماره در حال بررسی است؛ کمی بعد دوباره تلاش کنید." }, 429);
   const now = new Date().toISOString();
   const meta = items.map(x => ({ id: x.id, title: x.title, price: x.price, days: x.days, grants: x.grants }));
   await env.DB.prepare(
