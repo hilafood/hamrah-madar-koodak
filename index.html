@@ -4202,9 +4202,13 @@ async function submitPaymentRequest(){
   const legacy=localStorage.getItem('mamanyar_access_key');if(legacy&&!keys.includes(legacy))keys.push(legacy);
   if(!keys.length)return;
   try{
-    const results=await Promise.all(keys.map(async key=>{const response=await fetch(MAMANYAR_API_ENDPOINT+'?key='+encodeURIComponent(key),{cache:'no-store',credentials:'omit'});if(!response.ok)return {entitlements:[]};return response.json();}));
+    const results=await Promise.all(keys.map(async key=>{const response=await fetch(MAMANYAR_API_ENDPOINT+'?key='+encodeURIComponent(key),{cache:'no-store',credentials:'omit'});if(!response.ok)throw new Error('وضعیت دسترسی از سرور دریافت نشد.');return response.json();}));
+    const previous=[...verifiedEntitlements];
+    const current=new Set(results.flatMap(result=>result.entitlements||[]).map(item=>item.id));
+    const expired=previous.filter(id=>!current.has(id));
     verifiedEntitlements.clear();
-    results.flatMap(result=>result.entitlements||[]).forEach(item=>verifiedEntitlements.add(item.id));
+    current.forEach(id=>verifiedEntitlements.add(id));
+    if(expired.length&&typeof showMsg==='function')showMsg('مدت اشتراک زمان‌دار شما به پایان رسید و دسترسی مربوطه قفل شد.');
     localStorage.setItem('mamanyar_access_keys',JSON.stringify(keys));
     localStorage.removeItem('mamanyar_access_key');
     if(typeof renderKitchenChildSummary==='function')renderKitchenChildSummary();
@@ -4240,6 +4244,8 @@ document.addEventListener('DOMContentLoaded',()=>{
   try{
     renderSubscriptionPlans();
     refreshMamanyarEntitlements();
+    // بررسی دوباره وضعیت اشتراک‌های زمان‌دار حتی اگر صفحه باز بماند.
+    if(!window.__mamanyarEntitlementTimer)window.__mamanyarEntitlementTimer=window.setInterval(()=>refreshMamanyarEntitlements(),60000);
     const panel=$('salesAdminPanel');
     if(panel&&!$('mamanyarAdminBox')){
       const box=document.createElement('div');box.id='mamanyarAdminBox';box.className='card no-print';
