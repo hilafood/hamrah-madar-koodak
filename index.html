@@ -1943,7 +1943,13 @@ function closeGlobalGlassModal(){
  const modal=document.getElementById('globalGlassModal');if(!modal)return;
  modal.classList.add('hidden');modal.setAttribute('aria-hidden','true');
  document.body.classList.remove('glass-modal-open');
+ const closingNode=glassMovedNode;
  restoreGlassMovedNode();
+ if(closingNode&&closingNode.id==='academyLessonViewer')closingNode.style.display='none';
+ if(closingNode&&closingNode.id==='bookViewer'){
+  closingNode.style.display='none';
+  const list=document.getElementById('bookList');if(list)list.style.display='block';
+ }
  const body=document.getElementById('globalGlassModalBody');if(body)body.innerHTML='';
 }
 function openProfileModal(){
