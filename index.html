@@ -4122,21 +4122,21 @@ const MAMANYAR_OFFERS = [
   {id:'quarterly',title:'اشتراک کامل سه‌ماهه',price:799000,days:90},
   {id:'six_months',title:'اشتراک کامل شش‌ماهه',price:1399000,days:180},
   {id:'yearly',title:'اشتراک کامل یک‌ساله',price:2499000,days:365},
-  {id:'foodpack_6-7',title:'بسته غذایی ۶ تا ۷ ماهگی · ۳۱ دستور',price:100000,days:30},
-  {id:'foodpack_8-9',title:'بسته غذایی ۸ تا ۹ ماهگی · ۶۷ دستور',price:220000,days:30},
-  {id:'foodpack_10-11',title:'بسته غذایی ۱۰ تا ۱۱ ماهگی · ۸۱ دستور',price:260000,days:30},
-  {id:'foodpack_12+',title:'بسته غذایی ۱۲ ماه به بالا · ۳۱ دستور',price:100000,days:30},
+  {id:'foodpack_6-7',title:'بسته غذایی ۶ تا ۷ ماهگی · ۳۱ دستور',price:100000,days:null,accessType:'permanent'},
+  {id:'foodpack_8-9',title:'بسته غذایی ۸ تا ۹ ماهگی · ۶۷ دستور',price:220000,days:null,accessType:'permanent'},
+  {id:'foodpack_10-11',title:'بسته غذایی ۱۰ تا ۱۱ ماهگی · ۸۱ دستور',price:260000,days:null,accessType:'permanent'},
+  {id:'foodpack_12+',title:'بسته غذایی ۱۲ ماه به بالا · ۳۱ دستور',price:100000,days:null,accessType:'permanent'},
   {id:'growth',title:'بسته ۳۰ روزه تکامل کودک',price:315000,days:30},
   {id:'chef',title:'دستیار هوشمند آشپز',price:199000,days:30},
   {id:'menuchin',title:'منوچین',price:149000,days:30},
   {id:'meal_plan',title:'برنامه غذا',price:149000,days:30},
-  {id:'allergy',title:'شروع غذای کمکی و معرفی آلرژن‌ها',price:110880,days:30},
-  {id:'blw',title:'تغذیه به روش BLW',price:299000,days:30},
-  {id:'picky_eater',title:'راهکارهای علمی رفع بدغذایی کودک',price:77280,days:30},
-  {id:'menu',title:'منوی غذای کمکی کودک',price:133280,days:30},
+  {id:'allergy',title:'شروع غذای کمکی و معرفی آلرژن‌ها',price:110880,days:null,accessType:'permanent'},
+  {id:'blw',title:'تغذیه به روش BLW',price:299000,days:null,accessType:'permanent'},
+  {id:'picky_eater',title:'راهکارهای علمی رفع بدغذایی کودک',price:77280,days:null,accessType:'permanent'},
+  {id:'menu',title:'منوی غذای کمکی کودک',price:133280,days:null,accessType:'permanent'},
   {id:'asqbook',title:'برنامه یک‌ماهه بازی و تکامل کودک',price:315000,days:30},
-  {id:'sawiq_pack',title:'بسته طب ایرانی: سویق کودک',price:66080,days:30},
-  {id:'iranian_weight',title:'رژیم غذایی ۷ روزه افزایش وزن کودک',price:299000,days:30}
+  {id:'sawiq_pack',title:'بسته طب ایرانی: سویق کودک',price:66080,days:null,accessType:'permanent'},
+  {id:'iranian_weight',title:'رژیم غذایی ۷ روزه افزایش وزن کودک',price:299000,days:null,accessType:'permanent'}
 ];
 const MAMANYAR_API_ENDPOINT = 'https://hilafood.pages.dev/api/mamanyar-subscription';
 const mamanyarMoney = n => Number(n).toLocaleString('fa-IR')+' تومان';
@@ -4146,10 +4146,10 @@ window.renderSubscriptionPlans = function(){
   const card=x=>`<article class="sub-plan-card" style="text-align:right">
     <strong>${escapeWhoHtml(x.title)}</strong>
     <div class="sub-price">${mamanyarMoney(x.price)}</div>
-    <p class="small muted">${x.days} روز دسترسی از زمان تأیید پرداخت مدیر</p>
+    <p class="small muted">${x.accessType==="permanent"?"دسترسی دائمی پس از تأیید پرداخت":x.days+" روز دسترسی از زمان تأیید پرداخت مدیر"}</p>
     <button class="btn teal" type="button" onclick="openMamanyarCheckout('${x.id}')">خرید و ارسال رسید</button>
   </article>`;
-  grid.innerHTML='<h3>💎 اشتراک کامل مامان‌یار</h3><p class="small muted">همه امکانات ویژه به‌جز دوره‌های آموزشی آکادمی</p><div class="sub-plan-grid">'+full.map(card).join('')+'</div><h3 style="margin-top:18px">🧩 خرید تکی امکانات</h3><p class="small muted">هر خرید تکی به مدت ۳۰ روز فعال می‌شود.</p><div class="sub-plan-grid">'+singles.map(card).join('')+'</div><p class="small muted">پس از بررسی رسید و تأیید مدیر، دسترسی به‌صورت خودکار فعال می‌شود.</p>';
+  grid.innerHTML='<h3>💎 اشتراک کامل مامان‌یار</h3><p class="small muted">همه امکانات ویژه به‌جز دوره‌های آموزشی آکادمی</p><div class="sub-plan-grid">'+full.map(card).join('')+'</div><h3 style="margin-top:18px">🧩 خرید تکی امکانات</h3><p class="small muted">بسته‌های آموزشی و غذایی مستقل دائمی هستند؛ محصولات زمان‌دار مدت اعتبار مشخص‌شده دارند.</p><div class="sub-plan-grid">'+singles.map(card).join('')+'</div><p class="small muted">پس از بررسی رسید و تأیید مدیر، دسترسی به‌صورت خودکار فعال می‌شود.</p>';
 };
 function openMamanyarPaymentForm(items,amount,requestId){
   const names=items.map(x=>escapeWhoHtml(x.title)).join('، ');
