@@ -1953,6 +1953,12 @@ function closeGlobalGlassModal(){
  document.body.classList.remove('glass-modal-open');
  const closingNode=glassMovedNode;
  restoreGlassMovedNode();
+ if(closingNode&&closingNode.id==='vaccine'){
+  closingNode.classList.remove('active');
+  const health=document.getElementById('healthHub');if(health)health.classList.add('active');
+  document.querySelectorAll('.nav button').forEach(b=>b.classList.toggle('on',b.dataset.tab==='healthHub'));
+  document.body.classList.remove('vaccine-active');
+ }
  if(closingNode&&closingNode.id==='academyLessonViewer')closingNode.style.display='none';
  if(closingNode&&closingNode.id==='bookViewer'){
   closingNode.style.display='none';
