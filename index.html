@@ -527,6 +527,30 @@ body[data-theme="dark"] [style*="background:#fef2f2"] li{
 body[data-theme="dark"] .muted{color:#bdc7d6!important}
 body[data-theme="dark"] a:not(.btn){color:#a5c8ff}
 </style>
+
+<style id="mamanyar-dark-contrast-global-fix">
+/* تم شب یکپارچه: اجزای ثابت، کارت‌های هوم، مودال‌ها، آیکون‌ها و متن‌های تو در تو */
+body[data-theme="dark"],body[data-theme="dark"] main,body[data-theme="dark"] .section{background-color:var(--bg);color:var(--ink)}
+body[data-theme="dark"] .card,body[data-theme="dark"] .hello,body[data-theme="dark"] .tile,body[data-theme="dark"] .book,body[data-theme="dark"] .recipe-card,body[data-theme="dark"] .recipe-section,body[data-theme="dark"] .home-daily-card,body[data-theme="dark"] .home-quick-links,body[data-theme="dark"] .home-child-line,body[data-theme="dark"] .menuchin-card,body[data-theme="dark"] .academy-hero,body[data-theme="dark"] .academy-library-item,body[data-theme="dark"] .global-glass-panel,body[data-theme="dark"] .global-glass-body,body[data-theme="dark"] .date-panel,body[data-theme="dark"] .nav,body[data-theme="dark"] .chart,body[data-theme="dark"] .vax-card,body[data-theme="dark"] .sub-plan-card{background-color:var(--card);color:var(--ink);border-color:var(--line)}
+body[data-theme="dark"] .card *,body[data-theme="dark"] .tile *,body[data-theme="dark"] .book *,body[data-theme="dark"] .recipe-card *,body[data-theme="dark"] .recipe-section *,body[data-theme="dark"] .home-daily-card *,body[data-theme="dark"] .menuchin-card *,body[data-theme="dark"] .global-glass-panel *,body[data-theme="dark"] .date-panel *{color:inherit}
+body[data-theme="dark"] .muted,body[data-theme="dark"] .small.muted,body[data-theme="dark"] .recipe-meta{color:var(--muted)!important}
+body[data-theme="dark"] .h2,body[data-theme="dark"] .tile b,body[data-theme="dark"] .card h2,body[data-theme="dark"] .card h3,body[data-theme="dark"] .home-daily-card h2{color:#d8ccff}
+body[data-theme="dark"] .field,body[data-theme="dark"] input,body[data-theme="dark"] textarea,body[data-theme="dark"] select{background:#171f2b!important;color:#f1f5f9!important;border-color:#526176!important;caret-color:#fff}
+body[data-theme="dark"] input::placeholder,body[data-theme="dark"] textarea::placeholder{color:#aab3c3!important;opacity:1}
+body[data-theme="dark"] .notice,body[data-theme="dark"] .notice.warning,body[data-theme="dark"] .notice.good,body[data-theme="dark"] .who-analysis{background:#283244;color:#f1f5f9;border-color:#526176}
+body[data-theme="dark"] .notice.warning{background:#392f1c;color:#ffe4a3;border-color:#8b6e24}
+body[data-theme="dark"] .notice.good{background:#17352c;color:#b9f4dc;border-color:#286b56}
+body[data-theme="dark"] .recipe-lock-banner{background:#392719;color:#ffdfb4;border-color:#8b5425}
+body[data-theme="dark"] .book-badge,body[data-theme="dark"] .badge-free,body[data-theme="dark"] .badge-pro{background:#30394a;color:#f1f5f9;border-color:#526176}
+body[data-theme="dark"] .nav button,body[data-theme="dark"] .nav button span{color:var(--muted)}
+body[data-theme="dark"] .nav button.on{color:#c4b5fd}
+body[data-theme="dark"] .emoji,body[data-theme="dark"] .mamahila-icon,body[data-theme="dark"] .nav img,body[data-theme="dark"] img.mamahila-icon{filter:drop-shadow(0 1px 2px #0008)}
+body[data-theme="dark"] .global-glass-head{background:#202735;color:var(--ink);border-color:var(--line)}
+body[data-theme="dark"] .global-glass-head strong,body[data-theme="dark"] .global-glass-close{color:#d8ccff}
+body[data-theme="dark"] .academy-hero,body[data-theme="dark"] .academy-meta span{background:#202b36;color:var(--ink);border-color:var(--line)}
+body[data-theme="dark"] .home-quick-links .btn.alt,body[data-theme="dark"] .btn.alt{background:#393052;color:#eee7ff;border:1px solid #66558e}
+body[data-theme="dark"] .record-actions button{background:#393052;color:#eee7ff}
+</style>
 </head>
 <body>
 <header>
@@ -2592,7 +2616,7 @@ function switchKitchenPanel(panelId) {
   if (panelId === 'daily') renderDailyRandomMeals();
   if (panelId === 'chef') renderPantry();
   if (panelId === 'bank') renderRecipeBank();
-  if (panelId === 'snacks') { renderBiscuits(); renderAgeOrderedBabyFoods(); }
+  if (panelId === 'snacks') { renderBiscuits(); renderAgeOrderedBabyFoods(); if(typeof window.renderSnackBank==='function')window.renderSnackBank(1); }
   if (panelId === 'profile') { renderAllergyProfile(); renderIntroducedProfile(); }
   if (panelId === 'sub') renderSubscriptionPlans();
   window.scrollTo({top:0,left:0,behavior:'instant'});
