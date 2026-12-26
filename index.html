@@ -4251,7 +4251,7 @@ window.submitMamanyarPayment = async function(id){
   const data=new FormData();
   data.append('plan_id',fullPlan?id:'');
   data.append('items',JSON.stringify(fullPlan?[]:items.map(x=>({id:x.id}))));
-  data.append('payer_name',payer);data.append('phone',phone);data.append('tracking_number','');data.append('receipt',file);
+  data.append('payer_name',payer);data.append('phone',phone);data.append('tracking_number','');data.append('receipt',file);data.append('privacy_consent','true');
   try{
     const response=await fetch(MAMANYAR_API_ENDPOINT,{method:'POST',body:data,credentials:'omit'});
     const result=await response.json();
