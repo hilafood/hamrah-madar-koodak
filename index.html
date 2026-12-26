@@ -4092,14 +4092,16 @@ function getDevelopmentAgeInfo(){
  const chronologicalMonths=chronological.totalMonths;
  const hasPrematurity=child.devPremature===true && Number.isFinite(Number(child.gestationalWeek));
  const gestationalWeek=hasPrematurity?Number(child.gestationalWeek):null;
- // ASQ-3 age adjustment: calculate prematurity from the 40-week estimated due date; adjust only when born at least 3 weeks early and chronological age is under 24 months.
- const weeksEarly=hasPrematurity?40-gestationalWeek:0;
- const adjust=hasPrematurity && weeksEarly>=3 && chronologicalMonths<24;
+ // WHO gestational correction: subtract weeks to 40 weeks for infants born before 37 completed weeks.
+ // Continue correction to 12 months for birth at 32-36 weeks, and to 24 months for birth before 32 weeks.
+ const weeksEarly=hasPrematurity&&gestationalWeek<37?40-gestationalWeek:0;
+ const correctionLimitMonths=hasPrematurity?(gestationalWeek<32?24:gestationalWeek<37?12:0):0;
+ const adjust=weeksEarly>0 && chronologicalMonths<correctionLimitMonths;
  const correctionDays=adjust?weeksEarly*7:0;
  const correctedBirth=new Date(new Date(child.dob+'T12:00:00Z').getTime()+correctionDays*86400000);
  const correctedISO=correctedBirth.toISOString().slice(0,10);
  const adjusted=adjust?agePartsAt(correctedISO,today):chronological;
- return {child,chronologicalMonths,adjustedMonths:adjusted?adjusted.totalMonths:chronologicalMonths,adjusted,adjust,weeksEarly,gestationalWeek,correctionDays};
+ return {child,chronologicalMonths,adjustedMonths:adjusted?adjusted.totalMonths:chronologicalMonths,adjusted,adjust,weeksEarly,gestationalWeek,correctionDays,correctionLimitMonths};
 }
 window.saveDevelopmentPrematurity=function(){
  const children=getChildren(),child=children.find(x=>x.id===activeChildId);if(!child)return;
