@@ -2295,7 +2295,7 @@ function drawWhoChart(chartId,analysisId,key,title,unit,maxMonths,child,list){
   const el=$(chartId),analysis=$(analysisId),sex=whoSexKey(child);
   if(!child||!child.dob||!sex){el.innerHTML='<div class="chart-empty">برای نمایش استاندارد WHO، تاریخ تولد و جنس کودک را در پرونده ثبت کنید.</div>';analysis.innerHTML='';return}
   const table=WHO_LMS[sex][key];
-  const valid=list.map(r=>{const age=whoCorrectedAgeMonths(child,r.date),val=Number(r[key==='w'?'w':key==='h'?'h':'head']);if(age===null||age<0||age>maxMonths||!(val>0))return null;const lms=whoLmsAt(table,age),z=whoZ(val,lms);return z===null?null:{r,age,value:val,z}}).filter(Boolean);
+  const valid=list.map(r=>{const chronologicalAge=ageMonthsExact(child.dob,r.date),age=whoCorrectedAgeMonths(child,r.date),val=Number(r[key==='w'?'w':key==='h'?'h':'head']);if(age===null||age<0||age>maxMonths||!(val>0))return null;const lms=whoLmsAt(table,age),z=whoZ(val,lms);return z===null?null:{r,age,chronologicalAge,value:val,z}}).filter(Boolean);
   const zLines=[-3,-2,0,2,3],samples=[];
   for(let a=0;a<=maxMonths+0.001;a+=0.5){const lms=whoLmsAt(table,Math.min(a,maxMonths));if(lms)samples.push({age:a,lms})}
   const allVals=[];samples.forEach(s=>zLines.forEach(z=>{const v=whoValueAtZ(z,s.lms);if(v)allVals.push(v)}));valid.forEach(p=>allVals.push(p.value));
@@ -2305,16 +2305,17 @@ function drawWhoChart(chartId,analysisId,key,title,unit,maxMonths,child,list){
   const colors={'-3':'#d97706','-2':'#e11d48','0':'#64748b','2':'#0d9488','3':'#2563eb'};
   const curves=zLines.map(z=>`<path d="${pathFor(z)}" fill="none" stroke="${colors[z]}" stroke-width="${z===0?2.3:1.8}" ${Math.abs(z)===3?'stroke-dasharray="5 4"':''}/>`).join('');
   const childLine=valid.length>=2?`<path d="${valid.map((p,i)=>`${i?'L':'M'}${x(p.age).toFixed(1)},${y(p.value).toFixed(1)}`).join(' ')}" fill="none" stroke="#ec4899" stroke-width="2.6" stroke-linejoin="round" stroke-linecap="round"/>`:'';
-  const dots=valid.map(p=>`<circle cx="${x(p.age).toFixed(1)}" cy="${y(p.value).toFixed(1)}" r="4.2" fill="#ec4899" stroke="white" stroke-width="1.5"><title>${isoToJalali(p.r.date)}: ${p.value} ${unit} (Z=${p.z.toFixed(2)})</title></circle>`).join('');
+  const correctionMarks=valid.filter(p=>Math.abs(p.chronologicalAge-p.age)>.01).map(p=>'<line x1="'+x(p.chronologicalAge).toFixed(1)+'" y1="'+y(p.value).toFixed(1)+'" x2="'+x(p.age).toFixed(1)+'" y2="'+y(p.value).toFixed(1)+'" stroke="#7c3aed" stroke-width="1.8" stroke-dasharray="3 2"/><circle cx="'+x(p.chronologicalAge).toFixed(1)+'" cy="'+y(p.value).toFixed(1)+'" r="3.5" fill="white" stroke="#7c3aed" stroke-width="1.8"><title>سن تقویمی: '+p.chronologicalAge.toFixed(1)+' ماه</title></circle>').join('');
+  const dots=valid.map(p=>`<circle cx="${x(p.age).toFixed(1)}" cy="${y(p.value).toFixed(1)}" r="4.2" fill="#ec4899" stroke="white" stroke-width="1.5"><title>${isoToJalali(p.r.date)}: ${p.value} ${unit} · سن تقویمی ${p.chronologicalAge.toFixed(1)} ماه · سن اصلاح‌شده ${p.age.toFixed(1)} ماه (Z=${p.z.toFixed(2)})</title></circle>`).join('');
   const yLabels=[min,(min+max)/2,max].map(v=>`<text x="3" y="${(y(v)+3).toFixed(1)}">${v.toFixed(1)}</text>`).join('');
   const xStep=maxMonths===18?3:12,xLabels=[];for(let a=0;a<=maxMonths;a+=xStep)xLabels.push(`<text x="${x(a).toFixed(1)}" y="${H-7}" text-anchor="middle">${a}</text>`);
-  el.innerHTML=`<svg viewBox="0 0 ${W} ${H}"><line class="gridline" x1="${L}" y1="${T}" x2="${W-R}" y2="${T}"/><line class="gridline" x1="${L}" y1="${(T+H-B)/2}" x2="${W-R}" y2="${(T+H-B)/2}"/><line class="gridline" x1="${L}" y1="${H-B}" x2="${W-R}" y2="${H-B}"/>${curves}${childLine}${dots}${yLabels}${xLabels.join('')}</svg>`;
+  el.innerHTML=`<svg viewBox="0 0 ${W} ${H}"><line class="gridline" x1="${L}" y1="${T}" x2="${W-R}" y2="${T}"/><line class="gridline" x1="${L}" y1="${(T+H-B)/2}" x2="${W-R}" y2="${(T+H-B)/2}"/><line class="gridline" x1="${L}" y1="${H-B}" x2="${W-R}" y2="${H-B}"/>${curves}${childLine}${correctionMarks}${dots}${yLabels}${xLabels.join('')}</svg>`;
 
-  if(!valid.length){analysis.innerHTML=`<div class="who-analysis"><h5>تحلیل ${title}</h5><p>هنوز اندازه‌گیری معتبری در بازه استاندارد ثبت نشده است.</p></div>`;return}
+  if(!valid.length){const needsPreterm=list.some(r=>{const a=ageMonthsExact(child.dob,r.date),ca=whoCorrectedAgeMonths(child,r.date),v=Number(r[key==='w'?'w':key==='h'?'h':'head']);return a!==null&&a>=0&&ca!==null&&ca<0&&v>0});analysis.innerHTML=`<div class="who-analysis ${needsPreterm?'warning':''}"><h5>تحلیل ${title}</h5><p>${needsPreterm?'سن پس از قاعدگی در این اندازه‌گیری هنوز به ۴۰ هفته نرسیده است؛ در این مرحله Z-score با جدول WHO محاسبه نمی‌شود و باید از نمودار معتبر نوزاد نارس (مانند Fenton یا INTERGROWTH-21st) استفاده شود.':'هنوز اندازه‌گیری معتبری در بازه استاندارد WHO ثبت نشده است.'}</p></div>`;return}
   const last=valid[valid.length-1],concerning=last.z<-2||last.z>2;
   let trend='برای تحلیل روند، حداقل دو اندازه‌گیری ثبت کنید.';
   if(valid.length>=2){const d=last.z-valid[0].z;trend=d>=.5?'روند Z-score صعودی است.':d<=-.5?'روند Z-score نزولی است و نیاز به بررسی دارد.':'روند Z-score موازی با منحنی معیار WHO و نرمال است.'}
-  analysis.innerHTML=`<div class="who-analysis ${concerning?'warning':'good'}"><h5>تحلیل ${title}</h5><p>آخرین ثبت: <strong>${last.value} ${unit}</strong> در ${isoToJalali(last.r.date)} (Z-score: ${last.z.toFixed(2)})</p><p>${concerning?'خارج از محدوده مرجع معمول رشد (۲− تا ۲+ SD) است؛ برای بررسی دقیق با پزشک مشورت کنید.':'در محدوده مرجع معمول رشد (بین ۲− تا ۲+ SD) قرار دارد.'}</p><p>${trend}</p></div>`;
+  analysis.innerHTML=`<div class="who-analysis ${concerning?'warning':'good'}"><h5>تحلیل ${title}</h5><p>آخرین ثبت: <strong>${last.value} ${unit}</strong> در ${isoToJalali(last.r.date)} (Z-score: ${last.z.toFixed(2)})</p><p>سن تقویمی: ${last.chronologicalAge.toFixed(1)} ماه · سن مبنای محاسبه WHO: ${last.age.toFixed(1)} ماه.</p><p>${concerning?'خارج از محدوده مرجع معمول رشد (۲− تا ۲+ SD) است؛ برای بررسی دقیق با پزشک مشورت کنید.':'در محدوده مرجع معمول رشد (بین ۲− تا ۲+ SD) قرار دارد.'}</p><p>${trend}</p></div>`;
 }
 function drawOverallGrowthChart(child,list){
   const el=$('overallGrowthChart'),analysis=$('overallGrowthAnalysis');
@@ -2322,9 +2323,9 @@ function drawOverallGrowthChart(child,list){
     el.innerHTML='<div class="chart-empty">برای نمایش نمودار کل رشد، ابتدا پرونده کودک را انتخاب کنید.</div>';
     analysis.innerHTML='';return;
   }
-  const weight=list.map(r=>({r,age:whoCorrectedAgeMonths(child,r.date),value:Number(r.w)}))
+  const weight=list.map(r=>({r,chronologicalAge:ageMonthsExact(child.dob,r.date),age:whoCorrectedAgeMonths(child,r.date),value:Number(r.w)}))
     .filter(p=>p.age!==null&&p.age>=0&&p.value>0);
-  const height=list.map(r=>({r,age:whoCorrectedAgeMonths(child,r.date),value:Number(r.h)}))
+  const height=list.map(r=>({r,chronologicalAge:ageMonthsExact(child.dob,r.date),age:whoCorrectedAgeMonths(child,r.date),value:Number(r.h)}))
     .filter(p=>p.age!==null&&p.age>=0&&p.value>0);
   const maxAge=Math.max(0,...weight.map(p=>p.age),...height.map(p=>p.age));
   const maxMonths=Math.max(60,Math.ceil(maxAge/12)*12);
@@ -2344,7 +2345,7 @@ function drawOverallGrowthChart(child,list){
   const yw=v=>T+(wr.max-v)/(wr.max-wr.min)*(H-T-B);
   const yh=v=>T+(hr.max-v)/(hr.max-hr.min)*(H-T-B);
   const path=(arr,y)=>arr.map((p,i)=>`${i?'L':'M'}${x(p.age).toFixed(1)},${y(p.value).toFixed(1)}`).join(' ');
-  const dots=(arr,y,color,unit)=>arr.map(p=>`<circle cx="${x(p.age).toFixed(1)}" cy="${y(p.value).toFixed(1)}" r="4" fill="${color}" stroke="white" stroke-width="1.4"><title>${isoToJalali(p.r.date)} · سن ${p.age.toFixed(1)} ماه · ${p.value} ${unit}</title></circle>`).join('');
+  const dots=(arr,y,color,unit)=>arr.map(p=>{const corrected=Math.abs(p.chronologicalAge-p.age)>.01,actualX=x(p.chronologicalAge),correctedX=x(p.age),yy=y(p.value);return (corrected?'<line x1="'+actualX.toFixed(1)+'" y1="'+yy.toFixed(1)+'" x2="'+correctedX.toFixed(1)+'" y2="'+yy.toFixed(1)+'" stroke="#7c3aed" stroke-width="1.8" stroke-dasharray="3 2"/><circle cx="'+actualX.toFixed(1)+'" cy="'+yy.toFixed(1)+'" r="3.5" fill="white" stroke="#7c3aed" stroke-width="1.8"/>':'')+`<circle cx="${correctedX.toFixed(1)}" cy="${yy.toFixed(1)}" r="4" fill="${color}" stroke="white" stroke-width="1.4"><title>${isoToJalali(p.r.date)} · سن تقویمی ${p.chronologicalAge.toFixed(1)} ماه · سن اصلاح‌شده ${p.age.toFixed(1)} ماه · ${p.value} ${unit}</title></circle>`;}).join('');
   const grid=[0,1,2,3,4].map(i=>{
     const yy=T+i*(H-T-B)/4;
     const wv=wr.max-i*(wr.max-wr.min)/4,hv=hr.max-i*(hr.max-hr.min)/4;
@@ -2371,7 +2372,7 @@ function renderRecords(){
   if(growthNote){
     const active=getChildren().find(x=>x.id===activeChildId);
     const ga=active?.devPremature===true?Number(active.gestationalWeek):NaN;
-    growthNote.textContent=Number.isFinite(ga)&&ga<37?"در نمودارهای استاندارد WHO، سن اندازه‌گیری برای کودک نارس با سن اصلاح‌شده رسم می‌شود؛ اصلاح تا ۱۲ ماه برای تولد ۳۲ تا ۳۶ هفته و تا ۲۴ ماه برای تولد پیش از ۳۲ هفته ادامه دارد. پس از آن سن تقویمی به‌کار می‌رود. این نمودارها جایگزین نمودار اختصاصی نوزاد نارس در دوره پیش از رسیدن به سن معادل ترم نیستند.":'برای کودکان متولدشده در ۳۷ هفته یا بیشتر، سن تقویمی در نمودارهای رشد استفاده می‌شود.';
+    growthNote.textContent=Number.isFinite(ga)&&ga<37?"طبق راهنمای WHO، سن تقویمی و سن اصلاح‌شده در نمودار مشخص می‌شوند و Z-score با سن اصلاح‌شده محاسبه می‌شود؛ اصلاح تا ۱۲ ماه برای تولد ۳۲ تا ۳۶ هفته و تا ۲۴ ماه برای تولد پیش از ۳۲ هفته ادامه دارد. دایره توخالی سن تقویمی و نقطه رنگی سن اصلاح‌شده را نشان می‌دهد. پیش از رسیدن سن پس از قاعدگی به ۴۰ هفته، برای Z-score باید از نمودار معتبر نوزاد نارس مانند Fenton یا INTERGROWTH-21st استفاده شود. سن بارداری در این پرونده به‌صورت هفته کامل ثبت می‌شود.":'برای کودکان متولدشده در ۳۷ هفته یا بیشتر، سن تقویمی در نمودارهای رشد استفاده می‌شود.';
   }
   const list=readGrowthList(),c=getChildren().find(x=>x.id===activeChildId);
   drawOverallGrowthChart(c,list);
