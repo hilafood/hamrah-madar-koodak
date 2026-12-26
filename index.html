@@ -389,6 +389,9 @@ body[data-theme="dark"] img{color:#e5eaf2}
 .home-category-grid .emoji{display:flex;align-items:center;justify-content:center;min-height:56px}
 .nav .mamahila-icon{width:26px;height:26px}
 .growth-subscription-offer{border:1px solid var(--line);border-radius:16px;background:linear-gradient(135deg,rgba(232,246,241,.92),rgba(245,239,255,.92))}
+body[data-theme="dark"] .growth-subscription-offer{background:#202735!important;border-color:#465268!important;color:#f1f5fb!important}
+body[data-theme="dark"] .growth-subscription-offer :is(h1,h2,h3,h4,p,span,strong,b,small,label){color:#f1f5fb!important}
+body[data-theme="dark"] .growth-subscription-offer .muted,.growth-subscription-offer .small{color:#c3ccda!important}
 
 .recipe-plus,.menuchin-plus{min-width:34px;padding:5px 10px!important;font-size:18px!important;line-height:1}
 .recipe-head{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
@@ -3068,21 +3071,9 @@ function renderAgeOrderedBabyFoods(){
 
 function renderBiscuits() {
  const box=$('biscuitList');if(!box)return;
- const age=getActiveChildAgeMonths();
- if(!activeChildId||age===null){box.innerHTML='<div class="notice warning">ابتدا پرونده کودک و سن او را ثبت کنید.</div>';return;}
- if(age<6){box.innerHTML='<div class="notice warning">برای کودک زیر ۶ ماه میان‌وعده جامد پیشنهاد نمی‌شود.</div>';lockExtraSnacks();return;}
- const now=new Date(),today=now.getFullYear()+'-'+String(now.getMonth()+1).padStart(2,'0')+'-'+String(now.getDate()).padStart(2,'0');
- const key='snackDaily_v1_'+activeChildId+'_'+today;
- try{const saved=JSON.parse(localStorage.getItem(key)||'null');if(saved&&saved.html){box.innerHTML=saved.html+'<div class="notice small">پیشنهاد رایگان امروز دریافت شده است؛ پیشنهاد بعدی فردا باز می‌شود.</div>';lockExtraSnacks();return;}}catch(_){}
- const all=[...(typeof RECIPE_BANK!=='undefined'?RECIPE_BANK:[]),...(typeof EXTRA_KITCHEN_RECIPES!=='undefined'?EXTRA_KITCHEN_RECIPES:[])];
- const effAge=Math.floor(age),intro=new Set(getChildIntroduced());
- let pool=all.filter(r=>r&&Number(r.min||6)<=effAge&&r.completeRecipe&&!window.recipeHasAllergy(r)&&/میان.?وعده|بیسکویت|کیک|لقمه|پنکیک|غذای انگشتی/i.test((r.foodType||'')+' '+(r.title||''))&&Array.isArray(r.required)&&r.required.length);
- const familiar=pool.filter(r=>r.required.every(id=>intro.has(id)));if(familiar.length)pool=familiar;
- if(!pool.length){box.innerHTML='<div class="notice warning">برای سن و شرایط ثبت‌شده، میان‌وعده سازگار پیدا نشد. مواد تحمل‌شده را در پرونده ثبت کنید.</div>';lockExtraSnacks();return;}
- const chosen=pool[Math.floor(Math.random()*pool.length)],html=card(chosen,{badge:'میان‌وعده رایگان امروز'});
- box.innerHTML=html+'<div class="notice small">فقط یک میان‌وعده در روز رایگان است؛ پیشنهاد تازه فردا باز می‌شود.</div>';
- try{localStorage.setItem(key,JSON.stringify({date:today,id:chosen.id,html,updatedAt:Date.now()}));}catch(_){}
- lockExtraSnacks();
+ // تنها پیشنهاد رایگان روزانه از بانک اصلی میان‌وعده نمایش داده می‌شود.
+ // این بخش نباید پیشنهاد مستقل دومی تولید کند.
+ box.innerHTML='<div class="notice small">پیشنهاد رایگان روزانه در بانک میان‌وعده‌ها نمایش داده می‌شود؛ در هر روز فقط یک پیشنهاد رایگان برای این کودک وجود دارد.</div>';
 }
 function lockExtraSnacks(){
  const extra=document.querySelector('#kpanel-snacks .snack-extra');if(!extra||extra.dataset.locked==='1')return;
