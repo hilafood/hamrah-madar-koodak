@@ -3858,12 +3858,15 @@ function renderDevelopmentGames(){
  const summary=panel.querySelector(':scope > summary');
  if(summary)summary.textContent=!ready?'📘 بازی‌های تکاملی (پس از تکمیل اطلاعات تولد)':`📘 بازی‌های مناسب ${Math.floor(age)} ماهگی${ageInfo?.adjust?' · سن اصلاح‌شده':''}`;
 }
+function devHasMamanyarSubscription(){try{return typeof verifiedEntitlements!=='undefined'&&(['monthly','quarterly','six_months','yearly'].some(k=>verifiedEntitlements.has(k)));}catch(e){return false;}}
+function devScreeningFreeUsed(){try{return localStorage.getItem('devScreeningFreeUsed_v1')==='1';}catch(e){return false;}}
 function buildDevelopmentCheck(){
  const ageInfo=getDevelopmentAgeInfo(),root=$('developmentQuestions'),info=$('developmentAutoInfo');
  if(!root)return;
  syncDevelopmentPrematurityUI();
  if(!ageInfo){root.innerHTML='<div class="notice muted">برای نمایش پرسش‌های متناسب با سن، ابتدا پرونده کودک و تاریخ تولد را ثبت کنید.</div>';if(info)info.textContent='سن کودک پس از انتخاب پرونده و تاریخ تولد محاسبه می‌شود.';return;}
  const child=ageInfo.child;
+ if(devScreeningFreeUsed()&&!devHasMamanyarSubscription()){root.innerHTML='<div class="notice warning"><strong>استفاده رایگان شما از پایش تکامل و راهکارها قبلاً انجام شده است.</strong><p>برای انجام پایش‌های ماه‌های بعد و مشاهده راهکارها، اشتراک اصلی یک‌ماهه یا چندماهه مامان‌یار را فعال کنید. این اشتراک با اشتراک مستقل بازی‌های تکاملی متفاوت است.</p><button class="btn" type="button" onclick="openMamanyarCheckout(\'monthly\')">خرید اشتراک مامان‌یار</button></div>';if(info)info.textContent='برای ادامه پایش، اشتراک اصلی مامان‌یار لازم است.';const out=$('developmentResult');if(out)out.innerHTML='<h3>پایش تکامل</h3><p class="muted">پس از فعال‌سازی اشتراک مامان‌یار، امکان انجام پایش جدید فراهم می‌شود.</p>';return;}
  if(child.devPremature===undefined){root.innerHTML='<div class="notice warning">ابتدا مشخص کنید کودک زودتر از موعد متولد شده است یا خیر.</div>';if(info)info.textContent='برای انتخاب درست بازه پرسش‌ها، وضعیت تولد زودرس را مشخص کنید.';const ci=$('devCorrectedAgeInfo');if(ci)ci.textContent='هنوز وضعیت تولد زودرس مشخص نشده است.';return;}
  if(child.devPremature===true&&!Number.isFinite(Number(child.gestationalWeek))){root.innerHTML='<div class="notice warning">هفته بارداری هنگام تولد را انتخاب کنید تا سن اصلاح‌شده محاسبه شود.</div>';if(info)info.textContent='هفته تولد نوزاد نارس هنوز ثبت نشده است.';const ci=$('devCorrectedAgeInfo');if(ci)ci.textContent='لطفاً هفته بارداری هنگام تولد را انتخاب کنید.';return;}
  const ageM=ageInfo.adjustedMonths;
@@ -3882,6 +3885,7 @@ function scoreDevelopment(){
  const age=Math.max(0,Math.min(60,Number($('devAge')?.value||0))),band=devBand(age),result=[],answers={};
  DEV_DOMAINS.forEach((d,di)=>{let sum=0,answered=0;d.items[band].forEach((_,i)=>{const v=document.querySelector('input[name="dev_'+di+'_'+i+'"]:checked');if(v){sum+=Number(v.value);answered++;answers[di+'_'+i]=v.value;}});result.push({key:d.key,name:d.name,sum,answered});});
  const complete=result.every(x=>x.answered===3),total=result.reduce((a,x)=>a+x.sum,0);
+ if(complete&&!devHasMamanyarSubscription()){try{localStorage.setItem('devScreeningFreeUsed_v1','1');}catch(e){}}
  try{localStorage.setItem('devAnswers_'+activeChildId+'_'+band,JSON.stringify(answers));localStorage.setItem('devCheck_'+activeChildId+'_'+band,JSON.stringify(result));}catch(e){}
  const rows=result.map(x=>{
   const concern=x.answered===3&&x.sum<20,waiting=x.answered<3;
@@ -3972,10 +3976,8 @@ const DEV_GAME_BANK=[
 const DEV_DOMAIN_NAMES={gross:'حرکات درشت',fine:'حرکات ظریف',language:'ارتباط و زبان',cognitive:'شناخت و حل مسئله',social:'اجتماعی‌ـ‌هیجانی'};
 const DEV_DAYS=['شنبه','یکشنبه','دوشنبه','سه‌شنبه','چهارشنبه','پنجشنبه','جمعه'];
 function devPremium(){
- return !!(typeof verifiedEntitlements!=='undefined'&&(
-  verifiedEntitlements.has('growth_full')||verifiedEntitlements.has('asqbook')||
-  verifiedEntitlements.has('monthly')||verifiedEntitlements.has('quarterly')||verifiedEntitlements.has('six_months')
- ));
+ // بازی‌ها و فعالیت‌های تکاملی فقط با محصول مستقل خودشان باز می‌شوند؛ اشتراک اصلی مامان‌یار کافی نیست.
+ return !!(typeof verifiedEntitlements!=='undefined'&&(verifiedEntitlements.has('growth')||verifiedEntitlements.has('asqbook')||verifiedEntitlements.has('growth_full')));
 }
 function devTrialState(){
  try{const x=JSON.parse(localStorage.getItem('devActivityTrial_v1')||'null');return x&&x.started?x:null;}catch(e){return null;}
@@ -4050,11 +4052,15 @@ window.devMarkGame=function(id,checked){
  state[id]=!!checked;localStorage.setItem(key+'_done',JSON.stringify(state));
 };
 window.devOpenSkillGames=function(domain,label){
- const games=typeof window.devRenderSuggestedGames==='function'?window.devRenderSuggestedGames(domain):'';
- const html='<p class="small muted">بازی‌های پیشنهادی برای مهارت «'+devSafe(label||'کودک')+'»</p>'+
- (games||'<div class="notice muted">برای این مهارت بازی جداگانه‌ای در بانک فعلی ثبت نشده است.</div>')+
- '<p class="small muted">بازی‌ها برای تمرین در خانه پیشنهاد می‌شوند و جایگزین ارزیابی تخصصی نیستند.</p>';
+ const ctx=devGetContext();
+ const bankDomain=({communication:'language',problem:'cognitive',personal:'social'})[domain]||domain;
+ const selected=ctx?DEV_GAME_BANK.filter(g=>g[1]===ctx.band&&g[2]===bankDomain).slice(0,2):[];
+ const games=selected.map(g=>devRenderActivityCard(g,true,false)).join('');
+ const html='<p class="small muted">دو بازی پیشنهادی برای مهارت «'+devSafe(label||'کودک')+'» · '+(ctx?ctx.age+' ماهگی':'')+'</p>'+
+ (games||'<div class="notice warning">بازی متناسب با این بازه سنی پیدا نشد. لطفاً سن و پرونده کودک را بررسی کنید.</div>')+
+ '<p class="small muted">این بازی‌ها برای تمرین در خانه‌اند و جایگزین ارزیابی تخصصی نیستند.</p>';
  if(typeof openGlobalGlassModal==='function')openGlobalGlassModal('🎲 بازی‌های مهارت '+(label||''),html);
+ else {const fallback=document.createElement('div');fallback.innerHTML=html;const result=document.getElementById('developmentResult');if(result)result.appendChild(fallback);}
 };
 window.devRenderSuggestedGames=function(domain){
  const ctx=devGetContext();if(!ctx)return '';
