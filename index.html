@@ -418,6 +418,15 @@ window.addEventListener('DOMContentLoaded',function(){
     if (typeof webApp.expand === 'function') webApp.expand();
     if (typeof webApp.setHeaderColor === 'function') webApp.setHeaderColor('#8b5cf6');
     if (typeof webApp.setBackgroundColor === 'function') webApp.setBackgroundColor('#f7f5fc');
+    if (webApp.BackButton && typeof webApp.BackButton.onClick === 'function') {
+      webApp.BackButton.onClick(function () {
+        var modal = document.getElementById('globalGlassModal');
+        if (modal && !modal.classList.contains('hidden')) { if (typeof closeGlobalGlassModal === 'function') closeGlobalGlassModal(); return; }
+        var active = document.querySelector('.section.active');
+        if (active && active.id !== 'home' && typeof switchTab === 'function') { switchTab('home'); return; }
+        if (typeof webApp.close === 'function') webApp.close();
+      });
+    }
   } catch (e) { console.warn('Eitaa WebApp initialization:', e); }
 });
 </script>
@@ -467,6 +476,7 @@ window.addEventListener('DOMContentLoaded',function(){
 
 </div>
 <div class="muted">جنسیت هنگام ساخت پرونده کودک انتخاب می‌شود؛ رنگ‌بندی و مرجع نمودارهای رشد WHO برای هر کودک بر اساس همان انتخاب تنظیم می‌شود.</div>
+<button class="btn alt" type="button" onclick="openPrivacyPolicy()">🔐 حریم خصوصی و مدیریت اطلاعات</button>
 
 </div></details>
 <div class="hello">
@@ -1987,6 +1997,7 @@ function openGlobalGlassModal(title,content){
  }
  modal.classList.remove('hidden');modal.setAttribute('aria-hidden','false');
  document.body.classList.add('glass-modal-open');
+ try { var wa=window.Eitaa&&window.Eitaa.WebApp;if(wa&&wa.BackButton&&typeof wa.BackButton.show==='function')wa.BackButton.show(); } catch(_) {}
  const close=modal.querySelector('.glass-modal-close');if(close)close.focus();
 }
 function openGlassElement(id,title){
@@ -1997,6 +2008,7 @@ function closeGlobalGlassModal(){
  const modal=document.getElementById('globalGlassModal');if(!modal)return;
  modal.classList.add('hidden');modal.setAttribute('aria-hidden','true');
  document.body.classList.remove('glass-modal-open');
+ try { var wa=window.Eitaa&&window.Eitaa.WebApp;if(wa&&wa.BackButton&&typeof wa.BackButton.hide==='function')wa.BackButton.hide(); } catch(_) {}
  const closingNode=glassMovedNode;
  restoreGlassMovedNode();
  if(closingNode&&closingNode.id==='vaccine'){
@@ -2019,6 +2031,20 @@ function openProfileModal(){
  else $('addChildPanel').classList.add('hidden');
  openGlassElement('childManager','پرونده فرزندان');
 }
+
+function openPrivacyPolicy(){
+ const html='<div class="card"><h3>حریم خصوصی و اطلاعات شما</h3>'+
+ '<p><strong>۱) اطلاعات کودک:</strong> پرونده کودک، تاریخ تولد، سوابق رشد، واکسن و اطلاعات تغذیه‌ای در حافظه محلی همین مرورگر/دستگاه ذخیره می‌شود. در نسخه فعلی این اطلاعات برای ثبت و نمایش سوابق به سرور مامان‌یار ارسال نمی‌شود. هر شخصی که به همین دستگاه و مرورگر دسترسی داشته باشد ممکن است بتواند این اطلاعات را ببیند؛ از دستگاه مشترک یا ناامن استفاده نکنید.</p>'+
+ '<p><strong>۲) اطلاعات خرید:</strong> هنگام خرید، نام و نام خانوادگی، شماره تماس، مشخصات بسته و تصویر رسید پرداخت برای ثبت درخواست به سرور پرداخت ارسال می‌شود. تصویر رسید و مشخصات لازم برای بررسی، به کانال ایتای مدیریت فرستاده می‌شود. دسترسی خرید تنها پس از بررسی و تأیید مدیر فعال می‌شود.</p>'+
+ '<p><strong>۳) کلید دسترسی:</strong> کلید پیگیری خرید و شناسه‌های دسترسی برای بازیابی وضعیت خرید در حافظه محلی مرورگر ذخیره می‌شوند. آن‌ها را در اختیار دیگران قرار ندهید.</p>'+
+ '<p><strong>۴) استفاده و نگهداری:</strong> اطلاعات پرداخت فقط برای بررسی درخواست، پاسخ‌گویی و فعال‌سازی خرید استفاده می‌شود. در حال حاضر مدت نگهداری و سازوکار خودکار حذف اطلاعات پرداخت در این نسخه مشخص نشده است؛ برای درخواست بررسی یا حذف اطلاعات پرداخت با مدیریت مامان‌یار تماس بگیرید.</p>'+
+ '<p><strong>۵) امنیت و محدودیت:</strong> اطلاعات محلی در نسخه فعلی به‌صورت رمزگذاری‌شده در مرورگر ذخیره نمی‌شوند. از ثبت اطلاعات بسیار حساس خودداری کنید و برای حفاظت از دستگاه رمز قفل صفحه فعال داشته باشید.</p>'+
+ '<p><strong>۶) محتوای سلامت:</strong> اطلاعات برنامک آموزشی است و جایگزین معاینه، تشخیص یا توصیه پزشک و مراقب سلامت نیست.</p>'+
+ '<p class="muted">با ادامه استفاده از پرونده کودک، اطلاعات واردشده روی همین دستگاه ذخیره می‌شود. برای ارسال اطلاعات خرید، رضایت جداگانه در فرم پرداخت لازم است.</p></div>'+
+ '<button class="btn alt" type="button" onclick="closeGlobalGlassModal()">بستن</button>';
+ openGlobalGlassModal('حریم خصوصی و مدیریت اطلاعات',html);
+}
+
 function openSettingsModal(){openGlassElement('settingsCard','تنظیمات برنامک');}
 function openVaxAftercare(id){
  const item=document.getElementById('vax-aftercare-'+id);if(!item)return;
@@ -4166,6 +4192,7 @@ function openMamanyarPaymentForm(items,amount,requestId){
   <label>نام و نام خانوادگی</label><input class="field" id="myPayerName" maxlength="100" placeholder="نام و نام خانوادگی"/>
   <label>شماره تماس</label><input class="field" id="myPhone" inputmode="tel" maxlength="20" placeholder="09xxxxxxxxx"/>
   <label>تصویر فیش پرداخت (JPG یا PNG، حداکثر ۵ مگابایت)</label><input class="field" id="myReceipt" type="file" accept="image/jpeg,image/png,image/webp"/>
+  <label style="display:flex;gap:8px;align-items:flex-start;margin:10px 0"><input id="myPrivacyConsent" type="checkbox" style="margin-top:5px"/><span class="small">با ارسال این درخواست موافقم که نام، شماره تماس و تصویر رسید من برای بررسی پرداخت به سرور و کانال ایتای مدیریت ارسال شود. این اطلاعات برای بررسی و فعال‌سازی خرید استفاده می‌شود.</span></label>
   <button class="btn" type="button" onclick="submitMamanyarPayment('${requestId}')">ارسال فیش برای بررسی مدیر</button>
   <p class="small muted" id="myPaymentFeedback">پس از ارسال، فیش در کانال ایتای مدیریت بررسی می‌شود و اشتراک فقط بعد از تأیید شما فعال خواهد شد.</p>`;
   openGlobalGlassModal('پرداخت کارت‌به‌کارت',html);
@@ -4187,6 +4214,7 @@ window.submitMamanyarPayment = async function(id){
   const items=isCart?[...selectedBooks].map(key=>MAMANYAR_OFFERS.find(x=>x.id===key)).filter(Boolean):[MAMANYAR_OFFERS.find(x=>x.id===id)].filter(Boolean);
   const fullPlan=!isCart&&['monthly','quarterly','six_months','yearly'].includes(id);
   if(!items.length||!file||!payer||!phone){if(feedback)feedback.textContent='نام و نام خانوادگی، شماره تماس و تصویر فیش را تکمیل کنید.';return;}
+  if(!$('myPrivacyConsent')?.checked){if(feedback)feedback.textContent='برای ارسال اطلاعات پرداخت، ابتدا رضایت و توضیحات حریم خصوصی را تأیید کنید.';return;}
   if(file.size>5*1024*1024||!['image/jpeg','image/png','image/webp'].includes(file.type)){if(feedback)feedback.textContent='فرمت تصویر یا حجم فایل معتبر نیست.';return;}
   if(feedback)feedback.textContent='در حال ارسال امن درخواست…';
   const data=new FormData();
