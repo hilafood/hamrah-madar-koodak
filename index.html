@@ -320,6 +320,40 @@ body[data-theme="dark"] input::placeholder,body[data-theme="dark"] textarea::pla
 /* لوگوی ماما هیلا در روز تیره و در شب روشن */
 .mamahila-footer-logo{filter:brightness(0) saturate(100%)!important;opacity:1!important}
 body[data-theme="dark"] .mamahila-footer-logo{filter:brightness(0) invert(1)!important;opacity:1!important}
+
+/* اصلاح سراسری حالت شب: همه کارت‌ها و کادرهای محتوایی تیره و متن‌ها روشن */
+body[data-theme="dark"]{
+ --ink:#f1f5fb!important;--muted:#c0cad8!important;--bg:#111722!important;
+ --card:#202a38!important;--line:#3a485b!important;--text:#f1f5fb!important;
+ color:#f1f5fb!important;background:#111722!important;
+}
+body[data-theme="dark"] :is(.card,.book,.tile,.hello,.notice,.field,.nav,.chart,
+.v15-accordion,.v15-photo-card,.snack-extra,.snack-recipe,.academy-lesson,
+.academy-hero,.academy-video,.recipe-lock-banner,.kitchen-panel,.kitchen-subnav,
+#bookViewer,#snackBankAccess,#snackBankList,#biscuitList,#recipeBankList,
+#developmentResult,.modal-content,.glass-modal,.glass-panel,.panel,.box,.result-card){
+ background-color:#202a38!important;color:#f1f5fb!important;
+ border-color:#3a485b!important;
+}
+body[data-theme="dark"] :is(.v15-accordion>.v15-accordion-summary,.snack-extra>summary,
+details>summary,.table-scroll,.vax-table th){
+ background:#263346!important;color:#f5f7fb!important;border-color:#43536a!important;
+}
+body[data-theme="dark"] :is(p,li,label,small,strong,b,h1,h2,h3,h4,h5,span,div,td,th,figcaption){
+ color:inherit;
+}
+body[data-theme="dark"] :is(a,.link){color:#8ecbff!important}
+body[data-theme="dark"] :is(input,select,textarea,.field){
+ background:#151e2b!important;color:#f4f7fc!important;
+ border-color:#53647b!important;caret-color:#fff!important;
+}
+body[data-theme="dark"] input::placeholder,
+body[data-theme="dark"] textarea::placeholder{color:#aab8ca!important;opacity:1}
+body[data-theme="dark"] :is(.btn,.button,button){color:#f8fafc}
+body[data-theme="dark"] :is(.notice.warning,.notice.good,.notice.info){
+ background:#263346!important;color:#f1f5fb!important;border-color:#53647b!important;
+}
+body[data-theme="dark"] img{color:#e5eaf2}
 </style>
 <style id="v15-enhancements-css">
 /* Version 15: compact, mobile-first accordions and inline photography */
@@ -2649,7 +2683,7 @@ function switchKitchenPanel(panelId) {
   if (panelId === 'daily') renderDailyRandomMeals();
   if (panelId === 'chef') renderPantry();
   if (panelId === 'bank') renderRecipeBank();
-  if (panelId === 'snacks') { renderBiscuits(); renderAgeOrderedBabyFoods(); if(typeof window.renderSnackBank==='function')window.renderSnackBank(1); }
+  if (panelId === 'snacks') { renderAgeOrderedBabyFoods(); if(typeof window.renderBiscuits==='function')window.renderBiscuits(); else renderBiscuits(); if(typeof window.renderSnackBank==='function')window.renderSnackBank(1); }
   if (panelId === 'profile') { renderAllergyProfile(); renderIntroducedProfile(); }
   if (panelId === 'sub') renderSubscriptionPlans();
   window.scrollTo({top:0,left:0,behavior:'instant'});
@@ -3899,8 +3933,21 @@ renderBiscuits();
  const bank=Array.isArray(window.KITCHEN_SNACK_BANK)?window.KITCHEN_SNACK_BANK:[];
  const ent=typeof verifiedEntitlements!=='undefined'?verifiedEntitlements:null;const full=!!(ent&&typeof ent.has==='function'&&(ent.has('kitchen_full')||ent.has('monthly')||ent.has('quarterly')||ent.has('six_months')||ent.has('yearly')||ent.has('menuchin')))||!!kitchenSubscriptionPreview;
  const age=getActiveChildAgeMonths(),q=(($('snackBankSearch')||{}).value||'').trim().toLowerCase();
- if(!full){if(meta)meta.textContent='بانک شامل '+bank.length+' دستور متناسب با سن است؛ یک پیشنهاد روزانه رایگان در بالا نمایش داده می‌شود.';
-  list.innerHTML='<div class="recipe-lock-banner"><strong>🔒 دسترسی به بانک کامل میان‌وعده‌ها</strong><p>با فعال‌کردن اشتراک مجموعه آشپزی، همه '+bank.length+' دستور، جست‌وجو و مشاهده روش تهیه در دسترس قرار می‌گیرد.</p><button class="btn alt" type="button" onclick="openSubscriptionModal()">مشاهده اشتراک مجموعه آشپزی</button></div>';
+ if(!full){
+  const ageNow=getActiveChildAgeMonths();
+  if(ageNow===null||ageNow<6){
+   if(meta)meta.textContent='برای کودک زیر ۶ ماه میان‌وعده جامد نمایش داده نمی‌شود.';
+   list.innerHTML='<div class="notice warning">تا پیش از آمادگی تغذیه تکمیلی، شیر مادر یا شیرخشک کافی است.</div>';
+  }else{
+   const eligible=bank.filter(r=>r.min<=Math.floor(ageNow)&&!window.recipeHasAllergy(r));
+   const dailyKey='snackDaily_v3_'+activeChildId+'_'+new Date().toLocaleDateString('en-CA');
+   let chosen=null;
+   try{const saved=JSON.parse(localStorage.getItem(dailyKey)||'null');if(saved&&saved.id)chosen=eligible.find(r=>r.id===saved.id)||null;}catch(_){}
+   if(!chosen&&eligible.length){chosen=eligible[0];try{localStorage.setItem(dailyKey,JSON.stringify({id:chosen.id}));}catch(_){}}
+   if(meta)meta.textContent='بانک میان‌وعده‌ها آماده است: '+bank.length+' دستور ثبت شده؛ یک پیشنهاد روزانه رایگان برای پرونده فعال.';
+   list.innerHTML=(chosen?card(chosen,{badge:'پیشنهاد رایگان امروز'}):'<div class="notice small">با توجه به سن و حساسیت‌های ثبت‌شده، پیشنهاد سازگار پیدا نشد.</div>')+
+    '<div class="recipe-lock-banner"><strong>🔒 سایر دستورهای بانک</strong><p>برای مشاهده و جست‌وجوی همه '+bank.length+' دستور میان‌وعده، اشتراک مجموعه آشپزی را فعال کنید.</p><button class="btn alt" type="button" onclick="openSubscriptionModal()">مشاهده اشتراک مجموعه آشپزی</button></div>';
+  }
   if(pager)pager.innerHTML='';return;
  }
  if(age===null||age<6){if(meta)meta.textContent='برای نمایش خوراکی‌های جامد، سن کودک باید حداقل ۶ ماه و نشانه‌های آمادگی تغذیه تکمیلی ثبت شده باشد.';list.innerHTML='<div class="notice warning">برای کودک زیر ۶ ماه، شیر مادر یا شیرخشک مناسب سن ادامه یابد؛ خوراک جامد پیشنهاد نمی‌شود.</div>';if(pager)pager.innerHTML='';return;}
