@@ -3891,6 +3891,7 @@ function devScreeningFreeUsed(){try{return localStorage.getItem('devScreeningFre
 function buildDevelopmentCheck(){
  const ageInfo=getDevelopmentAgeInfo(),root=$('developmentQuestions'),info=$('developmentAutoInfo');
  if(!root)return;
+ if(typeof renderDevelopmentHistory==='function')renderDevelopmentHistory();
  syncDevelopmentPrematurityUI();
  if(!ageInfo){root.innerHTML='<div class="notice muted">برای نمایش پرسش‌های متناسب با سن، ابتدا پرونده کودک و تاریخ تولد را ثبت کنید.</div>';if(info)info.textContent='سن کودک پس از انتخاب پرونده و تاریخ تولد محاسبه می‌شود.';return;}
  const child=ageInfo.child;
@@ -3912,7 +3913,7 @@ function buildDevelopmentCheck(){
 function devHistoryKey(childId){return 'devHistory_'+childId;}
 function devSaveScreeningSnapshot(childId,band,age,answers,result){
  if(!childId||!result||!result.every(x=>x.answered===3))return;
- try{const key=devHistoryKey(childId),history=JSON.parse(localStorage.getItem(key)||'[]'),draftKey='devScreeningDraft_'+childId+'_'+band;let draft=localStorage.getItem(draftKey);if(!draft){draft=String(Date.now());localStorage.setItem(draftKey,draft);}const snapshotId=childId+'_'+band+'_'+draft;if(history.some(x=>x.id===snapshotId))return;const practices={};result.forEach(x=>{if(x.sum<20)practices[x.key]=DEV_PRACTICE_BY_AGE[band]?.[x.key]||[];});history.push({id:snapshotId,createdAt:Number(draft),age,band,answers,result,practices,free:true});localStorage.setItem(key,JSON.stringify(history.slice(-100)));}catch(e){console.warn('ذخیره سابقه پایش انجام نشد',e);}
+ try{const key=devHistoryKey(childId),history=JSON.parse(localStorage.getItem(key)||'[]'),now=Date.now(),dayKey=new Date(now).toISOString().slice(0,10),snapshotId=childId+'_'+band+'_'+dayKey;if(history.some(x=>x.id===snapshotId))return;const practices={};result.forEach(x=>{if(x.sum<20)practices[x.key]=DEV_PRACTICE_BY_AGE[band]?.[x.key]||[];});history.push({id:snapshotId,createdAt:now,age,band,answers,result,practices,free:true});localStorage.setItem(key,JSON.stringify(history.slice(-100)));}catch(e){console.warn('ذخیره سابقه پایش انجام نشد',e);}
 }
 function renderDevelopmentHistory(){
  const host=$('devHistoryContent');if(!host)return;if(!activeChildId){host.innerHTML='<p class="small muted">ابتدا پرونده کودک را انتخاب کنید.</p>';return;}
