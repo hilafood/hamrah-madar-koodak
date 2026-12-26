@@ -421,9 +421,9 @@ window.addEventListener('DOMContentLoaded',function(){
       webApp.BackButton.onClick(function () {
         var modal = document.getElementById('globalGlassModal');
         if (modal && !modal.classList.contains('hidden')) { if (typeof closeGlobalGlassModal === 'function') closeGlobalGlassModal(); return; }
-        var active = document.querySelector('.section.active');
-        if (active && active.id !== 'home' && typeof switchTab === 'function') { switchTab('home'); return; }
-        if (typeof webApp.close === 'function') webApp.close();
+        var stack = window.__mamanyarNavStack || [];
+        if (stack.length && typeof switchTab === 'function') { var previous = stack.pop(); window.__mamanyarNavStack = stack; switchTab(previous, true); return; }
+        if (typeof syncEitaaBackButton === 'function') syncEitaaBackButton();
       });
     }
     var gate = document.getElementById('eitaaAuthGate');
@@ -1271,7 +1271,13 @@ function closeUnifiedCourse(){
  window.scrollTo(0,0);
 }
 
-function switchTab(name){
+function syncEitaaBackButton(){
+  try{var wa=window.Eitaa&&window.Eitaa.WebApp,button=wa&&wa.BackButton;if(!button)return;var modal=document.getElementById('globalGlassModal');var modalOpen=!!(modal&&!modal.classList.contains('hidden'));var active=document.querySelector('.section.active');var atHome=!active||active.id==='home';if(modalOpen||!atHome)button.show();else button.hide();}catch(_){}
+}
+function switchTab(name,fromBack){
+  var current=document.querySelector('.section.active');
+  if(current&&current.id!==name&&!fromBack&&name!=='home'){window.__mamanyarNavStack=window.__mamanyarNavStack||[];window.__mamanyarNavStack.push(current.id);}
+  if(name==='home')window.__mamanyarNavStack=[];
   if(!document.getElementById('globalGlassModal')?.classList.contains('hidden'))closeGlobalGlassModal();
   document.querySelectorAll('.section').forEach(x=>x.classList.remove('active'));
   document.body.classList.toggle('vaccine-active',name==='vaccine');
@@ -1285,6 +1291,7 @@ renderMamahilaRecipes(); }
   if(name==='danger') renderDangerSection();
   if(name==='vaccine') renderVaccineSection();
   window.scrollTo(0,0);
+  syncEitaaBackButton();
 }
 
 function openVaccinePage(){switchTab('vaccine');const section=$('vaccine');if(section)openGlobalGlassModal('فهرست واکسن‌ها',section);}
@@ -2019,7 +2026,7 @@ function openGlobalGlassModal(title,content){
  }
  modal.classList.remove('hidden');modal.setAttribute('aria-hidden','false');
  document.body.classList.add('glass-modal-open');
- try { var wa=window.Eitaa&&window.Eitaa.WebApp;if(wa&&wa.BackButton&&typeof wa.BackButton.show==='function')wa.BackButton.show(); } catch(_) {}
+ syncEitaaBackButton();
  const close=modal.querySelector('.glass-modal-close');if(close)close.focus();
 }
 function openGlassElement(id,title){
@@ -2030,7 +2037,6 @@ function closeGlobalGlassModal(){
  const modal=document.getElementById('globalGlassModal');if(!modal)return;
  modal.classList.add('hidden');modal.setAttribute('aria-hidden','true');
  document.body.classList.remove('glass-modal-open');
- try { var wa=window.Eitaa&&window.Eitaa.WebApp;if(wa&&wa.BackButton&&typeof wa.BackButton.hide==='function')wa.BackButton.hide(); } catch(_) {}
  const closingNode=glassMovedNode;
  restoreGlassMovedNode();
  if(closingNode&&closingNode.id==='vaccine'){
@@ -2045,6 +2051,7 @@ function closeGlobalGlassModal(){
   const list=document.getElementById('bookList');if(list)list.style.display='block';
  }
  const body=document.getElementById('globalGlassModalBody');if(body)body.innerHTML='';
+ syncEitaaBackButton();
 }
 function openProfileModal(){
  const hasChildren=getChildren().length>0;
@@ -2066,7 +2073,7 @@ function clearLocalPersonalData(){
 function openPrivacyPolicy(){
  const html='<div class="card"><h3>حریم خصوصی و اطلاعات شما</h3>'+
  '<p><strong>۱) اطلاعات کودک:</strong> پرونده کودک، تاریخ تولد، سوابق رشد، واکسن و اطلاعات تغذیه‌ای در حافظه محلی همین مرورگر/دستگاه ذخیره می‌شود. در نسخه فعلی این اطلاعات برای ثبت و نمایش سوابق به سرور مامان‌یار ارسال نمی‌شود. هر شخصی که به همین دستگاه و مرورگر دسترسی داشته باشد ممکن است بتواند این اطلاعات را ببیند؛ از دستگاه مشترک یا ناامن استفاده نکنید.</p>'+
- '<p><strong>۲) اطلاعات خرید:</strong> هنگام خرید، نام و نام خانوادگی، شماره تماس، مشخصات بسته و تصویر رسید پرداخت برای ثبت درخواست به سرور پرداخت ارسال می‌شود. تصویر رسید و مشخصات لازم برای بررسی، به کانال ایتای مدیریت فرستاده می‌شود. دسترسی خرید تنها پس از بررسی و تأیید مدیر فعال می‌شود.</p>'+
+ '<p><strong>۲) اطلاعات خرید:</strong> هنگام خرید، نام پرداخت‌کننده، مشخصات بسته و تصویر رسید برای ثبت درخواست به سرور پرداخت ارسال می‌شود. تصویر رسید و اطلاعات لازم برای بررسی، به کانال ایتای مدیریت فرستاده می‌شود. در این نسخه شماره تلفن برای ورود یا خرید درخواست نمی‌شود. دسترسی خرید تنها پس از بررسی و تأیید مدیر فعال می‌شود.</p>'+
  '<p><strong>۳) کلید دسترسی:</strong> کلید پیگیری خرید و شناسه‌های دسترسی برای بازیابی وضعیت خرید در حافظه محلی مرورگر ذخیره می‌شوند. آن‌ها را در اختیار دیگران قرار ندهید.</p>'+
  '<p><strong>۴) استفاده و نگهداری:</strong> اطلاعات پرداخت فقط برای بررسی درخواست، پاسخ‌گویی و فعال‌سازی خرید استفاده می‌شود. در نسخه فعلی حذف خودکار اطلاعات پرداخت و رسیدها فعال نیست و درخواست حذف آن‌ها باید از مدیریت پیگیری شود. دکمه زیر فقط اطلاعات محلی همین دستگاه را پاک می‌کند.</p>'+
  '<p><strong>۵) امنیت و محدودیت:</strong> نام، شماره تماس و شماره پیگیری خرید در پایگاه داده سرور به‌صورت رمزگذاری‌شده نگهداری می‌شوند؛ تصویر رسید برای بررسی به کانال ایتای مدیریت ارسال می‌شود. در مقابل، اطلاعات پرونده کودک در حافظه محلی مرورگر رمزگذاری نشده‌اند؛ از دستگاه مشترک یا ناامن استفاده نکنید و رمز قفل صفحه را فعال نگه دارید.</p>'+
@@ -4222,9 +4229,8 @@ function openMamanyarPaymentForm(items,amount,requestId){
   const names=items.map(x=>escapeWhoHtml(x.title)).join('، ');
   const html=`<div class="notice good"><strong>${names}</strong><br>مبلغ قابل پرداخت: <strong>${mamanyarMoney(amount)}</strong><br>بانک ملی<br><span dir="ltr">6037997385729612</span><br>به نام: مرضیه عسگری</div>
   <label>نام و نام خانوادگی</label><input class="field" id="myPayerName" maxlength="100" placeholder="نام و نام خانوادگی"/>
-  <label>شماره تماس</label><input class="field" id="myPhone" inputmode="tel" maxlength="20" placeholder="09xxxxxxxxx"/>
   <label>تصویر فیش پرداخت (JPG یا PNG، حداکثر ۵ مگابایت)</label><input class="field" id="myReceipt" type="file" accept="image/jpeg,image/png,image/webp"/>
-  <label style="display:flex;gap:8px;align-items:flex-start;margin:10px 0"><input id="myPrivacyConsent" type="checkbox" style="margin-top:5px"/><span class="small">با ارسال این درخواست موافقم که نام، شماره تماس و تصویر رسید من برای بررسی پرداخت به سرور و کانال ایتای مدیریت ارسال شود. این اطلاعات برای بررسی و فعال‌سازی خرید استفاده می‌شود.</span></label>
+  <label style="display:flex;gap:8px;align-items:flex-start;margin:10px 0"><input id="myPrivacyConsent" type="checkbox" style="margin-top:5px"/><span class="small">با ارسال این درخواست موافقم که نام پرداخت‌کننده و تصویر رسید من برای بررسی پرداخت به سرور و کانال ایتای مدیریت ارسال شود. این اطلاعات فقط برای بررسی و فعال‌سازی خرید استفاده می‌شود.</span></label>
   <button class="btn" type="button" onclick="submitMamanyarPayment('${requestId}')">ارسال فیش برای بررسی مدیر</button>
   <p class="small muted" id="myPaymentFeedback">پس از ارسال، فیش در کانال ایتای مدیریت بررسی می‌شود و اشتراک فقط بعد از تأیید شما فعال خواهد شد.</p>`;
   openGlobalGlassModal('پرداخت کارت‌به‌کارت',html);
@@ -4241,18 +4247,18 @@ window.openMamanyarCartCheckout = function(){
   openMamanyarPaymentForm(items,amount,'books_cart');
 };
 window.submitMamanyarPayment = async function(id){
-  const file=$('myReceipt')?.files?.[0], payer=$('myPayerName')?.value.trim(), phone=$('myPhone')?.value.trim(), feedback=$('myPaymentFeedback');
+  const file=$('myReceipt')?.files?.[0], payer=$('myPayerName')?.value.trim(), feedback=$('myPaymentFeedback');
   const isCart=id==='books_cart';
   const items=isCart?[...selectedBooks].map(key=>MAMANYAR_OFFERS.find(x=>x.id===key)).filter(Boolean):[MAMANYAR_OFFERS.find(x=>x.id===id)].filter(Boolean);
   const fullPlan=!isCart&&['monthly','quarterly','six_months','yearly'].includes(id);
-  if(!items.length||!file||!payer||!phone){if(feedback)feedback.textContent='نام و نام خانوادگی، شماره تماس و تصویر فیش را تکمیل کنید.';return;}
+  if(!items.length||!file||!payer){if(feedback)feedback.textContent='نام پرداخت‌کننده و تصویر فیش را تکمیل کنید.';return;}
   if(!$('myPrivacyConsent')?.checked){if(feedback)feedback.textContent='برای ارسال اطلاعات پرداخت، ابتدا رضایت و توضیحات حریم خصوصی را تأیید کنید.';return;}
   if(file.size>5*1024*1024||!['image/jpeg','image/png','image/webp'].includes(file.type)){if(feedback)feedback.textContent='فرمت تصویر یا حجم فایل معتبر نیست.';return;}
   if(feedback)feedback.textContent='در حال ارسال امن درخواست…';
   const data=new FormData();
   data.append('plan_id',fullPlan?id:'');
   data.append('items',JSON.stringify(fullPlan?[]:items.map(x=>({id:x.id}))));
-  data.append('payer_name',payer);data.append('phone',phone);data.append('tracking_number','');data.append('receipt',file);data.append('privacy_consent','true');
+  data.append('payer_name',payer);data.append('tracking_number','');data.append('receipt',file);data.append('privacy_consent','true');
   try{
     const response=await fetch(MAMANYAR_API_ENDPOINT,{method:'POST',body:data,credentials:'omit'});
     const result=await response.json();
