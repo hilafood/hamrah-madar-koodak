@@ -1019,7 +1019,7 @@ body[data-theme="dark"] #developmentQuestions .notice.warning .btn,body[data-the
 <button class="active" data-kpanel="start" onclick="switchKitchenPanel('start')" type="button">🏠 شروع</button>
 <button data-kpanel="menuchin" onclick="switchKitchenPanel('menuchin')" type="button">📅 منوچین</button>
 <button data-kpanel="chef" onclick="switchKitchenPanel('chef')" type="button">👩‍🍳 دستیار آشپز</button> <button data-kpanel="snacks" onclick="switchKitchenPanel('snacks')" type="button">🍪 میان‌وعده‌ها</button>
-<button data-kpanel="bank" onclick="switchKitchenPanel('bank')" type="button">🛍️ خرید بسته ۲۱۰ غذا</button>
+<button data-kpanel="bank" onclick="switchKitchenPanel('bank')" type="button">🛍️ خرید بسته غذاهای کودک</button>
 <button data-kpanel="sub" onclick="switchKitchenPanel('sub')" type="button">💎 اشتراک</button>
 <button data-kpanel="profile" onclick="switchKitchenPanel('profile')" type="button">🛡️ پرونده غذایی</button>
 <button data-kpanel="allergyGuide" onclick="switchKitchenPanel('allergyGuide')" type="button">📘 آموزش تست حساسیت (رایگان)</button>
@@ -1077,7 +1077,7 @@ body[data-theme="dark"] #developmentQuestions .notice.warning .btn,body[data-the
 <div class="kitchen-panel" id="kpanel-bank">
 <div class="card">
 <h3>🛍️ خرید بسته غذاهای کودک</h3>
-<p class="muted">بسته ۲۱۰ غذای کودک در چهار گروه سنی دسته‌بندی شده است. برای دسترسی به مجموعه کامل، بسته مناسب سن کودک را انتخاب و خریداری کنید. منوچین روزانه یک برنامه رایگان، دستیار آشپز یک پیشنهاد و بخش میان‌وعده یک پیشنهاد رایگان دارد؛ بقیه دستورها با اشتراک باز می‌شوند.</p>
+<p class="muted">مجموعه دستورهای غذایی کودک در چهار گروه سنی دسته‌بندی شده است. برای دسترسی به مجموعه کامل، بسته مناسب سن کودک را انتخاب و خریداری کنید. منوچین روزانه یک برنامه رایگان، دستیار آشپز یک پیشنهاد و بخش میان‌وعده یک پیشنهاد رایگان دارد؛ بقیه دستورها با اشتراک باز می‌شوند.</p>
 <div class="age-pack-grid" id="foodAgePackages"></div>
 <div class="row">
 <div><label>دسته خوراکی</label><select class="field" id="foodTypeFilter" onchange="renderRecipeBank()"><option value="all">همه دسته‌ها</option><option value="غذای اصلی و مقوی">غذای اصلی و مقوی</option><option value="سوپ، آش و حلیم">سوپ، آش و حلیم</option><option value="فرنی، حریره و دسر">فرنی، حریره و دسر</option><option value="میان‌وعده سالم">میان‌وعده سالم</option><option value="بیسکویت خانگی">بیسکویت خانگی</option><option value="کیک خانگی">کیک خانگی</option><option value="لقمه و غذای انگشتی">لقمه و غذای انگشتی</option><option value="غذای کوچک و لقمه‌ای">غذای کوچک و لقمه‌ای</option></select></div>
@@ -1109,9 +1109,9 @@ body[data-theme="dark"] #developmentQuestions .notice.warning .btn,body[data-the
 <p class="muted">گزینه‌های مقوی و خانگی متناسب با مهارت جویدن و سن کودک.</p>
 <div id="biscuitList" style="display:grid;gap:8px"></div>
 <div class="card" id="snackBankAccess" style="margin-top:14px">
-<h3>📚 بانک ۲۰۰ میان‌وعده و خوراک کمکی</h3>
+<h3>📚 بانک میان‌وعده‌های سالم</h3>
 <p class="small muted">یک پیشنهاد روزانه رایگان؛ دسترسی به کل بانک با اشتراک مجموعه آشپزی.</p>
-<input class="field" id="snackBankSearch" type="search" placeholder="جست‌وجو در ۲۰۰ میان‌وعده..." oninput="window.renderSnackBank(1)" style="margin:8px 0"/>
+<input class="field" id="snackBankSearch" type="search" placeholder="جست‌وجو در میان‌وعده‌ها..." oninput="window.renderSnackBank(1)" style="margin:8px 0"/>
 <div id="snackBankMeta" class="small muted"></div>
 <div id="snackBankList" style="display:grid;gap:8px;margin-top:8px"></div>
 <div id="snackBankPager" class="row" style="justify-content:center;gap:8px;flex-wrap:wrap;margin-top:10px"></div>
@@ -2598,7 +2598,9 @@ const PANTRY_ITEMS = [
   { id: 'dairy', name: 'لبنیات مناسب سن (مانند ماست ساده)', min: 6, allergens: ['dairy'] },
   { id: 'oil', name: 'روغن خوراکی مناسب', min: 6, allergens: [] },
   { id: 'onion', name: 'پیاز', min: 6, allergens: [] },
-  { id: 'scallion', name: 'پیازچه', min: 8, allergens: [] }
+  { id: 'scallion', name: 'پیازچه', min: 8, allergens: [] },
+  { id: 'cornmeal', name: 'آرد ذرت', min: 24, allergens: [] },
+  { id: 'dates', name: 'خرما', min: 12, allergens: [] }
 ];
 
 const BASE_RECIPES = [
@@ -3798,7 +3800,9 @@ renderBiscuits();
     almond:{name:'پودر بادام بسیار نرم',id:'almond',min:9,allergen:['treenuts']},
     veggies:{name:'سبزیجات نرمِ پخته',id:'veggies',min:6,allergen:[]},
     fruit:{name:'میوه نرم و رسیده',id:'fruit',min:6,allergen:[]},
-    coconut:{name:'پودر نارگیل نرم',id:'coconut',min:7,allergen:[]}
+    coconut:{name:'پودر نارگیل نرم',id:'coconut',min:7,allergen:[]},
+    cornmeal:{name:'آرد ذرت',id:'cornmeal',min:24,allergen:[]},
+    dates:{name:'خرمای بدون هسته و پوست',id:'dates',min:12,allergen:[]}
   };
   const SNACK_BASES=[
     {title:'فرنی جو دوسر نرم',ids:['oats'],min:6,method:'جو دوسر را با آب کافی کاملاً بپزید تا نرم و لعاب‌دار شود؛ سپس ماده افزوده‌شده را نرم و یکدست با آن ترکیب کنید.',type:'میان‌وعده نرم / خوراک کمکی'},
@@ -3844,10 +3848,25 @@ renderBiscuits();
     ['banana','apple','apricot','squash','oats','carrot','coconut','almond','sesame','fruit'],
     ['apple','oats','yogurt','egg_yolk','apricot','sesame','almond','coconut','squash','carrot']
   ];
+  SNACK_BASES.push(
+    {title:'پفک خانگی ذرتیِ تنوری و نرم',ids:['cornmeal','potato'],min:24,method:'آرد ذرت و سیب‌زمینی پخته را به خمیر نرم تبدیل کنید؛ لقمه‌های کوچک را در فر بپزید تا سبک و کاملاً مغزپخت شوند. آن‌ها را خشک، سفت یا ترد نکنید و نمک اضافه نکنید.',type:'میان‌وعده خانگی'},
+    {title:'گندمک خانگی',ids:['wheat'],min:60,method:'گندمک فقط برای کودک بزرگ‌تر با مهارت جویدن کامل و زیر نظر بزرگسال در نظر گرفته شود؛ دانه‌های سخت و ترد برای شیرخوار و کودک نوپا خطر خفگی دارند. برای کودک کوچک‌تر ارائه نشود.',type:'میان‌وعده خانواده'},
+    {title:'حبه‌های نرم میوه و خرما',ids:['fruit','dates'],min:24,method:'میوه و خرمای بدون هسته را کاملاً بپزید و له کنید؛ به شکل لقمه‌های بسیار نرم و کوچک آماده کنید. بافت چسبنده و سفت ایجاد نکنید و کودک هنگام خوردن نشسته و زیر نظر باشد.',type:'میان‌وعده میوه‌ای'},
+    {title:'نوشیدنی میوه و ماست بدون شکر',ids:['fruit','yogurt'],min:12,method:'میوه رسیده و ماست ساده پاستوریزه را کاملاً مخلوط و در صورت نیاز با آب رقیق کنید؛ بدون شکر افزوده سرو کنید. زیر ۱۲ ماه نوشیدنی میوه‌ای/آبمیوه پیشنهاد نمی‌شود.',type:'نوشیدنی'},
+    {title:'کرم نرم میوه و مغز آسیاب‌شده',ids:['banana','almond'],min:12,method:'مغز را کاملاً آسیاب و به شکل کره صاف یا پودر بسیار نرم با پوره میوه مخلوط کنید؛ در صورت نیاز رقیق کنید. مغز کامل یا تکه‌دار هرگز استفاده نشود و آلرژن جداگانه معرفی شده باشد.',type:'میان‌وعده مغزها'}
+  );
+  SNACK_PAIRINGS.push(
+    ['carrot','squash','banana','apple'],
+    ['sesame','almond','coconut'],
+    ['banana','apple','apricot'],
+    ['banana','apricot','coconut'],
+    ['sesame','coconut','yogurt','apple']
+  );
   const SNACK_SOURCE_AAP='https://www.healthychildren.org/English/ages-stages/toddler/nutrition/Pages/Selecting-Snacks-for-Toddlers.aspx';
   const SNACK_SOURCE_NHS='https://www.nhs.uk/baby/weaning-and-feeding/baby-and-toddler-meal-ideas/';
   const SNACK_SOURCE_CDC='https://www.cdc.gov/infant-toddler-nutrition/foods-and-drinks/choking-hazards.html';
   const KITCHEN_SNACK_BANK=[];
+  const KITCHEN_MEAL_ADDITIONS=[];
   let snackSeq=0;
   SNACK_BASES.forEach((base,bi)=>{
     const addIds=SNACK_PAIRINGS[bi]||[];
@@ -3880,10 +3899,21 @@ renderBiscuits();
         sourceUrl:min<12?SNACK_SOURCE_NHS:SNACK_SOURCE_AAP,
         safetySource:SNACK_SOURCE_CDC
       };
-      KITCHEN_SNACK_BANK.push(recipe);
+      if(/فرنی جو دوسر|شیربرنج|پوره سیب‌زمینی|پوره کدوحلوایی|پوره میوه|کاسه ماست|پنکیک|لقمه نان|نانک|کیک|بیسکویت|پفک|گندمک|حبه|نوشیدنی|کرم نرم میوه/.test(base.title)){
+        recipe.category='snack';recipe.kind='snack';recipe.group='میان‌وعده‌ها';
+        KITCHEN_SNACK_BANK.push(recipe);
+      }else{
+        recipe.category='nutrient';recipe.kind='meal';recipe.group='غذاهای کودک ـ منتقل‌شده از بانک میان‌وعده';recipe.foodType='غذای اصلی و مقوی';
+        KITCHEN_MEAL_ADDITIONS.push(recipe);
+      }
     });
   });
-  // Only 200 curated, unique combinations are published to the snack bank.
+  // غذاهای اصلیِ خارج از گروه میان‌وعده به فهرست دستورهای غذایی کودک افزوده می‌شوند.
+  if(KITCHEN_MEAL_ADDITIONS.length){
+    const existingIds=new Set(RECIPE_BANK.map(r=>r.id));
+    RECIPE_BANK.push(...KITCHEN_MEAL_ADDITIONS.filter(r=>!existingIds.has(r.id)));
+  }
+  // بانک میان‌وعده فقط شامل گروه‌های مجاز درخواستی است.
   window.KITCHEN_SNACK_BANK=KITCHEN_SNACK_BANK.slice(0,200);
   EXTRA_KITCHEN_RECIPES.push(...window.KITCHEN_SNACK_BANK);
 
