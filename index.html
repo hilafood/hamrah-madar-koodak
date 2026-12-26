@@ -2277,6 +2277,12 @@ function whoValueAtZ(z,lms){if(!lms)return null;const v=Math.abs(lms.L)<1e-8?lms
 function whoZ(value,lms){if(!(value>0)||!lms||!(lms.M>0)||!(lms.S>0))return null;const z=Math.abs(lms.L)<1e-8?Math.log(value/lms.M)/lms.S:(Math.pow(value/lms.M,lms.L)-1)/(lms.L*lms.S);return Number.isFinite(z)?z:null}
 function readGrowthList(){const list=JSON.parse(localStorage.getItem(recordsKey())||'[]');return list.sort((a,b)=>a.date.localeCompare(b.date))}
 
+function whoPostmenstrualAgeDays(child,measurementDate){
+  if(!child||child.devPremature!==true||!Number.isFinite(Number(child.gestationalWeek))||!child.dob||!measurementDate)return null;
+  const birth=Date.parse(child.dob+'T00:00:00Z'),measure=Date.parse(measurementDate+'T00:00:00Z');
+  if(!Number.isFinite(birth)||!Number.isFinite(measure)||measure<birth)return null;
+  return Number(child.gestationalWeek)*7+Math.round((measure-birth)/86400000);
+}
 function whoCorrectedAgeMonths(child,measurementDate){
   if(!child||!child.dob||!measurementDate)return null;
   const chronological=ageMonthsExact(child.dob,measurementDate);
@@ -2294,8 +2300,8 @@ function whoCorrectedAgeMonths(child,measurementDate){
 function drawWhoChart(chartId,analysisId,key,title,unit,maxMonths,child,list){
   const el=$(chartId),analysis=$(analysisId),sex=whoSexKey(child);
   if(!child||!child.dob||!sex){el.innerHTML='<div class="chart-empty">برای نمایش استاندارد WHO، تاریخ تولد و جنس کودک را در پرونده ثبت کنید.</div>';analysis.innerHTML='';return}
-  const table=WHO_LMS[sex][key];
-  const valid=list.map(r=>{const chronologicalAge=ageMonthsExact(child.dob,r.date),age=whoCorrectedAgeMonths(child,r.date),val=Number(r[key==='w'?'w':key==='h'?'h':'head']);if(age===null||age<0||age>maxMonths||!(val>0))return null;const lms=whoLmsAt(table,age),z=whoZ(val,lms);return z===null?null:{r,age,chronologicalAge,value:val,z}}).filter(Boolean);
+  const table=WHO_LMS[sex][key],preterm=child.devPremature===true&&Number(child.gestationalWeek)<37;
+  const valid=list.map(r=>{const chronologicalAge=ageMonthsExact(child.dob,r.date),pmaDays=preterm?whoPostmenstrualAgeDays(child,r.date):null,age=whoCorrectedAgeMonths(child,r.date),val=Number(r[key==='w'?'w':key==='h'?'h':'head']);if((preterm&&pmaDays!==null&&pmaDays<448)||age===null||age<0||age>maxMonths||!(val>0))return null;const lms=whoLmsAt(table,age),z=whoZ(val,lms);return z===null?null:{r,age,chronologicalAge,value:val,z,pmaDays}}).filter(Boolean);
   const zLines=[-3,-2,0,2,3],samples=[];
   for(let a=0;a<=maxMonths+0.001;a+=0.5){const lms=whoLmsAt(table,Math.min(a,maxMonths));if(lms)samples.push({age:a,lms})}
   const allVals=[];samples.forEach(s=>zLines.forEach(z=>{const v=whoValueAtZ(z,s.lms);if(v)allVals.push(v)}));valid.forEach(p=>allVals.push(p.value));
@@ -2311,11 +2317,12 @@ function drawWhoChart(chartId,analysisId,key,title,unit,maxMonths,child,list){
   const xStep=maxMonths===18?3:12,xLabels=[];for(let a=0;a<=maxMonths;a+=xStep)xLabels.push(`<text x="${x(a).toFixed(1)}" y="${H-7}" text-anchor="middle">${a}</text>`);
   el.innerHTML=`<svg viewBox="0 0 ${W} ${H}"><line class="gridline" x1="${L}" y1="${T}" x2="${W-R}" y2="${T}"/><line class="gridline" x1="${L}" y1="${(T+H-B)/2}" x2="${W-R}" y2="${(T+H-B)/2}"/><line class="gridline" x1="${L}" y1="${H-B}" x2="${W-R}" y2="${H-B}"/>${curves}${childLine}${correctionMarks}${dots}${yLabels}${xLabels.join('')}</svg>`;
 
-  if(!valid.length){const needsPreterm=list.some(r=>{const a=ageMonthsExact(child.dob,r.date),ca=whoCorrectedAgeMonths(child,r.date),v=Number(r[key==='w'?'w':key==='h'?'h':'head']);return a!==null&&a>=0&&ca!==null&&ca<0&&v>0});analysis.innerHTML=`<div class="who-analysis ${needsPreterm?'warning':''}"><h5>تحلیل ${title}</h5><p>${needsPreterm?'سن پس از قاعدگی در این اندازه‌گیری هنوز به ۴۰ هفته نرسیده است؛ در این مرحله Z-score با جدول WHO محاسبه نمی‌شود و باید از نمودار معتبر نوزاد نارس (مانند Fenton یا INTERGROWTH-21st) استفاده شود.':'هنوز اندازه‌گیری معتبری در بازه استاندارد WHO ثبت نشده است.'}</p></div>`;return}
+  if(!valid.length){const needsPreterm=preterm&&list.some(r=>{const pma=whoPostmenstrualAgeDays(child,r.date),v=Number(r[key==='w'?'w':key==='h'?'h':'head']);return pma!==null&&pma<448&&v>0});analysis.innerHTML=`<div class="who-analysis ${needsPreterm?'warning':''}"><h5>نمودار ${title}</h5><p>${needsPreterm?'این پرونده نارس است (تولد پیش از ۳۷ هفته کامل). تا ۶۴ هفته سن پس از قاعدگی، اندازه‌گیری‌ها باید با استاندارد اختصاصی نوزاد نارس INTERGROWTH-21st بررسی شوند؛ نمودار WHO در این بازه به‌جای آن نمایش داده نمی‌شود.':'هنوز اندازه‌گیری معتبری در بازه استاندارد WHO ثبت نشده است.'}</p>${needsPreterm?'<p><a href="https://intergrowth21.ndog.ox.ac.uk/preterm/en/ManualEntry" target="_blank" rel="noopener">بازکردن محاسبه‌گر رسمی INTERGROWTH-21st برای نوزاد نارس</a></p><p class="small muted">در محاسبه‌گر، جنس، سن پس از قاعدگی (هفته و روز) و وزن، طول و دور سر را وارد کنید. بازه ابزار ۲۷ تا ۶۴ هفته است؛ برای سن کمتر از ۲۷ هفته ارزیابی تخصصی نوزادان لازم است.</p>':''}</div>`;return}
   const last=valid[valid.length-1],concerning=last.z<-2||last.z>2;
   let trend='برای تحلیل روند، حداقل دو اندازه‌گیری ثبت کنید.';
   if(valid.length>=2){const d=last.z-valid[0].z;trend=d>=.5?'روند Z-score صعودی است.':d<=-.5?'روند Z-score نزولی است و نیاز به بررسی دارد.':'روند Z-score موازی با منحنی معیار WHO و نرمال است.'}
-  analysis.innerHTML=`<div class="who-analysis ${concerning?'warning':'good'}"><h5>تحلیل ${title}</h5><p>آخرین ثبت: <strong>${last.value} ${unit}</strong> در ${isoToJalali(last.r.date)} (Z-score: ${last.z.toFixed(2)})</p><p>سن تقویمی: ${last.chronologicalAge.toFixed(1)} ماه · سن مبنای محاسبه WHO: ${last.age.toFixed(1)} ماه.</p><p>${concerning?'خارج از محدوده مرجع معمول رشد (۲− تا ۲+ SD) است؛ برای بررسی دقیق با پزشک مشورت کنید.':'در محدوده مرجع معمول رشد (بین ۲− تا ۲+ SD) قرار دارد.'}</p><p>${trend}</p></div>`;
+  const pretermNote=preterm?'<p class="small muted">اندازه‌گیری‌های پیش از ۶۴ هفته سن پس از قاعدگی از این نمودار WHO کنار گذاشته شده‌اند و باید در محاسبه‌گر رسمی INTERGROWTH-21st بررسی شوند: <a href="https://intergrowth21.ndog.ox.ac.uk/preterm/en/ManualEntry" target="_blank" rel="noopener">محاسبه‌گر نوزاد نارس</a>.</p>':'';
+  analysis.innerHTML=`<div class="who-analysis ${concerning?'warning':'good'}"><h5>تحلیل ${title}</h5><p>آخرین ثبت: <strong>${last.value} ${unit}</strong> در ${isoToJalali(last.r.date)} (Z-score: ${last.z.toFixed(2)})</p><p>سن تقویمی: ${last.chronologicalAge.toFixed(1)} ماه · سن مبنای محاسبه WHO: ${last.age.toFixed(1)} ماه.</p><p>${concerning?'خارج از محدوده مرجع معمول رشد (۲− تا ۲+ SD) است؛ برای بررسی دقیق با پزشک مشورت کنید.':'در محدوده مرجع معمول رشد (بین ۲− تا ۲+ SD) قرار دارد.'}</p><p>${trend}</p>${pretermNote}</div>`;
 }
 function drawOverallGrowthChart(child,list){
   const el=$('overallGrowthChart'),analysis=$('overallGrowthAnalysis');
@@ -2372,7 +2379,7 @@ function renderRecords(){
   if(growthNote){
     const active=getChildren().find(x=>x.id===activeChildId);
     const ga=active?.devPremature===true?Number(active.gestationalWeek):NaN;
-    growthNote.textContent=Number.isFinite(ga)&&ga<37?"طبق راهنمای WHO، سن تقویمی و سن اصلاح‌شده در نمودار مشخص می‌شوند و Z-score با سن اصلاح‌شده محاسبه می‌شود؛ اصلاح تا ۱۲ ماه برای تولد ۳۲ تا ۳۶ هفته و تا ۲۴ ماه برای تولد پیش از ۳۲ هفته ادامه دارد. دایره توخالی سن تقویمی و نقطه رنگی سن اصلاح‌شده را نشان می‌دهد. پیش از رسیدن سن پس از قاعدگی به ۴۰ هفته، برای Z-score باید از نمودار معتبر نوزاد نارس مانند Fenton یا INTERGROWTH-21st استفاده شود. سن بارداری در این پرونده به‌صورت هفته کامل ثبت می‌شود.":'برای کودکان متولدشده در ۳۷ هفته یا بیشتر، سن تقویمی در نمودارهای رشد استفاده می‌شود.';
+    growthNote.textContent=Number.isFinite(ga)&&ga<37?"نوزاد نارس بر اساس تولد پیش از ۳۷ هفته کامل شناسایی می‌شود. برای اندازه‌گیری‌های تا ۶۴ هفته سن پس از قاعدگی، استاندارد اختصاصی INTERGROWTH-21st به‌کار می‌رود؛ این داده‌ها در نمودار WHO وارد نمی‌شوند. از ۶۴ هفته به بعد نمودار WHO نمایش داده می‌شود. سن اصلاح‌شده برای تفسیر WHO محاسبه می‌شود.":'برای کودکان متولدشده در ۳۷ هفته یا بیشتر، سن تقویمی در نمودارهای رشد استفاده می‌شود.';
   }
   const list=readGrowthList(),c=getChildren().find(x=>x.id===activeChildId);
   drawOverallGrowthChart(c,list);
