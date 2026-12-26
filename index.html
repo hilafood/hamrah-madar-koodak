@@ -3893,10 +3893,12 @@ function scoreDevelopment(){
   else html+='<div class="notice good">در این چک‌لیست، فعلاً این حیطه به پیشنهاد تمرین اضافه نیاز نشان نمی‌دهد.</div>';
   return html+'</div>';
  }).join('');
- const overall=complete?'<div class="notice '+(result.some(x=>x.sum<20)?'warning':'good')+'"><strong>امتیاز کل پایش: '+total+' از ۱۵۰</strong><p class="small">این عدد خلاصه پاسخ‌های همین چک‌لیست آموزشی است و نمره تشخیصی یا نمره رسمی ASQ نیست.</p></div>':'<div class="notice muted">امتیازها هم‌زمان با پاسخ‌ها به‌روز می‌شوند. پس از پاسخ به هر ۱۵ پرسش، امتیاز کل نیز نمایش داده خواهد شد.</div>';
+ const answeredTotal=result.reduce((a,x)=>a+x.answered,0);const overall='<div class="notice '+(result.some(x=>x.answered===3&&x.sum<20)?'warning':'muted')+'"><strong>امتیاز کل فعلی: '+total+' از ۱۵۰</strong><p class="small">'+answeredTotal+' از ۱۵ پاسخ ثبت شده است.'+(complete?' این جمع‌بندی مربوط به تمام پاسخ‌هاست.':' با انتخاب هر پاسخ، امتیاز کل و امتیاز حیطه‌ها به‌روزرسانی می‌شود.')+'</p><p class="small">این عدد خلاصه پاسخ‌های همین چک‌لیست آموزشی است و نمره تشخیصی یا نمره رسمی ASQ نیست.</p></div>';
  $('developmentResult').innerHTML='<h3>نتیجه پایش '+($('devName')?.value||'')+'</h3><p>سن بررسی: '+age+' ماه</p>'+overall+rows+'<p class="small muted">امتیاز کمتر از ۲۰ از ۳۰ در هر حیطه، فقط معیار داخلی برنامه برای پیشنهاد تمرین است و نقطه برش تشخیصی یا نمره رسمی ASQ/WHO نیست. اگر کودک مهارتی را که قبلاً داشته از دست داده، نگرانی جدی دارید یا چند مهارت را انجام نمی‌دهد، منتظر نمانید و برای ارزیابی حضوری با پزشک یا کارشناس رشد مشورت کنید.</p><button class="btn alt no-print" onclick="window.print()">چاپ نتیجه</button>';
 }
 window.scoreDevelopment=scoreDevelopment;
+// پشتیبان رویداد: حتی اگر handler درون‌خطی اجرا نشود، هر تغییر پاسخ نمره را تازه می‌کند.
+if(!window.__devScoreChangeBound){document.addEventListener('change',function(ev){if(ev.target&&ev.target.matches('input[type="radio"][name^="dev_"]')){try{window.scoreDevelopment();}catch(err){console.error('خطای محاسبه نمره پایش:',err);const out=document.getElementById('developmentResult');if(out)out.insertAdjacentHTML('beforeend','<p class="notice warning">محاسبه نمره با خطا روبه‌رو شد. لطفاً صفحه را دوباره باز کنید.</p>');}}});window.__devScoreChangeBound=true;}
 if(activeChildId){try{buildDevelopmentCheck();renderDevelopmentGames();}catch(error){console.error('خطای راه‌اندازی پایش تکامل:',error);}}
 </script>
 
@@ -3965,6 +3967,7 @@ const DEV_GAME_BANK=[
 ['e8','e','social','نمایش حل تعارض با عروسک','۶ تا ۸ دقیقه','دو عروسک بزرگ','یک موقعیت ساده مثل نوبت اسباب‌بازی را با عروسک‌ها اجرا کنید؛ راه‌حل‌هایی مثل درخواست کردن یا صبر کردن را تمرین کنید.','همدلی، حل تعارض و مهارت اجتماعی','از تهدید یا شرمسارسازی کودک استفاده نکنید.'],
 ['e9','e','cognitive','بازی حافظه با سه شیء','۵ تا ۸ دقیقه','سه شیء بزرگ و آشنا و پارچه','سه شیء را نام ببرید؛ یکی را زیر پارچه پنهان کنید و بپرسید کدام کم شده است. در صورت دشواری با دو شیء شروع کنید.','حافظه، توجه و طبقه‌بندی','اشیا باید بزرگ و غیرقابل بلع باشند.'],
 ['e10','e','cognitive','آشپز کوچک و شمارش مواد','۵ تا ۸ دقیقه','کاسه سبک و قاشق بزرگ؛ مواد غیرخوراکی یا خوراکی ایمن','هنگام آماده‌سازی ساده، کودک با نظارت قاشق را جابه‌جا کند و تعداد قاشق‌ها را با هم بشمارید.','شمارش اولیه، توالی و استقلال','کودک از چاقو، اجاق، مواد خام پرخطر و خطر خفگی دور بماند؛ کار با غذا فقط زیر نظارت مستقیم.']
+ ['a11','a','social','بازی لبخند و پاسخ چهره','۲ تا ۳ دقیقه','چهره مراقب','در فاصله نزدیک و زمانی که کودک آرام و بیدار است، لبخند بزنید و با حالت چهره آرام با او ارتباط برقرار کنید. پس از هر واکنش کودک مکث کنید و به نگاه یا صدای او پاسخ دهید.','توجه مشترک و تعامل اجتماعی اولیه','کودک را در وضعیت ایمن نگه دارید؛ اگر خسته یا بی‌قرار شد بازی را متوقف کنید.'],
 ];
 const DEV_DOMAIN_NAMES={gross:'حرکات درشت',fine:'حرکات ظریف',language:'ارتباط و زبان',cognitive:'شناخت و حل مسئله',social:'اجتماعی‌ـ‌هیجانی'};
 const DEV_DAYS=['شنبه','یکشنبه','دوشنبه','سه‌شنبه','چهارشنبه','پنجشنبه','جمعه'];
