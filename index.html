@@ -3889,7 +3889,7 @@ function scoreDevelopment(){
   const games=concern&&typeof window.devRenderSuggestedGames==='function'?window.devRenderSuggestedGames(x.key):'';
   let html='<div class="card" style="margin:10px 0;padding:12px"><div style="display:flex;justify-content:space-between;gap:8px;align-items:center;flex-wrap:wrap"><strong>'+(concern?'⚠️':waiting?'⏳':'✅')+' '+x.name+'</strong><strong>'+x.sum+' از ۳۰</strong></div><div class="small muted">'+x.answered+' از ۳ پرسش پاسخ داده شده</div><div style="height:8px;background:#eee;border-radius:9px;overflow:hidden;margin:7px 0"><div style="height:8px;width:'+(x.sum/30*100)+'%;background:var(--teal)"></div></div>';
   if(waiting)html+='<p class="small muted">برای نتیجه این حیطه، به هر سه پرسش پاسخ دهید.</p>';
-  else if(concern)html+='<div class="notice warning"><strong>🛠 راهکارهای پیشنهادی:</strong><ul>'+practice.map(t=>'<li>'+t+'</li>').join('')+'</ul></div><div><strong>🎲 بازی‌های پیشنهادی همین حیطه:</strong>'+(games||'<p class="small muted">بازی متناسب در برنامه هفتگی نمایش داده می‌شود.</p>')+'</div>';
+  else if(concern)html+='<div class="notice warning"><strong>🛠 راهکارهای پیشنهادی:</strong><ul>'+practice.map(t=>'<li>'+t+'</li>').join('')+'</ul></div><div class="card" style="margin-top:9px;padding:10px"><strong>🎲 بازی‌های پیشنهادی همین حیطه</strong><p class="small muted">برای دیدن بازی‌ها و روش اجرای آن‌ها، پنجره شیشه‌ای را باز کنید.</p><button class="btn alt" type="button" onclick="devOpenSkillGames(\''+x.key+'\',\''+devSafe(x.name)+'\')">مشاهده بازی‌های این مهارت</button></div>';
   else html+='<div class="notice good">در این چک‌لیست، فعلاً این حیطه به پیشنهاد تمرین اضافه نیاز نشان نمی‌دهد.</div>';
   return html+'</div>';
  }).join('');
@@ -4045,6 +4045,13 @@ window.devMarkGame=function(id,checked){
  try{state=JSON.parse(localStorage.getItem(key+'_done')||'{}');}catch(e){}
  state[id]=!!checked;localStorage.setItem(key+'_done',JSON.stringify(state));
 };
+window.devOpenSkillGames=function(domain,label){
+ const games=typeof window.devRenderSuggestedGames==='function'?window.devRenderSuggestedGames(domain):'';
+ const html='<p class="small muted">بازی‌های پیشنهادی برای مهارت «'+devSafe(label||'کودک')+'»</p>'+
+ (games||'<div class="notice muted">برای این مهارت بازی جداگانه‌ای در بانک فعلی ثبت نشده است.</div>')+
+ '<p class="small muted">بازی‌ها برای تمرین در خانه پیشنهاد می‌شوند و جایگزین ارزیابی تخصصی نیستند.</p>';
+ if(typeof openGlobalGlassModal==='function')openGlobalGlassModal('🎲 بازی‌های مهارت '+(label||''),html);
+};
 window.devRenderSuggestedGames=function(domain){
  const ctx=devGetContext();if(!ctx)return '';
  const bankDomain=({communication:'language',problem:'cognitive',personal:'social'})[domain]||domain;
@@ -4061,16 +4068,12 @@ window.devOpenGrowthStore=function(){
 };
 window.devSelectGrowthDay=function(index){
  window.devSelectedGrowthDay=Math.max(0,Math.min(6,Number(index)||0));
- window.devRenderGrowthWeek();
+ window.devOpenGrowthWeekModal();
 };
-window.devRenderGrowthWeek=function(){
+window.devOpenGrowthWeekModal=function(){
  const ctx=devGetContext();if(!ctx)return;
- const root=document.getElementById('devWeeklyPlan');if(!root)return;
  const paid=devPremium(),trial=devTrialActive(),access=paid||trial;
- if(!access){
-  root.innerHTML='<div class="notice warning">🔒 پس از پایان سه روز رایگان، برای ادامه برنامه روزانه و هفتگی می‌توانید برنامه یک‌ماهه متناسب با سن کودک را دریافت کنید.</div>';
-  return;
- }
+ if(!access)return;
  const week=devBuildWeek(ctx);let done={};
  try{done=JSON.parse(localStorage.getItem(devWeekKey(ctx)+'_done')||'{}');}catch(e){}
  const today=new Date(),start=devWeekStart(),todayIndex=Math.max(0,Math.min(6,Math.floor((today-start)/86400000)));
@@ -4083,13 +4086,28 @@ window.devRenderGrowthWeek=function(){
  window.devSelectedGrowthDay=selected;
  const dayGames=week[selected]||[];
  const dayButtons=allowedDays.map(i=>'<button type="button" class="btn '+(i===selected?'':'alt')+'" style="padding:8px 5px;font-size:11px" aria-pressed="'+(i===selected)+'" onclick="devSelectGrowthDay('+i+')">'+DEV_DAYS[i]+(i===todayIndex?' · امروز':'')+'</button>').join('');
- root.innerHTML='<div class="card" style="margin:10px 0"><h3>🗓️ برنامه بازی‌های '+devSafe(ctx.child.name||'کودک')+'</h3><p class="small muted">سن مبنا: '+ctx.age+' ماه'+(ctx.adjust?' · سن اصلاح‌شده':'')+' · روزانه دو فعالیت کوتاه و متنوع</p>'+
+ const html='<p class="small muted">برنامه متناسب با '+devSafe(ctx.child.name||'کودک')+' · سن مبنا: '+ctx.age+' ماه'+(ctx.adjust?' · سن اصلاح‌شده':'')+' · روزانه دو فعالیت کوتاه</p>'+
  (isFreeTrial?'<div class="notice good">دوره رایگان سه‌روزه فعال است؛ در این دوره فقط سه روز نخست برنامه در دسترس است.</div>':'')+
- '<div class="small muted">روز موردنظر را انتخاب کنید تا بازی‌های همان روز نمایش داده شود.</div>'+
+ '<p class="small muted">روز موردنظر را انتخاب کنید:</p>'+
  '<div class="grid" style="grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;margin:10px 0">'+dayButtons+'</div>'+
  '<div class="notice muted"><strong>'+DEV_DAYS[selected]+'</strong> · '+dayGames.filter(g=>done[g[0]]).length+' از ۲ فعالیت انجام‌شده</div>'+
  dayGames.map(g=>devRenderActivityCard(g,true,!!done[g[0]])).join('')+
- '<div class="notice muted">پیشنهادها با توجه به سن کودک و حیطه‌های ثبت‌شده در پایش تکامل اولویت‌بندی شده‌اند؛ این برنامه جایگزین ارزیابی یا درمان تخصصی نیست.</div></div>';
+ '<div class="notice muted">پیشنهادها با توجه به سن کودک و حیطه‌های ثبت‌شده در پایش تکامل اولویت‌بندی شده‌اند؛ این برنامه جایگزین ارزیابی یا درمان تخصصی نیست.</div>'+
+ '<div class="card growth-subscription-offer" style="margin-top:14px"><h3>🌱 ادامه برنامه تکامل کودک</h3><p class="small muted">برای دسترسی به برنامه کامل یک‌ماهه بازی‌ها و تمرین‌ها، اشتراک را تهیه کنید.</p><button class="btn" type="button" onclick="closeGlobalGlassModal();openMamanyarCheckout(\'growth\')">＋ خرید اشتراک</button></div>';
+ if(typeof openGlobalGlassModal==='function')openGlobalGlassModal('🗓️ برنامه بازی‌های هفتگی کودک',html);
+};
+window.devRenderGrowthWeek=function(){
+ const ctx=devGetContext();if(!ctx)return;
+ const root=document.getElementById('devWeeklyPlan');if(!root)return;
+ const paid=devPremium(),trial=devTrialActive(),access=paid||trial;
+ if(!access){
+  root.innerHTML='<div class="notice warning">🔒 پس از پایان سه روز رایگان، برای ادامه برنامه روزانه و هفتگی می‌توانید برنامه یک‌ماهه متناسب با سن کودک را دریافت کنید.</div>';
+  return;
+ }
+ const week=devBuildWeek(ctx),today=new Date(),start=devWeekStart(),todayIndex=Math.max(0,Math.min(6,Math.floor((today-start)/86400000)));
+ const selected=Number.isInteger(window.devSelectedGrowthDay)?window.devSelectedGrowthDay:todayIndex;
+ const dayGames=week[selected]||[];
+ root.innerHTML='<div class="card" style="margin:10px 0"><h3>🗓️ برنامه بازی‌های هفتگی کودک</h3><p class="small muted">'+devSafe(ctx.child.name||'کودک')+' · سن مبنا: '+ctx.age+' ماه</p><p class="small muted">برای مشاهده برنامه روزها و جزئیات بازی‌ها، پنجره شیشه‌ای را باز کنید.</p><button class="btn" type="button" onclick="devOpenGrowthWeekModal()">مشاهده برنامه هفتگی و بازی‌ها</button><span class="small muted" style="display:block;margin-top:7px">'+dayGames.length+' فعالیت برای روز انتخاب‌شده</span></div>';
 };
 window.renderDevelopmentGames=function(){
  const panel=document.getElementById('devGamesPanel');if(!panel)return;
