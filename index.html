@@ -719,7 +719,8 @@ body[data-theme="dark"] .record-actions button{background:#393052;color:#eee7ff}
 <div class="chart-wrap">
   <h4>📈 نمودار کل رشد کودک (وزن و قد نسبت به سن)</h4>
   <p class="muted small">روند اندازه‌گیری‌های ثبت‌شده کودک در یک نمودار؛ محور چپ وزن (کیلوگرم)، محور راست قد/طول (سانتی‌متر) و محور افقی سن برحسب ماه است. مقیاس دو محور عمودی جداگانه است.</p>
-  <div class="who-legend">
+  <div class="notice small" id="whoGrowthCorrectionNote">برای کودکان متولدشده در ۳۷ هفته یا بیشتر، سن تقویمی در نمودارهای رشد استفاده می‌شود.</div>
+<div class="who-legend">
    <span><i style="background:#d9468f"></i> وزن ثبت‌شده (کیلوگرم)</span>
    <span><i style="background:#1686bd"></i> قد/طول ثبت‌شده (سانتی‌متر)</span>
   </div>
@@ -2276,11 +2277,25 @@ function whoValueAtZ(z,lms){if(!lms)return null;const v=Math.abs(lms.L)<1e-8?lms
 function whoZ(value,lms){if(!(value>0)||!lms||!(lms.M>0)||!(lms.S>0))return null;const z=Math.abs(lms.L)<1e-8?Math.log(value/lms.M)/lms.S:(Math.pow(value/lms.M,lms.L)-1)/(lms.L*lms.S);return Number.isFinite(z)?z:null}
 function readGrowthList(){const list=JSON.parse(localStorage.getItem(recordsKey())||'[]');return list.sort((a,b)=>a.date.localeCompare(b.date))}
 
+function whoCorrectedAgeMonths(child,measurementDate){
+  if(!child||!child.dob||!measurementDate)return null;
+  const chronological=ageMonthsExact(child.dob,measurementDate);
+  if(chronological===null||chronological<0)return null;
+  const ga=child.devPremature===true?Number(child.gestationalWeek):NaN;
+  if(!Number.isFinite(ga)||ga>=37)return chronological;
+  if(ga<20||ga>=37)return chronological;
+  const weeksEarly=40-ga;
+  const correctionLimitMonths=ga<32?24:12;
+  if(chronological>=correctionLimitMonths)return chronological;
+  const correctedBirth=new Date(new Date(child.dob+'T12:00:00Z').getTime()+weeksEarly*7*86400000);
+  const correctedISO=correctedBirth.toISOString().slice(0,10);
+  return ageMonthsExact(correctedISO,measurementDate);
+}
 function drawWhoChart(chartId,analysisId,key,title,unit,maxMonths,child,list){
   const el=$(chartId),analysis=$(analysisId),sex=whoSexKey(child);
   if(!child||!child.dob||!sex){el.innerHTML='<div class="chart-empty">برای نمایش استاندارد WHO، تاریخ تولد و جنس کودک را در پرونده ثبت کنید.</div>';analysis.innerHTML='';return}
   const table=WHO_LMS[sex][key];
-  const valid=list.map(r=>{const age=ageMonthsExact(child.dob,r.date),val=Number(r[key==='w'?'w':key==='h'?'h':'head']);if(age===null||age<0||age>maxMonths||!(val>0))return null;const lms=whoLmsAt(table,age),z=whoZ(val,lms);return z===null?null:{r,age,value:val,z}}).filter(Boolean);
+  const valid=list.map(r=>{const age=whoCorrectedAgeMonths(child,r.date),val=Number(r[key==='w'?'w':key==='h'?'h':'head']);if(age===null||age<0||age>maxMonths||!(val>0))return null;const lms=whoLmsAt(table,age),z=whoZ(val,lms);return z===null?null:{r,age,value:val,z}}).filter(Boolean);
   const zLines=[-3,-2,0,2,3],samples=[];
   for(let a=0;a<=maxMonths+0.001;a+=0.5){const lms=whoLmsAt(table,Math.min(a,maxMonths));if(lms)samples.push({age:a,lms})}
   const allVals=[];samples.forEach(s=>zLines.forEach(z=>{const v=whoValueAtZ(z,s.lms);if(v)allVals.push(v)}));valid.forEach(p=>allVals.push(p.value));
@@ -2307,9 +2322,9 @@ function drawOverallGrowthChart(child,list){
     el.innerHTML='<div class="chart-empty">برای نمایش نمودار کل رشد، ابتدا پرونده کودک را انتخاب کنید.</div>';
     analysis.innerHTML='';return;
   }
-  const weight=list.map(r=>({r,age:ageMonthsExact(child.dob,r.date),value:Number(r.w)}))
+  const weight=list.map(r=>({r,age:whoCorrectedAgeMonths(child,r.date),value:Number(r.w)}))
     .filter(p=>p.age!==null&&p.age>=0&&p.value>0);
-  const height=list.map(r=>({r,age:ageMonthsExact(child.dob,r.date),value:Number(r.h)}))
+  const height=list.map(r=>({r,age:whoCorrectedAgeMonths(child,r.date),value:Number(r.h)}))
     .filter(p=>p.age!==null&&p.age>=0&&p.value>0);
   const maxAge=Math.max(0,...weight.map(p=>p.age),...height.map(p=>p.age));
   const maxMonths=Math.max(60,Math.ceil(maxAge/12)*12);
@@ -2352,6 +2367,12 @@ function drawOverallGrowthChart(child,list){
 }
 
 function renderRecords(){
+  const growthNote=$('whoGrowthCorrectionNote');
+  if(growthNote){
+    const active=getChildren().find(x=>x.id===activeChildId);
+    const ga=active?.devPremature===true?Number(active.gestationalWeek):NaN;
+    growthNote.textContent=Number.isFinite(ga)&&ga<37?"در نمودارهای استاندارد WHO، سن اندازه‌گیری برای کودک نارس با سن اصلاح‌شده رسم می‌شود؛ اصلاح تا ۱۲ ماه برای تولد ۳۲ تا ۳۶ هفته و تا ۲۴ ماه برای تولد پیش از ۳۲ هفته ادامه دارد. پس از آن سن تقویمی به‌کار می‌رود. این نمودارها جایگزین نمودار اختصاصی نوزاد نارس در دوره پیش از رسیدن به سن معادل ترم نیستند.":'برای کودکان متولدشده در ۳۷ هفته یا بیشتر، سن تقویمی در نمودارهای رشد استفاده می‌شود.';
+  }
   const list=readGrowthList(),c=getChildren().find(x=>x.id===activeChildId);
   drawOverallGrowthChart(c,list);
   $('records').innerHTML=list.length?'<div style="overflow:auto"><table class="records-table"><tr><th>تاریخ</th><th>وزن</th><th>قد/طول</th><th>دور سر</th><th>عملیات</th></tr>'+list.map(x=>`<tr><td>${isoToJalali(x.date)}</td><td>${x.w||'—'}</td><td>${x.h||'—'}</td><td>${x.head||'—'}</td><td><div class="record-actions"><button type="button" onclick="editMeasure('${escapeWhoHtml(x.id)}')">ویرایش</button><button type="button" class="del" onclick="deleteMeasure('${escapeWhoHtml(x.id)}')">حذف</button></div></td></tr>`).join('')+'</table></div>':'هنوز اندازه‌گیری ثبت نشده است.';
