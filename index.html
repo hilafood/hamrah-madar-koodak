@@ -4092,8 +4092,8 @@ function getDevelopmentAgeInfo(){
  const chronologicalMonths=chronological.totalMonths;
  const hasPrematurity=child.devPremature===true && Number.isFinite(Number(child.gestationalWeek));
  const gestationalWeek=hasPrematurity?Number(child.gestationalWeek):null;
- // ASQ-3 age adjustment: use 39 weeks as the full-term reference; adjust only when >=3 weeks early and chronological age <24 months.
- const weeksEarly=hasPrematurity?39-gestationalWeek:0;
+ // ASQ-3 age adjustment: calculate prematurity from the 40-week estimated due date; adjust only when born at least 3 weeks early and chronological age is under 24 months.
+ const weeksEarly=hasPrematurity?40-gestationalWeek:0;
  const adjust=hasPrematurity && weeksEarly>=3 && chronologicalMonths<24;
  const correctionDays=adjust?weeksEarly*7:0;
  const correctedBirth=new Date(new Date(child.dob+'T12:00:00Z').getTime()+correctionDays*86400000);
