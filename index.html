@@ -4124,7 +4124,7 @@ function renderDevelopmentGames(){
  const ageInfo=getDevelopmentAgeInfo(),age=ageInfo?ageInfo.adjustedMonths:null,panel=$('devGamesPanel');
  if(!panel)return;
  const child=ageInfo?.child;
- const ready=!!ageInfo && child.devPremature!==undefined && !(child.devPremature===true&&!Number.isFinite(Number(child.gestationalWeek)));
+ const ready=!!ageInfo && !(child.devPremature===true&&!Number.isFinite(Number(child.gestationalWeek)));
  const band=ready?devBand(Math.floor(age)):'';
  if(ready)panel.open=true;
  panel.querySelectorAll('[data-dev-game-band]').forEach(d=>{const show=ready&&d.dataset.devGameBand===band;d.hidden=!show;d.open=show;});
@@ -4310,7 +4310,7 @@ function devGetContext(){
  const ai=typeof getDevelopmentAgeInfo==='function'?getDevelopmentAgeInfo():null;
  if(!ai)return null;
  const c=ai.child;
- if(!c||c.devPremature===undefined||(c.devPremature===true&&!Number.isFinite(Number(c.gestationalWeek))))return null;
+ if(!c||(c.devPremature===true&&!Number.isFinite(Number(c.gestationalWeek))))return null;
  const age=Math.max(0,Math.min(60,Math.floor(ai.adjustedMonths)));
  return {child:c,age,band:age<6?'a':age<12?'b':age<24?'c':age<36?'d':'e',adjust:!!ai.adjust};
 }
