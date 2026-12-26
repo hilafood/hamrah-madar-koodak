@@ -1120,16 +1120,7 @@ window.addEventListener('DOMContentLoaded',function(){
 </div>
 <div class="muted" id="paymentStatus" style="margin-top:8px"></div>
 </div></details>
-<details class="v15-accordion" data-v15-group="books" id="salesAdminPanel"><summary class="v15-accordion-summary">🛠 مدیریت فروش و پرداخت (ویژه مدیر)</summary><div class="card no-print" data-v15-accordion-done="1">
-<h3 class="v15-original-accordion-heading">مدیریت فروش و پرداخت</h3>
-<div class="notice warning small">این پنل در این مرحله فقط تنظیمات اولیه را در همین مرورگر نگه می‌دارد و ورود مدیر/ذخیره امن هنوز به سرور متصل نشده است. شماره کارت و شناسه کانال را می‌توان تنظیم کرد؛ توکن ربات هرگز در این صفحه یا فایل HTML قرار نگیرد.</div>
-<label>بانک</label><input class="field" id="adminBankName" value="بانک ملی" readonly/><label>شماره کارت مقصد</label><input class="field" id="adminCardNumber" inputmode="numeric" value="6037997385729612" placeholder="شماره کارت ۱۶ رقمی"/>
-<label>نام صاحب کارت</label><input class="field" id="adminCardHolder" value="مرضیه عسگری" placeholder="نام صاحب حساب"/>
-<label>شناسه کانال دریافت رسید در ایتا (مثلاً @channel)</label><input class="field" id="adminChannelId" placeholder="@your_channel"/>
-<label>نشانی API امن پرداخت روی سرور</label><input class="field" id="adminPaymentApi" type="url" placeholder="https://your-domain.example/api/payments/submit"/>
-<button class="btn" type="button" onclick="saveSalesAdminSettings()">ذخیره تنظیمات فروش</button>
-<p class="small muted">پس از راه‌اندازی سرور، درخواست رسید از این نشانی ارسال می‌شود؛ سرور باید رسید را به کانال مدیر بفرستد و فقط پس از تأیید مدیر، مجوز بسته را ثبت کند.</p>
-</div></details>
+<div class="notice small">مدیریت پرداخت و تأیید رسیدها از طریق سرویس امن سرور انجام می‌شود؛ تنظیمات حساس کارت، کانال و نشانی API در مرورگر عمومی نگهداری نمی‌شوند.</div>
 <details class="v15-accordion" data-v15-group="global"><summary class="v15-accordion-summary">جزئیات دوره انتخاب‌شده</summary><div data-v15-accordion-done="1" id="bookViewer">
 <div class="row no-print">
 <button class="btn alt" onclick="closeBook()" type="button">بازگشت به آکادمی</button>
