@@ -177,6 +177,29 @@ body[data-theme="dark"] .recipe-lock-banner{background:#2d1c12;border-color:#9a5
 /* UI polish: less visual crowding, same information and section structure */
 .kitchen-subnav{flex-wrap:nowrap;overflow-x:auto;overscroll-behavior-x:contain;padding:2px 1px 8px;scrollbar-width:thin;position:sticky;top:0;background:var(--bg);z-index:5}
 .kitchen-subnav button{white-space:nowrap;padding:6px 9px;font-size:11px;border-radius:999px}
+
+/* خوانایی نوار آشپزی در تم شب؛ آیتم‌های غیرفعال نیز پیش از انتخاب واضح باشند */
+body[data-theme="dark"] .kitchen-subnav button{
+  background:#263244;
+  color:#f1f5f9;
+  border-color:#526176;
+  opacity:1;
+  text-shadow:none;
+}
+body[data-theme="dark"] .kitchen-subnav button:hover,
+body[data-theme="dark"] .kitchen-subnav button:focus-visible{
+  background:#34445c;
+  color:#ffffff;
+  border-color:#93a4bd;
+  outline:2px solid #93a4bd;
+  outline-offset:2px;
+}
+body[data-theme="dark"] .kitchen-subnav button.active{
+  background:#6d4acb;
+  color:#ffffff;
+  border-color:#a78bfa;
+  font-weight:700;
+}
 #kitchenSourcesCard{padding:10px 12px}
 #kitchenSourcesCard h3{margin:0;font-size:14px}
 #kitchenSourcesCard>p{margin:4px 0}
