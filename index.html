@@ -3840,7 +3840,7 @@ renderBiscuits();
   window.renderSnackBank=function(page=1){
  const list=$('snackBankList'),meta=$('snackBankMeta'),pager=$('snackBankPager');if(!list)return;
  const bank=Array.isArray(window.KITCHEN_SNACK_BANK)?window.KITCHEN_SNACK_BANK:[];
- const full=(typeof verifiedEntitlements!=='undefined'&&verifiedEntitlements instanceof Set&&verifiedEntitlements.has('kitchen_full'))||!!kitchenSubscriptionPreview;
+ const ent=typeof verifiedEntitlements!=='undefined'?verifiedEntitlements:null;const full=!!(ent&&typeof ent.has==='function'&&(ent.has('kitchen_full')||ent.has('monthly')||ent.has('quarterly')||ent.has('six_months')||ent.has('yearly')||ent.has('menuchin')))||!!kitchenSubscriptionPreview;
  const age=getActiveChildAgeMonths(),q=(($('snackBankSearch')||{}).value||'').trim().toLowerCase();
  if(!full){if(meta)meta.textContent='بانک شامل '+bank.length+' دستور متناسب با سن است؛ یک پیشنهاد روزانه رایگان در بالا نمایش داده می‌شود.';
   list.innerHTML='<div class="recipe-lock-banner"><strong>🔒 دسترسی به بانک کامل میان‌وعده‌ها</strong><p>با فعال‌کردن اشتراک مجموعه آشپزی، همه '+bank.length+' دستور، جست‌وجو و مشاهده روش تهیه در دسترس قرار می‌گیرد.</p><button class="btn alt" type="button" onclick="openSubscriptionModal()">مشاهده اشتراک مجموعه آشپزی</button></div>';
