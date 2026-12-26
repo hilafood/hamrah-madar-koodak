@@ -284,7 +284,12 @@ body[data-theme="dark"] :where(p,span,small,label,strong,b,em,i,li,td,th,summary
 body[data-theme="dark"] :where(.muted,.recipe-meta){color:var(--muted)!important}
 body[data-theme="dark"] :where(h1,h2,h3,h4,h5,h6,.h2,.tile b){color:#fef08a!important}
 body[data-theme="dark"] :where(.h2,.tile b,.card h2,.card h3,.book h3,.recipe-card h3,.academy-library-copy strong){color:#fef08a!important}
-body[data-theme="dark"] :where(button,.btn,a,.nav button,.kitchen-subnav button){color:#fff!important}
+/* رنگ متن کنترل‌ها بر اساس زمینه؛ از سفید شدن متن روی دکمه/کادر روشن جلوگیری می‌کند */
+body[data-theme="dark"] :where(.btn:not(.alt):not([class*="light"]),.btn.teal,.btn.danger,.nav button.active,.kitchen-subnav button.active,.header-action-btn){color:#fff!important}
+body[data-theme="dark"] :where(a){color:#8abaff!important}
+body[data-theme="dark"] :where(.btn.alt,.record-actions button,.kitchen-subnav button:not(.active)){color:#e5ddff!important}
+body[data-theme="dark"] :where(.book-badge,.notice,.good,.vax-card,.vax-card.done,.vax-card.overdue,.vax-card.due,.v15-choking-photo, .v15-choking-photo figcaption){color:#293044!important}
+body[data-theme="dark"] :where(.book-badge,.notice,.good,.vax-card,.vax-card.done,.vax-card.overdue,.vax-card.due,.v15-choking-photo){background-color:#f8fafc!important}
 body[data-theme="dark"] :where(.btn.alt,.record-actions button){background:#3a3154!important;color:#fff!important}
 body[data-theme="dark"] .mamahila-icon{filter:brightness(0) invert(1)!important;opacity:1!important}
 body[data-theme="dark"] .emoji img,body[data-theme="dark"] .nav img{filter:brightness(0) invert(1)!important;opacity:1!important}
