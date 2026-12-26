@@ -587,7 +587,12 @@ body[data-theme="dark"] .academy-hero,body[data-theme="dark"] .academy-meta span
 body[data-theme="dark"] .home-quick-links .btn.alt,body[data-theme="dark"] .btn.alt{background:#393052;color:#eee7ff;border:1px solid #66558e}
 body[data-theme="dark"] .record-actions button{background:#393052;color:#eee7ff}
 </style>
-</head>
+<style id="mamanyar-dark-specific-boxes-fix">
+body[data-theme="dark"] #homeDailyDashboard,body[data-theme="dark"] #homeDailyDashboard *{background-color:#202a38!important;color:#f1f5fb!important;border-color:#46556b!important}
+body[data-theme="dark"] #homeDailyDashboard .btn{background:#39465b!important;color:#f8fafc!important}
+body[data-theme="dark"] #developmentQuestions .notice.warning,body[data-theme="dark"] #developmentQuestions .notice.warning *{background:#202a38!important;color:#f1f5fb!important;border-color:#46556b!important}
+body[data-theme="dark"] #developmentQuestions .notice.warning .btn,body[data-theme="dark"] #developmentQuestions .notice.warning button{background:#39465b!important;color:#f8fafc!important}
+</style></head>
 <body>
 <header>
 <h1>🌸 همراه هوشمند مادر و کودک</h1>
@@ -1010,7 +1015,7 @@ body[data-theme="dark"] .record-actions button{background:#393052;color:#eee7ff}
 <div aria-label="بخش‌های آشپزی کودک" class="kitchen-subnav no-print" role="tablist">
 <button class="active" data-kpanel="start" onclick="switchKitchenPanel('start')" type="button">🏠 شروع</button>
 <button data-kpanel="menuchin" onclick="switchKitchenPanel('menuchin')" type="button">📅 منوچین</button>
-<button data-kpanel="chef" onclick="switchKitchenPanel('chef')" type="button">👩‍🍳 دستیار آشپز</button>
+<button data-kpanel="chef" onclick="switchKitchenPanel('chef')" type="button">👩‍🍳 دستیار آشپز</button> <button data-kpanel="snacks" onclick="switchKitchenPanel('snacks')" type="button">🍪 میان‌وعده‌ها</button>
 <button data-kpanel="bank" onclick="switchKitchenPanel('bank')" type="button">🛍️ خرید بسته ۲۱۰ غذا</button>
 <button data-kpanel="sub" onclick="switchKitchenPanel('sub')" type="button">💎 اشتراک</button>
 <button data-kpanel="profile" onclick="switchKitchenPanel('profile')" type="button">🛡️ پرونده غذایی</button>
@@ -2377,9 +2382,10 @@ function drawOverallGrowthChart(child,list){
   const maxAge=Math.max(0,...weight.map(p=>p.age),...height.map(p=>p.age));
   const maxMonths=Math.max(60,Math.ceil(maxAge/12)*12);
   if(!weight.length&&!height.length){
-    el.innerHTML='<div class="chart-empty">هنوز وزن یا قد/طول معتبری برای این کودک ثبت نشده است.</div>';
+    const wrap=el.closest('.chart-wrap');if(wrap)wrap.style.display='none';else el.style.display='none';
     analysis.innerHTML='';return;
   }
+  const wrap=el.closest('.chart-wrap');if(wrap)wrap.style.display='';
   const range=arr=>{
     if(!arr.length)return {min:0,max:1};
     const vals=arr.map(p=>p.value),lo=Math.min(...vals),hi=Math.max(...vals);
@@ -4248,7 +4254,7 @@ function renderDevelopmentHistory(){
  const bands=['a','b','c','d','e'],bandNames={a:'زیر ۶ ماه',b:'۶ تا ۱۱ ماه',c:'۱۲ تا ۲۳ ماه',d:'۲۴ تا ۳۵ ماه',e:'۳۶ تا ۶۰ ماه'};let history=[];try{history=JSON.parse(localStorage.getItem(devHistoryKey(activeChildId))||'[]');}catch(e){}
  bands.forEach(band=>{if(history.some(x=>x.band===band))return;try{const legacy=JSON.parse(localStorage.getItem('devCheck_'+activeChildId+'_'+band)||'null');if(Array.isArray(legacy)&&legacy.length)history.push({id:'legacy_'+band,createdAt:0,age:null,band,result:legacy,answers:JSON.parse(localStorage.getItem('devAnswers_'+activeChildId+'_'+band)||'{}'),legacy:true,practices:{}});}catch(e){}});
  if(!history.length){host.innerHTML='<p class="small muted">هنوز سابقه تکمیل‌شده‌ای برای این کودک ثبت نشده است. پس از تکمیل نخستین پایش، نتیجه اینجا باقی می‌ماند.</p>';return;}
- history.sort((a,b)=>(b.createdAt||0)-(a.createdAt||0));host.innerHTML=history.map(h=>{const date=h.createdAt?new Date(h.createdAt).toLocaleDateString('fa-IR'):'سابقه ذخیره‌شده قبلی';const concern=(h.result||[]).filter(x=>Number(x.sum)<20);const rows=(h.result||[]).map(x=>'<li>'+devSafe(x.name)+': '+Number(x.sum)+' از ۳۰'+(Number(x.sum)<20?' · نیازمند تمرین':'')+'</li>').join('');const games=concern.map(x=>'<button class="btn alt" type="button" onclick="devOpenSkillGames(\''+x.key+'\',\''+devSafe(x.name)+'\',\''+h.band+'\')">بازی‌های '+devSafe(x.name)+'</button>').join(' ');const practices=concern.map(x=>{const list=(h.practices&&h.practices[x.key])||DEV_PRACTICE_BY_AGE[h.band]?.[x.key]||[];return list.length?'<div class="notice muted"><strong>راهکارهای '+devSafe(x.name)+'</strong><ul>'+list.map(t=>'<li>'+devSafe(t)+'</li>').join('')+'</ul></div>':'';}).join('');return '<details class="card" style="margin:9px 0"><summary><strong>'+date+' · '+bandNames[h.band]+'</strong></summary><p class="small muted">'+(h.age===null?'':('سن هنگام پایش: '+h.age+' ماه · '))+(h.legacy?'نتیجه قدیمی بازیابی‌شده':'نتیجه ذخیره‌شده')+'</p><ul>'+rows+'</ul>'+practices+(games?'<div class="row" style="gap:6px;flex-wrap:wrap">'+games+'</div>':'<p class="small muted">در این پایش حیطه‌ای برای تمرین بیشتر علامت‌گذاری نشده بود.</p>')+'</details>';}).join('');
+ history.sort((a,b)=>(b.createdAt||0)-(a.createdAt||0));host.innerHTML=history.map(h=>{const date=h.createdAt?new Date(h.createdAt).toLocaleDateString('fa-IR'):'سابقه ذخیره‌شده قبلی';const concern=(h.result||[]).filter(x=>Number(x.sum)<20);const rows=(h.result||[]).map(x=>'<li>'+devSafe(x.name)+': '+Number(x.sum)+' از ۳۰'+(Number(x.sum)<20?' · نیازمند تمرین':'')+'</li>').join('');const games=concern.map(x=>'<button class="btn alt" type="button" data-dev-skill="'+x.key+'" data-dev-label="'+devSafe(x.name)+'" data-dev-band="'+h.band+'">بازی‌های '+devSafe(x.name)+'</button>').join(' ');const practices=concern.map(x=>{const list=(h.practices&&h.practices[x.key])||DEV_PRACTICE_BY_AGE[h.band]?.[x.key]||[];return list.length?'<div class="notice muted"><strong>راهکارهای '+devSafe(x.name)+'</strong><ul>'+list.map(t=>'<li>'+devSafe(t)+'</li>').join('')+'</ul></div>':'';}).join('');return '<details class="card" style="margin:9px 0"><summary><strong>'+date+' · '+bandNames[h.band]+'</strong></summary><p class="small muted">'+(h.age===null?'':('سن هنگام پایش: '+h.age+' ماه · '))+(h.legacy?'نتیجه قدیمی بازیابی‌شده':'نتیجه ذخیره‌شده')+'</p><ul>'+rows+'</ul>'+practices+(games?'<div class="row" style="gap:6px;flex-wrap:wrap">'+games+'</div>':'<p class="small muted">در این پایش حیطه‌ای برای تمرین بیشتر علامت‌گذاری نشده بود.</p>')+'</details>';}).join('');
 }
 function scoreDevelopment(){
  const output=$('developmentResult');
@@ -4284,7 +4290,7 @@ function scoreDevelopment(){
    const games=concern&&typeof window.devRenderSuggestedGames==='function'?window.devRenderSuggestedGames(x.key):'';
    let html='<div class="card" style="margin:10px 0;padding:12px"><div style="display:flex;justify-content:space-between;gap:8px;align-items:center;flex-wrap:wrap"><strong>'+(concern?'⚠️':waiting?'⏳':'✅')+' '+x.name+'</strong><strong>'+x.sum+' از ۳۰</strong></div><div class="small muted">'+x.answered+' از ۳ پرسش پاسخ داده شده</div><div style="height:8px;background:#eee;border-radius:9px;overflow:hidden;margin:7px 0"><div style="height:8px;width:'+(x.sum/30*100)+'%;background:var(--teal)"></div></div>';
    if(waiting)html+='<p class="small muted">برای نتیجه کامل این حیطه، به هر سه پرسش پاسخ دهید؛ امتیاز فعلی به‌صورت موقت نمایش داده می‌شود.</p>';
-   else if(concern)html+='<div class="notice warning"><strong>🛠 راهکارهای پیشنهادی:</strong><ul>'+practice.map(t=>'<li>'+escapeWhoHtml(t)+'</li>').join('')+'</ul></div><div class="card" style="margin-top:9px;padding:10px"><strong>🎲 بازی‌های پیشنهادی همین حیطه</strong><p class="small muted">برای دیدن بازی‌ها و روش اجرای آن‌ها، پنجره شیشه‌ای را باز کنید.</p><button class="btn alt" type="button" onclick="devOpenSkillGames(\''+x.key+'\',\''+escapeWhoHtml(x.name)+'\',\''+band+'\')">مشاهده بازی‌های این مهارت</button></div>';
+   else if(concern)html+='<div class="notice warning"><strong>🛠 راهکارهای پیشنهادی:</strong><ul>'+practice.map(t=>'<li>'+escapeWhoHtml(t)+'</li>').join('')+'</ul></div><div class="card" style="margin-top:9px;padding:10px"><strong>🎲 بازی‌های پیشنهادی همین حیطه</strong><p class="small muted">برای دیدن بازی‌ها و روش اجرای آن‌ها، پنجره شیشه‌ای را باز کنید.</p><button class="btn alt" type="button" data-dev-skill="'+x.key+'" data-dev-label="'+escapeWhoHtml(x.name)+'" data-dev-band="'+band+'">مشاهده بازی‌های این مهارت</button></div>';
    else html+='<div class="notice good">در این چک‌لیست، فعلاً این حیطه به پیشنهاد تمرین اضافه نیاز نشان نمی‌دهد.</div>';
    return html+'</div>';
   }).join('');
@@ -4483,7 +4489,7 @@ window.devOpenSkillGames=function(domain,label,bandOverride){
   else{const fallback=document.createElement('section');fallback.className='card';fallback.style.cssText='position:relative;z-index:9999;margin:12px;padding:14px';fallback.innerHTML='<button type="button" class="btn alt" onclick="this.parentNode.remove()">بستن</button>'+html;const result=document.getElementById('developmentResult');if(result)result.appendChild(fallback);else document.body.appendChild(fallback);fallback.scrollIntoView({behavior:'smooth',block:'center'});}
  }catch(error){console.error('نمایش بازی‌های حیطه با خطا روبه‌رو شد:',error);if(typeof showMsg==='function')showMsg('نمایش بازی‌ها با خطا روبه‌رو شد؛ یک‌بار برنامه را ببندید و دوباره باز کنید.');}
 };
-window.devRenderSuggestedGames=function(domain){
+if(!window.__devSkillClickBound){document.addEventListener('click',function(ev){const btn=ev.target&&ev.target.closest?ev.target.closest('[data-dev-skill]'):null;if(!btn)return;ev.preventDefault();ev.stopPropagation();window.devOpenSkillGames(btn.getAttribute('data-dev-skill'),btn.getAttribute('data-dev-label'),btn.getAttribute('data-dev-band'));},true);window.__devSkillClickBound=true;} window.devRenderSuggestedGames=function(domain){
  const ctx=devGetContext();if(!ctx)return '';
  const bankDomain=({communication:'language',problem:'cognitive',personal:'social'})[domain]||domain;
  return DEV_GAME_BANK.filter(g=>Array.isArray(g)&&g[1]===ctx.band&&g[2]===bankDomain).slice(0,2).map(g=>devRenderActivityCard(g,true,false)).join('');
