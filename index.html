@@ -279,9 +279,10 @@ body[data-theme="dark"] a{color:#a5c8ff}
 body[data-theme="dark"] .field,body[data-theme="dark"] input,body[data-theme="dark"] select,body[data-theme="dark"] textarea{color:var(--ink);background:#171f2b;border-color:#465268}
 
 /* کنتراست سراسری حالت شب؛ آیکون‌ها از ابتدا روشن و خوانا باشند */
-body[data-theme="dark"] *{color:#f8fafc!important}
+/* متن عمومی در حالت شب از رنگ اصلی صفحه ارث‌بری می‌کند؛ کادرهای روشن متن تیره خواهند داشت */
+body[data-theme="dark"] :where(p,span,small,label,strong,b,em,i,li,td,th,summary,legend,figcaption,.emoji,.academy-kicker){color:var(--ink)!important}
+body[data-theme="dark"] :where(.muted,.recipe-meta){color:var(--muted)!important}
 body[data-theme="dark"] :where(h1,h2,h3,h4,h5,h6,.h2,.tile b){color:#fef08a!important}
-body[data-theme="dark"] :where(p,span,small,label,strong,b,em,i,li,td,th,summary,h1,h2,h3,h4,h5,h6,legend,figcaption,.muted,.emoji,.academy-kicker,.recipe-meta){color:#f8fafc!important}
 body[data-theme="dark"] :where(.h2,.tile b,.card h2,.card h3,.book h3,.recipe-card h3,.academy-library-copy strong){color:#fef08a!important}
 body[data-theme="dark"] :where(button,.btn,a,.nav button,.kitchen-subnav button){color:#fff!important}
 body[data-theme="dark"] :where(.btn.alt,.record-actions button){background:#3a3154!important;color:#fff!important}
