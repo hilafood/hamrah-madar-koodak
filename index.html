@@ -2277,25 +2277,29 @@ function whoValueAtZ(z,lms){if(!lms)return null;const v=Math.abs(lms.L)<1e-8?lms
 function whoZ(value,lms){if(!(value>0)||!lms||!(lms.M>0)||!(lms.S>0))return null;const z=Math.abs(lms.L)<1e-8?Math.log(value/lms.M)/lms.S:(Math.pow(value/lms.M,lms.L)-1)/(lms.L*lms.S);return Number.isFinite(z)?z:null}
 function readGrowthList(){const list=JSON.parse(localStorage.getItem(recordsKey())||'[]');return list.sort((a,b)=>a.date.localeCompare(b.date))}
 
+function whoGestationalDays(child){
+  if(!child||child.devPremature!==true)return null;
+  const week=Number(child.gestationalWeek),day=Number(child.gestationalDay||0);
+  if(!Number.isFinite(week)||week<20||week>38||!Number.isFinite(day)||day<0||day>6)return null;
+  return week*7+day;
+}
 function whoPostmenstrualAgeDays(child,measurementDate){
-  if(!child||child.devPremature!==true||!Number.isFinite(Number(child.gestationalWeek))||!child.dob||!measurementDate)return null;
+  const gaDays=whoGestationalDays(child);
+  if(gaDays===null||!child.dob||!measurementDate)return null;
   const birth=Date.parse(child.dob+'T00:00:00Z'),measure=Date.parse(measurementDate+'T00:00:00Z');
   if(!Number.isFinite(birth)||!Number.isFinite(measure)||measure<birth)return null;
-  return Number(child.gestationalWeek)*7+Math.round((measure-birth)/86400000);
+  return gaDays+Math.round((measure-birth)/86400000);
 }
 function whoCorrectedAgeMonths(child,measurementDate){
   if(!child||!child.dob||!measurementDate)return null;
   const chronological=ageMonthsExact(child.dob,measurementDate);
   if(chronological===null||chronological<0)return null;
-  const ga=child.devPremature===true?Number(child.gestationalWeek):NaN;
-  if(!Number.isFinite(ga)||ga>=37)return chronological;
-  if(ga<20||ga>=37)return chronological;
-  const weeksEarly=40-ga;
-  const correctionLimitMonths=ga<32?24:12;
+  const gaDays=whoGestationalDays(child);
+  if(gaDays===null||gaDays>=37*7)return chronological;
+  const correctionLimitMonths=gaDays<32*7?24:12;
   if(chronological>=correctionLimitMonths)return chronological;
-  const correctedBirth=new Date(new Date(child.dob+'T12:00:00Z').getTime()+weeksEarly*7*86400000);
-  const correctedISO=correctedBirth.toISOString().slice(0,10);
-  return ageMonthsExact(correctedISO,measurementDate);
+  const correctedBirth=new Date(new Date(child.dob+'T12:00:00Z').getTime()+(280-gaDays)*86400000);
+  return ageMonthsExact(correctedBirth.toISOString().slice(0,10),measurementDate);
 }
 function drawWhoChart(chartId,analysisId,key,title,unit,maxMonths,child,list){
   const el=$(chartId),analysis=$(analysisId),sex=whoSexKey(child);
@@ -4119,18 +4123,17 @@ function getDevelopmentAgeInfo(){
  const chronological=agePartsAt(child.dob,today);
  if(!chronological)return null;
  const chronologicalMonths=chronological.totalMonths;
- const hasPrematurity=child.devPremature===true && Number.isFinite(Number(child.gestationalWeek));
- const gestationalWeek=hasPrematurity?Number(child.gestationalWeek):null;
- // WHO gestational correction: subtract weeks to 40 weeks for infants born before 37 completed weeks.
- // Continue correction to 12 months for birth at 32-36 weeks, and to 24 months for birth before 32 weeks.
- const weeksEarly=hasPrematurity&&gestationalWeek<37?40-gestationalWeek:0;
- const correctionLimitMonths=hasPrematurity?(gestationalWeek<32?24:gestationalWeek<37?12:0):0;
- const adjust=weeksEarly>0 && chronologicalMonths<correctionLimitMonths;
- const correctionDays=adjust?weeksEarly*7:0;
+ const week=Number(child.gestationalWeek),day=Number(child.gestationalDay||0);
+ const hasPrematurity=child.devPremature===true&&Number.isFinite(week)&&week>=20&&week<=38&&Number.isFinite(day)&&day>=0&&day<=6;
+ const gestationalDays=hasPrematurity?week*7+day:null;
+ const isPreterm=hasPrematurity&&gestationalDays<37*7;
+ const gestationalWeek=hasPrematurity?week:null;
+ const correctionLimitMonths=isPreterm?(gestationalDays<32*7?24:12):0;
+ const correctionDays=isPreterm&&chronologicalMonths<correctionLimitMonths?280-gestationalDays:0;
+ const adjust=correctionDays>0;
  const correctedBirth=new Date(new Date(child.dob+'T12:00:00Z').getTime()+correctionDays*86400000);
- const correctedISO=correctedBirth.toISOString().slice(0,10);
- const adjusted=adjust?agePartsAt(correctedISO,today):chronological;
- return {child,chronologicalMonths,adjustedMonths:adjusted?adjusted.totalMonths:chronologicalMonths,adjusted,adjust,weeksEarly,gestationalWeek,correctionDays,correctionLimitMonths};
+ const adjusted=adjust?agePartsAt(correctedBirth.toISOString().slice(0,10),today):chronological;
+ return {child,chronologicalMonths,adjustedMonths:adjusted?adjusted.totalMonths:chronologicalMonths,adjusted,adjust,gestationalWeek,gestationalDays,correctionDays,correctionLimitMonths,isPreterm};
 }
 window.saveDevelopmentPrematurity=function(){
  const children=getChildren(),child=children.find(x=>x.id===activeChildId);if(!child)return;
@@ -4181,7 +4184,7 @@ function buildDevelopmentCheck(){
  let previous={};try{const saved=JSON.parse(localStorage.getItem('devAnswers_'+activeChildId+'_'+band)||'{}');if(saved&&typeof saved==='object'&&!Array.isArray(saved))previous=saved;}catch(error){console.warn('پاسخ‌های قبلی پایش قابل خواندن نبودند؛ فرم تازه ساخته شد.',error);}
  root.innerHTML=DEV_DOMAINS.map((d,di)=>`<div class="card"><h3>${d.name}</h3>${d.items[band].map((q,i)=>{const v=previous[`${di}_${i}`];return `<div style="padding:10px 0;border-bottom:1px solid var(--line)"><strong>${i+1}. ${q}</strong><label style="display:flex;gap:8px;align-items:center;margin:10px 0"><input type="radio" name="dev_${di}_${i}" onchange="window.scoreDevelopment()" value="10" ${v==='10'?'checked':''} style="width:auto"> <span>بله، معمولاً انجام می‌دهد — ۱۰</span></label><label style="display:flex;gap:8px;align-items:center;margin:10px 0"><input type="radio" name="dev_${di}_${i}" onchange="window.scoreDevelopment()" value="5" ${v==='5'?'checked':''} style="width:auto"> <span>گاهی / در حال یادگیری — ۵</span></label><label style="display:flex;gap:8px;align-items:center;margin:10px 0"><input type="radio" name="dev_${di}_${i}" onchange="window.scoreDevelopment()" value="0" ${v==='0'?'checked':''} style="width:auto"> <span>هنوز انجام نمی‌دهد — ۰</span></label></div>`;}).join('')}</div>`).join('')+'';
  if(info)info.textContent=`پرونده فعال: ${child?.name||'کودک'} · سن تقویمی: ${Math.floor(ageInfo.chronologicalMonths)} ماه · ${ageInfo.adjust?'سن اصلاح‌شده: '+age+' ماه (کسر '+ageInfo.weeksEarly+' هفته نارس‌بودن)':'سن مبنا: '+age+' ماه'} · پرسش‌های همین بازه نمایش داده شده‌اند.`;
- const ci=$('devCorrectedAgeInfo');if(ci)ci.textContent=ageInfo.adjust?`سن تقویمی کودک ${Math.floor(ageInfo.chronologicalMonths)} ماه است؛ با کسر ${ageInfo.weeksEarly} هفته به علت تولد در هفته ${ageInfo.gestationalWeek}، سن اصلاح‌شده ${age} ماه محاسبه شد. پرسش‌ها و بازی‌ها بر همین اساس انتخاب شدند.`:(ageInfo.child.devPremature===true?`کودک در هفته ${ageInfo.gestationalWeek} متولد شده است؛ چون سن تقویمی او به ۲۴ ماه رسیده، برای انتخاب بازه از سن تقویمی استفاده می‌شود.`:`سن مبنا برای پرسش‌ها و بازی‌ها ${age} ماه است.`);
+ const ci=$('devCorrectedAgeInfo');if(ci)ci.textContent=ageInfo.adjust?`سن تقویمی کودک ${Math.floor(ageInfo.chronologicalMonths)} ماه است؛ با کسر ${ageInfo.correctionDays} روز به علت تولد در ${ageInfo.gestationalWeek} هفته و ${Number(ageInfo.child.gestationalDay||0)} روز، سن اصلاح‌شده ${age} ماه محاسبه شد. پرسش‌ها و بازی‌ها بر اساس سن اصلاح‌شده انتخاب شدند.`:ageInfo.isPreterm?`سن تقویمی کودک ${Math.floor(ageInfo.chronologicalMonths)} ماه است. اصلاح سن برای نوزاد متولدشده پیش از ۳۲ هفته تا ۲۴ ماه و برای تولد از ۳۲ تا کمتر از ۳۷ هفته تا ۱۲ ماه انجام می‌شود؛ اکنون از سن تقویمی برای انتخاب بازه پایش استفاده شده است.`:`سن مبنا برای پرسش‌ها و بازی‌ها ${age} ماه است.`;
  const panel=$('devQuestionsPanel');if(panel)panel.open=true;
  renderDevelopmentGames();
  scoreDevelopment();
