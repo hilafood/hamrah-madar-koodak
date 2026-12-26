@@ -3887,7 +3887,7 @@ function renderDevelopmentGames(){
  if(summary)summary.textContent=!ready?'📘 بازی‌های تکاملی (پس از تکمیل اطلاعات تولد)':`📘 بازی‌های مناسب ${Math.floor(age)} ماهگی${ageInfo?.adjust?' · سن اصلاح‌شده':''}`;
 }
 function devHasMamanyarSubscription(){try{return typeof verifiedEntitlements!=='undefined'&&(['monthly','quarterly','six_months','yearly'].some(k=>verifiedEntitlements.has(k)));}catch(e){return false;}}
-function devScreeningFreeUsed(){try{return localStorage.getItem('devScreeningFreeUsed_v1')==='1';}catch(e){return false;}}
+function devScreeningFreeUsed(childId=activeChildId){if(!childId)return false;try{const key='devScreeningFreeUsed_v1_'+childId;if(localStorage.getItem(key)==='1')return true;/* انتقال قفل قدیمی فقط به پرونده‌ای که سابقه تکمیل‌شده دارد */if(localStorage.getItem('devScreeningFreeUsed_v1')==='1'){let hasCompleted=false;for(const band of ['a','b','c','d','e']){const saved=JSON.parse(localStorage.getItem('devCheck_'+childId+'_'+band)||'null');if(Array.isArray(saved)&&saved.length&&saved.every(x=>Number(x.answered)===3)){hasCompleted=true;break;}}if(!hasCompleted){const history=JSON.parse(localStorage.getItem('devHistory_'+childId)||'[]');hasCompleted=Array.isArray(history)&&history.some(x=>x&&x.free===true);}if(hasCompleted){localStorage.setItem(key,'1');return true;}}return false;}catch(e){return false;}}
 function buildDevelopmentCheck(){
  const ageInfo=getDevelopmentAgeInfo(),root=$('developmentQuestions'),info=$('developmentAutoInfo');
  if(!root)return;
@@ -3895,7 +3895,7 @@ function buildDevelopmentCheck(){
  syncDevelopmentPrematurityUI();
  if(!ageInfo){root.innerHTML='<div class="notice muted">برای نمایش پرسش‌های متناسب با سن، ابتدا پرونده کودک و تاریخ تولد را ثبت کنید.</div>';if(info)info.textContent='سن کودک پس از انتخاب پرونده و تاریخ تولد محاسبه می‌شود.';return;}
  const child=ageInfo.child;
- if(devScreeningFreeUsed()&&!devHasMamanyarSubscription()){root.innerHTML='<div class="notice warning"><strong>استفاده رایگان از پایش انجام شده است.</strong><p>برای انجام پایش جدید، اشتراک اصلی مامان‌یار را فعال کنید. نتیجه‌های قبلی، راهکارها و بازی‌های رایگان ثبت‌شده همچنان در بخش «سوابق پایش کودک» قابل مشاهده‌اند.</p><button class="btn" type="button" onclick="openMamanyarCheckout(\'monthly\')">خرید اشتراک مامان‌یار</button></div>';if(info)info.textContent='پایش جدید نیازمند اشتراک است؛ سوابق قبلی همچنان در دسترس‌اند.';if(typeof renderDevelopmentHistory==='function')renderDevelopmentHistory();return;}
+ if(devScreeningFreeUsed(activeChildId)&&!devHasMamanyarSubscription()){root.innerHTML='<div class="notice warning"><strong>استفاده رایگان از پایش انجام شده است.</strong><p>برای انجام پایش جدید، اشتراک اصلی مامان‌یار را فعال کنید. نتیجه‌های قبلی، راهکارها و بازی‌های رایگان ثبت‌شده همچنان در بخش «سوابق پایش کودک» قابل مشاهده‌اند.</p><button class="btn" type="button" onclick="openMamanyarCheckout(\'monthly\')">خرید اشتراک مامان‌یار</button></div>';if(info)info.textContent='پایش جدید نیازمند اشتراک است؛ سوابق قبلی همچنان در دسترس‌اند.';if(typeof renderDevelopmentHistory==='function')renderDevelopmentHistory();return;}
  if(child.devPremature===undefined){root.innerHTML='<div class="notice warning">ابتدا مشخص کنید کودک زودتر از موعد متولد شده است یا خیر.</div>';if(info)info.textContent='برای انتخاب درست بازه پرسش‌ها، وضعیت تولد زودرس را مشخص کنید.';const ci=$('devCorrectedAgeInfo');if(ci)ci.textContent='هنوز وضعیت تولد زودرس مشخص نشده است.';return;}
  if(child.devPremature===true&&!Number.isFinite(Number(child.gestationalWeek))){root.innerHTML='<div class="notice warning">هفته بارداری هنگام تولد را انتخاب کنید تا سن اصلاح‌شده محاسبه شود.</div>';if(info)info.textContent='هفته تولد نوزاد نارس هنوز ثبت نشده است.';const ci=$('devCorrectedAgeInfo');if(ci)ci.textContent='لطفاً هفته بارداری هنگام تولد را انتخاب کنید.';return;}
  const ageM=ageInfo.adjustedMonths;
@@ -3926,7 +3926,7 @@ function scoreDevelopment(){
  const age=Math.max(0,Math.min(60,Number($('devAge')?.value||0))),band=devBand(age),result=[],answers={};
  DEV_DOMAINS.forEach((d,di)=>{let sum=0,answered=0;d.items[band].forEach((_,i)=>{const v=document.querySelector('input[name="dev_'+di+'_'+i+'"]:checked');if(v){sum+=Number(v.value);answered++;answers[di+'_'+i]=v.value;}});result.push({key:d.key,name:d.name,sum,answered});});
  const complete=result.every(x=>x.answered===3),total=result.reduce((a,x)=>a+x.sum,0);
- if(complete&&!devHasMamanyarSubscription()){try{localStorage.setItem('devScreeningFreeUsed_v1','1');}catch(e){}}
+ if(complete&&!devHasMamanyarSubscription()){try{localStorage.setItem('devScreeningFreeUsed_v1_'+activeChildId,'1');}catch(e){}}
  try{localStorage.setItem('devAnswers_'+activeChildId+'_'+band,JSON.stringify(answers));localStorage.setItem('devCheck_'+activeChildId+'_'+band,JSON.stringify(result));}catch(e){}
  if(complete){devSaveScreeningSnapshot(activeChildId,band,age,answers,result);}
  const rows=result.map(x=>{
