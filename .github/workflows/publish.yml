@@ -20,6 +20,24 @@ jobs:
     steps:
       - name: Checkout
         uses: actions/checkout@v4
+      - name: Smoke-test Eitaa authentication API
+        run: |
+          headers="$(curl -sS -D - -o /dev/null --max-time 25 -X OPTIONS 'https://hilafood.pages.dev/api/eitaa-auth' \
+            -H 'Origin: https://hilafood.github.io' \
+            -H 'Access-Control-Request-Method: POST' \
+            -H 'Access-Control-Request-Headers: content-type')"
+          printf '%s\n' "$headers"
+          printf '%s\n' "$headers" | grep -qi '^access-control-allow-origin: https://hilafood.github.io' || {
+            echo 'GitHub Pages origin is not allowed by the Eitaa authentication API.'
+            exit 1
+          }
+          status="$(curl -sS -o /tmp/eitaa-auth-health.json -w '%{http_code}' --max-time 25 'https://hilafood.pages.dev/api/eitaa-auth')"
+          test "$status" = "405" || {
+            echo "Expected API route to answer 405 to GET; got $status"
+            cat /tmp/eitaa-auth-health.json
+            exit 1
+          }
+          echo 'Eitaa authentication endpoint and GitHub Pages CORS are reachable.'
       - name: Validate application source
         run: |
           node - <<'NODE'
