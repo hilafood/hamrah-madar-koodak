@@ -3898,7 +3898,7 @@ function scoreDevelopment(){
 }
 window.scoreDevelopment=scoreDevelopment;
 // پشتیبان رویداد: حتی اگر handler درون‌خطی اجرا نشود، هر تغییر پاسخ نمره را تازه می‌کند.
-if(!window.__devScoreChangeBound){document.addEventListener('change',function(ev){if(ev.target&&ev.target.matches('input[type="radio"][name^="dev_"]')){try{window.scoreDevelopment();}catch(err){console.error('خطای محاسبه نمره پایش:',err);const out=document.getElementById('developmentResult');if(out)out.insertAdjacentHTML('beforeend','<p class="notice warning">محاسبه نمره با خطا روبه‌رو شد. لطفاً صفحه را دوباره باز کنید.</p>');}}});window.__devScoreChangeBound=true;}
+if(!window.__devScoreChangeBound){const refreshDevScore=function(ev){const target=ev&&ev.target;if(!target||!target.matches||!target.matches('input[type="radio"][name^="dev_"]'))return;window.setTimeout(function(){try{if(typeof window.scoreDevelopment==='function')window.scoreDevelopment();else if(typeof scoreDevelopment==='function')scoreDevelopment();}catch(err){console.error('خطای محاسبه نمره پایش:',err);const out=document.getElementById('developmentResult');if(out)out.insertAdjacentHTML('beforeend','<p class="notice warning">محاسبه نمره با خطا روبه‌رو شد. لطفاً پاسخ‌ها را دوباره انتخاب کنید.</p>');}},0);};document.addEventListener('change',refreshDevScore,true);document.addEventListener('input',refreshDevScore,true);window.__devScoreChangeBound=true;}
 if(activeChildId){try{buildDevelopmentCheck();renderDevelopmentGames();}catch(error){console.error('خطای راه‌اندازی پایش تکامل:',error);}}
 </script>
 
