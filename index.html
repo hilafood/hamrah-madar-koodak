@@ -446,6 +446,20 @@ window.addEventListener('DOMContentLoaded',function(){
         if (!response.ok || !result.ok || !result.authenticated) throw new Error(result.error || 'اعتبارسنجی ورود ناموفق بود.');
         window.__eitaaAuth = result;
         if (gate) gate.style.display = 'none';
+        if (result.welcomeNeeded && typeof webApp.requestWriteAccess === 'function') {
+          webApp.requestWriteAccess(async function (granted) {
+            if (!granted) return;
+            try {
+              await fetch('https://hilafood.pages.dev/api/eitaa-auth', {
+                method: 'POST',
+                headers: { 'content-type': 'application/json' },
+                body: JSON.stringify({ initData: webApp.initData, sendWelcome: true, writeAccessGranted: true }),
+                cache: 'no-store',
+                credentials: 'omit'
+              });
+            } catch (_) {}
+          });
+        }
       } catch (error) {
         if (message) message.textContent = (error && error.message) ? error.message : 'ارتباط با سرور احراز هویت برقرار نشد. اتصال اینترنت را بررسی و دوباره تلاش کنید.';
       } finally {
