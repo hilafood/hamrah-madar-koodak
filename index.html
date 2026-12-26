@@ -414,6 +414,7 @@ window.addEventListener('DOMContentLoaded',function(){
   try {
     var webApp = window.Eitaa && window.Eitaa.WebApp;
     if (!webApp) return;
+    if (typeof webApp.ready === 'function') webApp.ready();
     if (typeof webApp.expand === 'function') webApp.expand();
     if (typeof webApp.setHeaderColor === 'function') webApp.setHeaderColor('#8b5cf6');
     if (typeof webApp.setBackgroundColor === 'function') webApp.setBackgroundColor('#f7f5fc');
@@ -426,57 +427,11 @@ window.addEventListener('DOMContentLoaded',function(){
         if (typeof syncEitaaBackButton === 'function') syncEitaaBackButton();
       });
     }
-    var gate = document.getElementById('eitaaAuthGate');
-    var message = document.getElementById('eitaaAuthMessage');
-    if (gate) gate.style.display = 'flex';
-    (async function verifyEitaaPreload() {
-      try {
-        if (!webApp.initData || typeof webApp.initData !== 'string') {
-          if (message) message.textContent = 'اطلاعات ورود ایتا دریافت نشد. برنامک را از داخل ایتا دوباره باز کنید.';
-          return;
-        }
-        var response = await fetch('https://hilafood.pages.dev/api/eitaa-auth', {
-          method: 'POST',
-          headers: { 'content-type': 'application/json' },
-          body: JSON.stringify({ initData: webApp.initData }),
-          cache: 'no-store',
-          credentials: 'omit'
-        });
-        var result = await response.json();
-        if (!response.ok || !result.ok || !result.authenticated) throw new Error(result.error || 'اعتبارسنجی ورود ناموفق بود.');
-        window.__eitaaAuth = result;
-        if (gate) gate.style.display = 'none';
-        if (result.welcomeNeeded && typeof webApp.requestWriteAccess === 'function') {
-          webApp.requestWriteAccess(async function (granted) {
-            if (!granted) return;
-            try {
-              await fetch('https://hilafood.pages.dev/api/eitaa-auth', {
-                method: 'POST',
-                headers: { 'content-type': 'application/json' },
-                body: JSON.stringify({ initData: webApp.initData, sendWelcome: true, writeAccessGranted: true }),
-                cache: 'no-store',
-                credentials: 'omit'
-              });
-            } catch (_) {}
-          });
-        }
-      } catch (error) {
-        if (message) message.textContent = (error && error.message) ? error.message : 'ارتباط با سرور احراز هویت برقرار نشد. اتصال اینترنت را بررسی و دوباره تلاش کنید.';
-      } finally {
-        if (typeof webApp.ready === 'function') webApp.ready();
-      }
-    })();
   } catch (e) { console.warn('Eitaa WebApp initialization:', e); }
 });
 </script>
 </head>
 <body>
-<div id="eitaaAuthGate" style="display:none;position:fixed;inset:0;z-index:99999;background:#f7f5fc;color:#293044;align-items:center;justify-content:center;padding:24px;text-align:center">
- <div style="max-width:420px;background:#fff;border:1px solid #ece8f4;border-radius:18px;padding:22px;box-shadow:0 8px 30px #44336618">
-  <strong>بررسی ورود امن ایتا</strong>
-  <p id="eitaaAuthMessage" class="small">در حال بررسی اطلاعات ورود شما…</p>
- </div>
-</div>
 <header>
 <h1>🌸 همراه هوشمند مادر و کودک</h1>
 <p>نسخه همراه هوشمند مادر و کودک</p>
