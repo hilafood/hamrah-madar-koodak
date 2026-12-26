@@ -3579,13 +3579,7 @@ renderBiscuits();
     return AGE_GUIDANCE.find(g => m >= g.min && m <= g.max) || AGE_GUIDANCE[AGE_GUIDANCE.length - 1];
   };
 
-  const VIP_YOUTUBE_PACK = [
-    { id:'yt_vip_1', title:'بیسکویت‌های خانگی بدون شکر و کره صنعتی (پکیج VIP یوتیوب)', min:8, prep:'۲۵ دقیقه', price:'اشتراک ویژه / پرداخت هزینه', query:'بیسکویت خانگی کودک بدون شکر سالم', notes:'پخت در فر با دمای ۱۷۰ درجه، بافت نرم و مناسب دندان‌درآوردن؛ همراه با راهنمای جایگزینی آرد.' },
-    { id:'yt_vip_2', title:'نان‌های نرم و انگشتی کودکانه (سبوس‌دار و بدون مخمر اضافه)', min:9, prep:'۴۰ دقیقه', price:'اشتراک ویژه / پرداخت هزینه', query:'نان خانگی نرم کودک BLW', notes:'مناسب تمرین گرفتن با کف دست و انگشت؛ بدون نمک اضافه.' },
-    { id:'yt_vip_3', title:'کیک‌های خانگی لطیف با پوره میوه و خرما (بدون شکر سفید)', min:10, prep:'۳۵ دقیقه', price:'اشتراک ویژه / پرداخت هزینه', query:'کیک خانگی کودک بدون شکر موز خرما', notes:'رطوبت بالا برای بلع آسان؛ رعایت منع عسل زیر ۱ سال.' },
-    { id:'yt_vip_4', title:'شیرینی‌های سنتی و خانگی سالم برای میان‌وعده کودک', min:11, prep:'۳۰ دقیقه', price:'اشتراک ویژه / پرداخت هزینه', query:'شیرینی خانگی سالم کودک ارده خرما', notes:'استفاده از کنجد، بادام و خرما با کنترل مقدار و تست حساسیت.' },
-    { id:'yt_vip_5', title:'میان‌وعده‌های مقوی و افزایش وزن (مجموعه ویدیویی منتخب)', min:7, prep:'۱۵ دقیقه', price:'اشتراک ویژه / پرداخت هزینه', query:'میانوعده مقوی افزایش وزن کودک', notes:'تمرکز بر چگالی انرژی سالم بدون افزایش حجم بیش از حد معده.' }
-  ];
+
 
   if (Array.isArray(window.RECIPE_BANK)) {
     window.RECIPE_BANK.forEach(r => {
@@ -3621,31 +3615,7 @@ renderBiscuits();
     return idx > 0 ? base.slice(0, idx) + guideHtml + base.slice(idx) : base;
   };
 
-  const snacksPanel = document.getElementById('kpanel-snacks');
-  if (snacksPanel && !document.getElementById('vipYoutubePackCard')) {
-    const card = document.createElement('div');
-    card.className = 'card';
-    card.id = 'vipYoutubePackCard';
-    card.innerHTML = `
-      <h3>🎬 بسته ویژه (پولی) بیسکویت، نان، کیک، شیرینی و میان‌وعده با راهنمای یوتیوب</h3>
-      <p class="muted">موارد تکمیلی و ویدیوهای منتخب یوتیوب برای تنوع بیشتر در بخش ارتقای پولی برنامک قرار گرفته‌اند (بدون نمایش عکس در فایل).</p>
-      <div style="display:grid;gap:8px">
-        ${VIP_YOUTUBE_PACK.map(v => {
-          const ytUrl = 'https://www.aparat.com/search/' + encodeURIComponent(v.query);
-          return `<div class="book" style="margin:0">
-            <span class="book-badge locked">${escapeWhoHtml(v.price)}</span>
-            <h3>${escapeWhoHtml(v.title)}</h3>
-            <p class="small">مناسب ${v.min}+ ماه · زمان: ${escapeWhoHtml(v.prep)} · ${escapeWhoHtml(v.notes)}</p>
-            <div class="row">
-              <button type="button" class="btn alt" onclick="openSubscriptionModal('${v.id}')">فعال‌سازی / پرداخت هزینه</button>
-              <a class="btn teal" style="text-decoration:none;text-align:center;flex:0 0 auto" href="${ytUrl}" target="_blank" rel="noopener">جست‌وجو در یوتیوب (VIP)</a>
-            </div>
-          </div>`;
-        }).join('')}
-      </div>
-    `;
-    snacksPanel.appendChild(card);
-  }
+
 })();
 </script>
 <script>
@@ -3951,7 +3921,7 @@ renderBiscuits();
       <div class="recipe-section"><strong>هشدارهای سن و ایمنی</strong>${escapeWhoHtml(guide.warning)} ${escapeWhoHtml(guide.avoid)}</div>
       <div class="recipe-section"><strong>جایگزین مواد</strong>${escapeWhoHtml(r.substitutions||'جایگزین مناسب و تأییدشده‌ای برای این دستور ثبت نشده است؛ ماده را خودسرانه تغییر ندهید.')}</div>
       ${r.recipeNote?`<p class="small muted">${escapeWhoHtml(r.recipeNote)}</p>`:''}${r.sourceUrl?`<p class="small"><a href="${escapeWhoHtml(r.sourceUrl)}" target="_blank" rel="noopener">منبع راهنمای ترکیب میان‌وعده</a> · <a href="${escapeWhoHtml(r.safetySource||'https://www.cdc.gov/infant-toddler-nutrition/foods-and-drinks/choking-hazards.html')}" target="_blank" rel="noopener">راهنمای ایمنی و خطر خفگی</a></p>`:''}
-      <p class="small"><a href="${yt}" target="_blank" rel="noopener">${r.title.includes('کلم‌پلو')||r.title.includes('کوفته تبریزی')||r.title.includes('فرنی ساده')?'مشاهده ویدئوی مرجع آشپزی':'جستجوی ویدئوی آموزشی آشپزی'}</a> <span class="muted">(نسخه کودک باید از نظر نمک، تندی و بافت اصلاح شود)</span></p>
+      <p class="small"><a href="${yt}" target="_blank" rel="noopener">🎬 ویدیوی مرتبط با همین غذا</a> <span class="muted">(نسخه کودک باید از نظر نمک، تندی و بافت اصلاح شود)</span></p>
     </article>`;
   }
   window.renderRecipeCardHtml=card;
@@ -4275,7 +4245,7 @@ function renderDevelopmentHistory(){
  const bands=['a','b','c','d','e'],bandNames={a:'زیر ۶ ماه',b:'۶ تا ۱۱ ماه',c:'۱۲ تا ۲۳ ماه',d:'۲۴ تا ۳۵ ماه',e:'۳۶ تا ۶۰ ماه'};let history=[];try{history=JSON.parse(localStorage.getItem(devHistoryKey(activeChildId))||'[]');}catch(e){}
  bands.forEach(band=>{if(history.some(x=>x.band===band))return;try{const legacy=JSON.parse(localStorage.getItem('devCheck_'+activeChildId+'_'+band)||'null');if(Array.isArray(legacy)&&legacy.length)history.push({id:'legacy_'+band,createdAt:0,age:null,band,result:legacy,answers:JSON.parse(localStorage.getItem('devAnswers_'+activeChildId+'_'+band)||'{}'),legacy:true,practices:{}});}catch(e){}});
  if(!history.length){host.innerHTML='<p class="small muted">هنوز سابقه تکمیل‌شده‌ای برای این کودک ثبت نشده است. پس از تکمیل نخستین پایش، نتیجه اینجا باقی می‌ماند.</p>';return;}
- history.sort((a,b)=>(b.createdAt||0)-(a.createdAt||0));host.innerHTML=history.map(h=>{const date=h.createdAt?new Date(h.createdAt).toLocaleDateString('fa-IR'):'سابقه ذخیره‌شده قبلی';const concern=(h.result||[]).filter(x=>Number(x.sum)<20);const rows=(h.result||[]).map(x=>'<li>'+devSafe(x.name)+': '+Number(x.sum)+' از ۳۰'+(Number(x.sum)<20?' · نیازمند تمرین':'')+'</li>').join('');const games=concern.map(x=>'<button class="btn alt" type="button" data-dev-skill="'+x.key+'" data-dev-label="'+devSafe(x.name)+'" data-dev-band="'+h.band+'">بازی‌های '+devSafe(x.name)+'</button>').join(' ');const practices=concern.map(x=>{const list=(h.practices&&h.practices[x.key])||DEV_PRACTICE_BY_AGE[h.band]?.[x.key]||[];return list.length?'<div class="notice muted"><strong>راهکارهای '+devSafe(x.name)+'</strong><ul>'+list.map(t=>'<li>'+devSafe(t)+'</li>').join('')+'</ul></div>':'';}).join('');return '<details class="card" style="margin:9px 0"><summary><strong>'+date+' · '+bandNames[h.band]+'</strong></summary><p class="small muted">'+(h.age===null?'':('سن هنگام پایش: '+h.age+' ماه · '))+(h.legacy?'نتیجه قدیمی بازیابی‌شده':'نتیجه ذخیره‌شده')+'</p><ul>'+rows+'</ul>'+practices+(games?'<div class="row" style="gap:6px;flex-wrap:wrap">'+games+'</div>':'<p class="small muted">در این پایش حیطه‌ای برای تمرین بیشتر علامت‌گذاری نشده بود.</p>')+'</details>';}).join('');
+ history.sort((a,b)=>(b.createdAt||0)-(a.createdAt||0));host.innerHTML=history.map(h=>{const date=h.createdAt?new Date(h.createdAt).toLocaleDateString('fa-IR'):'سابقه ذخیره‌شده قبلی';const concern=(h.result||[]).filter(x=>Number(x.sum)<20);const rows=(h.result||[]).map(x=>'<li>'+devSafe(x.name)+': '+Number(x.sum)+' از ۳۰'+(Number(x.sum)<20?' · نیازمند تمرین':'')+'</li>').join('');const practices=concern.map(x=>{const list=(h.practices&&h.practices[x.key])||DEV_PRACTICE_BY_AGE[h.band]?.[x.key]||[];return list.length?'<div class="notice muted"><strong>راهکارهای '+devSafe(x.name)+'</strong><ul>'+list.map(t=>'<li>'+devSafe(t)+'</li>').join('')+'</ul></div>':'';}).join('');return '<details class="card" style="margin:9px 0"><summary><strong>'+date+' · '+bandNames[h.band]+'</strong></summary><p class="small muted">'+(h.age===null?'':('سن هنگام پایش: '+h.age+' ماه · '))+(h.legacy?'نتیجه قدیمی بازیابی‌شده':'نتیجه ذخیره‌شده')+'</p><ul>'+rows+'</ul>'+practices+(!practices?'<p class="small muted">در این پایش حیطه‌ای برای تمرین بیشتر علامت‌گذاری نشده بود.</p>':'')+'</details>';}).join('');
 }
 function scoreDevelopment(){
  const output=$('developmentResult');
@@ -4308,10 +4278,9 @@ function scoreDevelopment(){
   const rows=result.map(x=>{
    const concern=x.answered===3&&x.sum<20,waiting=x.answered<3;
    const practice=DEV_PRACTICE_BY_AGE[band]?.[x.key]||[];
-   const games=concern&&typeof window.devRenderSuggestedGames==='function'?window.devRenderSuggestedGames(x.key):'';
    let html='<div class="card" style="margin:10px 0;padding:12px"><div style="display:flex;justify-content:space-between;gap:8px;align-items:center;flex-wrap:wrap"><strong>'+(concern?'⚠️':waiting?'⏳':'✅')+' '+x.name+'</strong><strong>'+x.sum+' از ۳۰</strong></div><div class="small muted">'+x.answered+' از ۳ پرسش پاسخ داده شده</div><div style="height:8px;background:#eee;border-radius:9px;overflow:hidden;margin:7px 0"><div style="height:8px;width:'+(x.sum/30*100)+'%;background:var(--teal)"></div></div>';
    if(waiting)html+='<p class="small muted">برای نتیجه کامل این حیطه، به هر سه پرسش پاسخ دهید؛ امتیاز فعلی به‌صورت موقت نمایش داده می‌شود.</p>';
-   else if(concern)html+='<div class="notice warning"><strong>🛠 راهکارهای پیشنهادی:</strong><ul>'+practice.map(t=>'<li>'+escapeWhoHtml(t)+'</li>').join('')+'</ul></div><div class="card" style="margin-top:9px;padding:10px"><strong>🎲 بازی‌های پیشنهادی همین حیطه</strong><p class="small muted">برای دیدن بازی‌ها و روش اجرای آن‌ها، پنجره شیشه‌ای را باز کنید.</p><button class="btn alt" type="button" data-dev-skill="'+x.key+'" data-dev-label="'+escapeWhoHtml(x.name)+'" data-dev-band="'+band+'">مشاهده بازی‌های این مهارت</button></div>';
+   else if(concern)html+='<div class="notice warning"><strong>🛠 راهکارهای پیشنهادی:</strong><ul>'+practice.map(t=>'<li>'+escapeWhoHtml(t)+'</li>').join('')+'</ul></div>';
    else html+='<div class="notice good">در این چک‌لیست، فعلاً این حیطه به پیشنهاد تمرین اضافه نیاز نشان نمی‌دهد.</div>';
    return html+'</div>';
   }).join('');
