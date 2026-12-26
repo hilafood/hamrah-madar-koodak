@@ -789,7 +789,7 @@ body[data-theme="dark"] .record-actions button{background:#393052;color:#eee7ff}
 <div id="devGamesAccess"></div>
 <div id="devWeeklyPlan"></div>
 <div class="card growth-subscription-offer"><h3>🌱 برنامه کامل تکامل کودک</h3><p class="small muted">پس از سه روز استفاده رایگان، برنامه یک‌ماهه بازی‌ها و تمرین‌های متناسب با سن کودک در دسترس قرار می‌گیرد.</p><div class="row" style="align-items:center;justify-content:space-between"><strong>اشتراک یک‌ماهه: ۲۵۰٬۰۰۰ تومان</strong><button class="btn" type="button" onclick="openMamanyarCheckout('growth')">＋ خرید اشتراک</button></div><p class="small muted">این قیمت پیشنهادی است؛ فعال‌سازی واقعی اشتراک به پرداخت و تأیید امن سرور نیاز دارد.</p></div>
-<p class="small muted">تصاویر نمونه و پیوندهای ویدئویی به منابع رسمی CDC ارجاع داده شده‌اند. بازی‌ها ابزار درمان یا آزمون تشخیصی نیستند.</p>
+<p class="small muted">برای هر فعالیت تصویر نمونه و در صورت وجود، راهنمای فارسی یا ویدئوی مرتبط آپارات نمایش داده می‌شود؛ اگر ویدئوی معتبر پیدا نشده باشد، فقط راهنمای متنی و تصویر ارائه می‌شود. بازی‌ها ابزار درمان یا آزمون تشخیصی نیستند.</p>
 </section>
 <details class="v15-accordion" data-v15-group="development"><summary class="v15-accordion-summary">مبنای علمی و محدودیت:</summary><div class="card small" data-v15-accordion-done="1">
 <strong>مبنای علمی و محدودیت:</strong> پنج حیطه این پایش با حیطه‌های ASQ-3 هم‌راستا هستند: ارتباط، حرکات درشت، حرکات ظریف، حل مسئله و فردی-اجتماعی. WHO توصیه می‌کند کودک در موقعیت طبیعی مشاهده شود و نگرانی والدین درباره رشد جدی گرفته شود. ASQ-3 ابزار دارای حق نشر و نمره‌گذاری اختصاصی است؛ برای نمره رسمی و تصمیم غربالگری باید از فرم معتبر متناسب با سن و راهنمای رسمی آن توسط فرد آموزش‌دیده استفاده شود. اگر مهارتی را از دست داده، نگرانی جدی دارید یا چند مهارت را انجام نمی‌دهد، منتظر نوبت بعدی نمانید و با پزشک/کارشناس رشد مشورت کنید.
@@ -4235,7 +4235,7 @@ function scoreDevelopment(){
    const games=concern&&typeof window.devRenderSuggestedGames==='function'?window.devRenderSuggestedGames(x.key):'';
    let html='<div class="card" style="margin:10px 0;padding:12px"><div style="display:flex;justify-content:space-between;gap:8px;align-items:center;flex-wrap:wrap"><strong>'+(concern?'⚠️':waiting?'⏳':'✅')+' '+x.name+'</strong><strong>'+x.sum+' از ۳۰</strong></div><div class="small muted">'+x.answered+' از ۳ پرسش پاسخ داده شده</div><div style="height:8px;background:#eee;border-radius:9px;overflow:hidden;margin:7px 0"><div style="height:8px;width:'+(x.sum/30*100)+'%;background:var(--teal)"></div></div>';
    if(waiting)html+='<p class="small muted">برای نتیجه کامل این حیطه، به هر سه پرسش پاسخ دهید؛ امتیاز فعلی به‌صورت موقت نمایش داده می‌شود.</p>';
-   else if(concern)html+='<div class="notice warning"><strong>🛠 راهکارهای پیشنهادی:</strong><ul>'+practice.map(t=>'<li>'+escapeWhoHtml(t)+'</li>').join('')+'</ul></div><div class="card" style="margin-top:9px;padding:10px"><strong>🎲 بازی‌های پیشنهادی همین حیطه</strong><p class="small muted">برای دیدن بازی‌ها و روش اجرای آن‌ها، پنجره شیشه‌ای را باز کنید.</p><button class="btn alt" type="button" onclick="devOpenSkillGames(\''+x.key+'\',\''+escapeWhoHtml(x.name)+'\')">مشاهده بازی‌های این مهارت</button></div>';
+   else if(concern)html+='<div class="notice warning"><strong>🛠 راهکارهای پیشنهادی:</strong><ul>'+practice.map(t=>'<li>'+escapeWhoHtml(t)+'</li>').join('')+'</ul></div><div class="card" style="margin-top:9px;padding:10px"><strong>🎲 بازی‌های پیشنهادی همین حیطه</strong><p class="small muted">برای دیدن بازی‌ها و روش اجرای آن‌ها، پنجره شیشه‌ای را باز کنید.</p><button class="btn alt" type="button" onclick="devOpenSkillGames(\''+x.key+'\',\''+escapeWhoHtml(x.name)+'\',\''+band+'\')">مشاهده بازی‌های این مهارت</button></div>';
    else html+='<div class="notice good">در این چک‌لیست، فعلاً این حیطه به پیشنهاد تمرین اضافه نیاز نشان نمی‌دهد.</div>';
    return html+'</div>';
   }).join('');
@@ -4258,12 +4258,22 @@ if(activeChildId){try{buildDevelopmentCheck();renderDevelopmentGames();}catch(er
 (function(){
 'use strict';
 const DEV_GAME_MEDIA={
- a:{image:'https://www.cdc.gov/act-early/media/images/2025/06/6-month-image-2.png',video:'https://www.cdc.gov/act-early/milestones/6-months.html',label:'CDC · شش‌ماهگی'},
- b:{image:'https://www.cdc.gov/act-early/media/images/2025/06/1-year-image-2.png',video:'https://www.cdc.gov/act-early/milestones/1-year.html',label:'CDC · یک‌سالگی'},
- c:{image:'https://www.cdc.gov/act-early/media/images/2025/06/1-year-image-2.png',video:'https://www.cdc.gov/act-early/milestones-in-action/2-years.html',label:'CDC · دوسالگی'},
- d:{image:'https://www.cdc.gov/act-early/media/images/2025/06/3-year-old-image-2.png',video:'https://www.cdc.gov/act-early/milestones/3-years.html',label:'CDC · سه‌سالگی'},
- e:{image:'https://www.cdc.gov/act-early/media/images/2025/06/3-year-old-image-2.png',video:'https://www.cdc.gov/act-early/milestones-in-action/4-years.html',label:'CDC · چهارسالگی'}
+ a:{image:'https://cambspborochildrenshealth.nhs.uk/media/yijnbs1d/adobestock_231830639.png?height=540&rxy=0.6474758169171815%2C0.5372057625976883&v=1da16f72a1e8f70&width=720',fallback:'https://www.baby-chick.com/wp-content/uploads/2017/09/A-father-is-playing-with-his-son-at-home-1645967186_1257x838.jpeg',label:'بازی دمر و تعامل والد با نوزاد'},
+ b:{image:'https://storage.googleapis.com/tets_for_n8n/generated-images/0597e0b8-1045-4069-8ce7-f39f5c6106e4.png',fallback:'https://mx1.bbstatic.pl/_processed_/4/2/csm_mama_bawi_sie_z_maluszkiem_b90f96d05e.jpg',label:'بازی کشف و چیدن لیوان‌ها'},
+ c:{image:'https://kms.sohati.com/Images/998x749xo/%D8%B5%D9%88%D8%B1%D8%A9-%D8%A8%D8%B9%D9%86%D9%88%D8%A7%D9%86-%D9%85%D8%A7%D8%B0%D8%A7-%D9%8A%D8%AA%D8%B9%D9%84%D9%85-%D8%A7%D9%84%D8%B7%D9%81%D9%84-%D9%81%D9%8A-%D8%B9%D9%85%D8%B1-%D8%B3%D9%86%D8%AA%D9%8A%D9%86240809084027295~.jpg',fallback:'https://images.squarespace-cdn.com/content/v1/61d90564c0e35575d5ae3bc0/1743914696549-JCOZJASB1RMYA0PBVZAO/DadToddler_rollingBall.png',label:'بازی چیدن و ساختن با کودک نوپا'},
+ d:{image:'https://images.squarespace-cdn.com/content/v1/61d90564c0e35575d5ae3bc0/1743914696549-JCOZJASB1RMYA0PBVZAO/DadToddler_rollingBall.png',fallback:'https://images.eu.ctfassets.net/iikl9zq7hmux/192EA4EE28F89EAB6BA66298195EB5EF/e45a9630ebf97da3381b1e730af22d8e/3202863-father-and-toddler-son-playing__2_.jpg',label:'بازی نوبتی با توپ'},
+ e:{image:'https://images.eu.ctfassets.net/iikl9zq7hmux/192EA4EE28F89EAB6BA66298195EB5EF/e45a9630ebf97da3381b1e730af22d8e/3202863-father-and-toddler-son-playing__2_.jpg',fallback:'https://static.sayidaty.net/2021-12/34620.jpeg',label:'بازی تعاملی والد و کودک'}
 };
+function devGameResource(g){
+ if(g[2]==='language')return {url:'https://www.goftardarmani.org/articles/147/%D8%A8%D8%A7%D8%B2%DB%8C-%D9%87%D8%A7%DB%8C-%D8%AA%D8%B9%D8%A7%D9%85%D9%84%DB%8C-%D8%B1%D8%B4%D8%AF-%DA%AF%D9%81%D8%AA%D8%A7%D8%B1-%DA%A9%D9%88%D8%AF%DA%A9-%D8%A7%D8%B2-%DB%B1%DB%B0-%D9%85%D8%A7%D9%87-%D8%AA%D8%A7-%DB%B4-%D8%B3%D8%A7%D9%84','label':'راهنمای فارسی بازی‌های گفتاری'};
+ if(g[2]==='gross'){
+  if(g[1]==='a'||g[1]==='b')return {url:'https://www.aparat.com/v/tViUP',label:'ویدئوی آپارات: پیش‌نیازهای حرکت و چهاردست‌وپا'};
+  if(g[1]==='c')return {url:'https://www.babyandme-ir.nestle.com/e-learning/%D8%A8%D8%B1%D9%86%D8%A7%D9%85%D9%87-%D9%81%D8%B9%D8%A7%D9%84%DB%8C%D8%AA-%DA%A9%D9%88%D8%AF%DA%A9-12-%D8%AA%D8%A7-18-%D9%85%D8%A7%D9%87%D9%87',label:'راهنمای فارسی فعالیت ۱۲ تا ۱۸ ماه'};
+  return {url:'https://www.babyandme-ir.nestle.com/e-learning/%D8%A8%D8%B1%D9%86%D8%A7%D9%85%D9%87-%D9%81%D8%B9%D8%A7%D9%84%DB%8C%D8%AA%E2%80%8C%D9%87%D8%A7%DB%8C-%D9%81%DB%8C%D8%B2%DB%8C%DA%A9%DB%8C-%DA%A9%D9%88%D8%AF%DA%A9-18-%D8%AA%D8%A7-24-%D9%85%D8%A7%D9%87%D9%87',label:'راهنمای فارسی فعالیت ۱۸ تا ۲۴ ماه'};
+ }
+ const category={fine:'motor',cognitive:'brain',social:'behavior'}[g[2]];
+ return {url:category?'https://baziroshd.ir/categories/'+category:'https://baziroshd.ir/skills',label:'بازی‌های فارسی بر اساس مهارت'};
+}
 const DEV_GAME_BANK=[
 ['a1','a','gross','دمر بازی با چهره آشنا','۳ تا ۵ دقیقه','زیرانداز سفت و صاف','کودک را فقط در زمان بیداری و با نظارت مستقیم روی شکم قرار دهید؛ روبه‌رویش بنشینید و با صدای آرام تشویقش کنید سرش را بالا بیاورد. چند نوبت کوتاه در روز انجام دهید.','کنترل سر، گردن و تنه','فقط بیدار و زیر نظر؛ برای خواب همیشه به پشت و روی سطح خواب ایمن قرار دهید.'],
 ['a2','a','gross','رسیدن به اسباب‌بازی در حالت طاق‌باز','۳ تا ۵ دقیقه','جغجغه یا اسباب‌بازی بزرگ و سبک','کودک را به پشت روی زیرانداز بگذارید؛ اسباب‌بازی را در میدان دید و نزدیک دستش نگه دارید. اجازه دهید دست دراز کند و لمس کند؛ دو طرف را به‌آرامی جابه‌جا کنید.','هماهنگی چشم و دست و حرکت اندام‌ها','اسباب‌بازی بدون قطعه جداشدنی و دور از صورت باشد؛ کودک را برای رسیدن نکشید.'],
@@ -4386,16 +4396,17 @@ function devBuildWeek(ctx){
  return chosen;
 }
 function devRenderActivityCard(g,full,done){
- const m=DEV_GAME_MEDIA[g[1]];
+ const m=DEV_GAME_MEDIA[g[1]]||DEV_GAME_MEDIA.c,resource=devGameResource(g);
+ const isVideo=/aparat\.com\/v\//.test(resource.url);
  return '<article class="card" style="margin:9px 0;padding:12px;border:1px solid var(--line);border-radius:14px">'+
   '<div style="display:flex;gap:12px;align-items:flex-start;flex-wrap:wrap">'+
-  '<img src="'+m.image+'" alt="نمونه بازی و تعامل والد و کودک از CDC" loading="lazy" style="width:112px;height:82px;object-fit:cover;border-radius:10px" onerror="this.style.display=\'none\'">'+
-  '<div style="flex:1;min-width:170px"><strong>'+devSafe(g[3])+'</strong><div class="small muted">'+devSafe(DEV_DOMAIN_NAMES[g[2]])+' · '+devSafe(g[4])+'</div><div class="small muted">وسایل: '+devSafe(g[5])+'</div></div></div>'+
+  '<img src="'+m.image+'" alt="'+devSafe(m.label)+'" loading="lazy" style="width:112px;height:90px;object-fit:cover;border-radius:10px;background:var(--bg)" onerror="if(this.dataset.fallback){this.src=this.dataset.fallback;this.dataset.fallback=\'\';}else{this.style.display=\'none\';}" data-fallback="'+(m.fallback||'')+'">'+
+  '<div style="flex:1;min-width:170px"><strong>'+devSafe(g[3])+'</strong><div class="small muted">'+devSafe(DEV_DOMAIN_NAMES[g[2]]||'مهارت رشدی')+' · '+devSafe(g[4])+'</div><div class="small muted">وسایل: '+devSafe(g[5])+'</div></div></div>'+
   (full?'<p style="margin:9px 0"><strong>روش اجرا:</strong> '+devSafe(g[6])+'</p><p class="small"><strong>مهارت هدف:</strong> '+devSafe(g[7])+'</p><p class="small muted"><strong>ایمنی:</strong> '+devSafe(g[8])+'</p>':
    '<div class="notice warning" style="margin-top:9px">🔒 روش کامل اجرا و برنامه اختصاصی با اشتراک فعال می‌شود.</div>')+
-  '<div class="row" style="gap:8px;flex-wrap:wrap;margin-top:8px"><a class="btn alt" style="text-decoration:none" href="'+m.video+'" target="_blank" rel="noopener">🎥 ویدئو و راهنمای CDC</a><a class="small" href="'+m.image+'" target="_blank" rel="noopener">مشاهده تصویر اصلی</a></div>'+
+  '<div class="row" style="gap:8px;flex-wrap:wrap;margin-top:8px"><a class="btn alt" style="text-decoration:none" href="'+resource.url+'" target="_blank" rel="noopener">'+(isVideo?'🎥 ویدئوی فارسی آپارات':'📖 راهنمای فارسی بازی')+'</a></div>'+
   (full?'<label style="display:flex;gap:8px;align-items:center;margin-top:10px"><input type="checkbox" style="width:auto" '+(done?'checked':'')+' onchange="devMarkGame(\''+g[0]+'\',this.checked)"> این بازی را انجام دادیم</label>':'')+
-  '<div class="small muted" style="margin-top:6px">تصویر نمونه: '+devSafe(m.label)+' · CDC</div></article>';
+  '<div class="small muted" style="margin-top:6px">تصویر آموزشی: '+devSafe(m.label)+'</div></article>';
 }
 window.devMarkGame=function(id,checked){
  const ctx=devGetContext();if(!ctx)return;
@@ -4404,16 +4415,24 @@ window.devMarkGame=function(id,checked){
  state[id]=!!checked;localStorage.setItem(key+'_done',JSON.stringify(state));
 };
 window.devOpenSkillGames=function(domain,label,bandOverride){
- const ctx=devGetContext();
- const band=bandOverride||ctx?.band;
- const bankDomain=({communication:'language',problem:'cognitive',personal:'social'})[domain]||domain;
- const selected=band?DEV_GAME_BANK.filter(g=>g[1]===band&&g[2]===bankDomain).slice(0,2):[];
- const games=selected.map(g=>devRenderActivityCard(g,true,false)).join('');
- const html='<p class="small muted">دو بازی پیشنهادی برای مهارت «'+devSafe(label||'کودک')+'» · '+(band?({a:'زیر ۶ ماه',b:'۶ تا ۱۱ ماه',c:'۱۲ تا ۲۳ ماه',d:'۲۴ تا ۳۵ ماه',e:'۳۶ تا ۶۰ ماه'}[band]):'')+'</p>'+
- (games||'<div class="notice warning">بازی متناسب با این بازه سنی پیدا نشد. لطفاً سن و پرونده کودک را بررسی کنید.</div>')+
- '<p class="small muted">این بازی‌ها برای تمرین در خانه‌اند و جایگزین ارزیابی تخصصی نیستند.</p>';
- if(typeof openGlobalGlassModal==='function')openGlobalGlassModal('🎲 بازی‌های مهارت '+(label||''),html);
- else {const fallback=document.createElement('div');fallback.innerHTML=html;const result=document.getElementById('developmentResult');if(result)result.appendChild(fallback);}
+ try{
+  const ctx=devGetContext(),band=bandOverride||ctx?.band;
+  const bankDomain=({communication:'language',problem:'cognitive',personal:'social',fine:'fine',gross:'gross'})[domain]||domain;
+  let selected=band?DEV_GAME_BANK.filter(g=>g[1]===band&&g[2]===bankDomain).slice(0,2):[];
+  if(!selected.length&&band){
+   const t=String(label||'');
+   const alias=/ارتباط|زبان|گفتار/.test(t)?'language':/درشت|حرکت/.test(t)?'gross':/ظریف|دست/.test(t)?'fine':/حل مسئله|شناخت/.test(t)?'cognitive':/اجتماعی|فردی/.test(t)?'social':'';
+   if(alias)selected=DEV_GAME_BANK.filter(g=>g[1]===band&&g[2]===alias).slice(0,2);
+  }
+  if(!selected.length&&band)selected=DEV_GAME_BANK.filter(g=>g[1]===band).slice(0,2);
+  const games=selected.map(g=>devRenderActivityCard(g,true,false)).join('');
+  const bandName={a:'زیر ۶ ماه',b:'۶ تا ۱۱ ماه',c:'۱۲ تا ۲۳ ماه',d:'۲۴ تا ۳۵ ماه',e:'۳۶ تا ۶۰ ماه'}[band]||'سن ثبت‌شده کودک';
+  const html='<p class="small muted">بازی‌های پیشنهادی برای مهارت «'+devSafe(label||DEV_DOMAIN_NAMES[bankDomain]||'کودک')+'» · '+bandName+'</p>'+
+   (games||'<div class="notice warning">برای این سن هنوز بازی ثبت نشده است؛ سن پرونده را بررسی کنید.</div>')+
+   '<p class="small muted">بازی‌ها برای تمرین خانگی هستند و جایگزین ارزیابی تخصصی یا درمان نیستند.</p>';
+  if(typeof openGlobalGlassModal==='function')openGlobalGlassModal('🎲 بازی‌های مهارت '+(label||''),html);
+  else {const fallback=document.createElement('div');fallback.innerHTML=html;const result=document.getElementById('developmentResult');if(result)result.appendChild(fallback);}
+ }catch(error){console.error('نمایش بازی‌های حیطه با خطا روبه‌رو شد:',error);if(typeof showMsg==='function')showMsg('نمایش بازی‌ها با خطا روبه‌رو شد؛ یک‌بار برنامه را ببندید و دوباره باز کنید.');}
 };
 window.devRenderSuggestedGames=function(domain){
  const ctx=devGetContext();if(!ctx)return '';
