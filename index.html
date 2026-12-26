@@ -463,6 +463,70 @@ window.addEventListener('DOMContentLoaded',function(){
   } catch (e) { console.warn('Eitaa WebApp initialization:', e); }
 });
 </script>
+<style id="dark-theme-readable-contrast-fix">
+body[data-theme="dark"] .card,
+body[data-theme="dark"] .book,
+body[data-theme="dark"] .hello,
+body[data-theme="dark"] .tile,
+body[data-theme="dark"] .who-analysis,
+body[data-theme="dark"] .recipe-detail-body,
+body[data-theme="dark"] .glass-inline-detail,
+body[data-theme="dark"] #bookContent{
+ background-color:var(--card)!important;
+ color:var(--ink)!important;
+}
+body[data-theme="dark"] .card p,
+body[data-theme="dark"] .card li,
+body[data-theme="dark"] .card label,
+body[data-theme="dark"] .card strong,
+body[data-theme="dark"] .card h3,
+body[data-theme="dark"] .book p,
+body[data-theme="dark"] .book h3,
+body[data-theme="dark"] .hello p,
+body[data-theme="dark"] .hello strong,
+body[data-theme="dark"] .who-analysis p,
+body[data-theme="dark"] .who-analysis h5,
+body[data-theme="dark"] #bookContent li{color:inherit}
+body[data-theme="dark"] .notice{
+ background:#273244!important;
+ border-color:#53647c!important;
+ color:#f1f5f9!important;
+}
+body[data-theme="dark"] .notice p,
+body[data-theme="dark"] .notice li,
+body[data-theme="dark"] .notice strong{color:inherit!important}
+body[data-theme="dark"] .notice.warning{background:#3b3020!important;border-color:#8b6b35!important;color:#ffedc2!important}
+body[data-theme="dark"] .notice.emergency{background:#42252b!important;border-color:#9f4654!important;color:#ffe4e8!important}
+body[data-theme="dark"] .notice.good,
+body[data-theme="dark"] .good{background:#183a36!important;border-color:#34766c!important;color:#d5fff4!important}
+body[data-theme="dark"] .btn.alt{background:#39465b!important;color:#f1f5f9!important;border-color:#64748b!important}
+body[data-theme="dark"] .field,
+body[data-theme="dark"] input:not([type="radio"]):not([type="checkbox"]),
+body[data-theme="dark"] textarea,
+body[data-theme="dark"] select{background:#171f2b!important;color:#f1f5f9!important;border-color:#526176!important}
+body[data-theme="dark"] .v15-choking-photo,
+body[data-theme="dark"] [style*="background:#fff"],
+body[data-theme="dark"] [style*="background: #fff"],
+body[data-theme="dark"] [style*="background:white"],
+body[data-theme="dark"] [style*="background: white"],
+body[data-theme="dark"] [style*="background:#fef2f2"],
+body[data-theme="dark"] [style*="background: #fef2f2"]{
+ background:#fff!important;color:#1f2937!important;
+}
+body[data-theme="dark"] .v15-choking-photo figcaption,
+body[data-theme="dark"] [style*="background:#fff"] p,
+body[data-theme="dark"] [style*="background:#fff"] strong,
+body[data-theme="dark"] [style*="background:#fff"] li,
+body[data-theme="dark"] [style*="background: #fff"] p,
+body[data-theme="dark"] [style*="background: #fff"] strong,
+body[data-theme="dark"] [style*="background: #fff"] li,
+body[data-theme="dark"] [style*="background:#fef2f2"] p,
+body[data-theme="dark"] [style*="background:#fef2f2"] li{
+ color:#1f2937!important;
+}
+body[data-theme="dark"] .muted{color:#bdc7d6!important}
+body[data-theme="dark"] a:not(.btn){color:#a5c8ff}
+</style>
 </head>
 <body>
 <header>
@@ -834,8 +898,8 @@ window.addEventListener('DOMContentLoaded',function(){
 <h3 class="v15-original-accordion-heading" style="color:#b91c1c;margin-top:0">🚨 کمک‌های اولیه خفگی نوزاد زیر یک سال (هایملیخ شکمی ممنوع)</h3>
 <p class="small"><a href="https://www.nhs.uk/baby/first-aid-and-safety/first-aid/how-to-stop-a-child-from-choking/" rel="noopener" target="_blank">راهنمای رسمی NHS برای شیرخوار و کودک</a> · <a href="https://tinyhearts.com/blogs/emergency/choking-or-gagging" rel="noopener" target="_blank">تصویر تمرین روی مانکن شیرخوار – Tiny Hearts</a> · <a href="https://www.positivesafetytraining.co.uk/faq-safety-tips/first-aid-tips/choking-children-over-1-year/" rel="noopener" target="_blank">تصویر تمرین روی مانکن کودک بالای یک سال – Positive Safety</a></p>
 <div class="v15-choking-gallery">
-<figure class="v15-choking-photo"><img src="https://tinyhearts.com/cdn/shop/articles/Screenshot_123.jpg?v=1614598278" alt="عکس آموزشی مربی کمک‌های اولیه در حال نمایش ضربه پشت و فشار قفسه سینه روی مانکن شیرخوار" loading="lazy"><figcaption><strong>شیرخوار زیر یک سال:</strong> تصویر تمرین عملی روی مانکن؛ ابتدا تا ۵ ضربه پشت و در صورت رفع‌نشدن انسداد، تا ۵ فشار قفسه سینه. بین هر حرکت وضعیت را بررسی کنید.</figcaption></figure>
-<figure class="v15-choking-photo"><img src="https://www.positivesafetytraining.co.uk/_webedit/cached-images/188.jpg" alt="عکس آموزشی مربی کمک‌های اولیه در حال نمایش مانور رفع خفگی روی مانکن کودک بالای یک سال" loading="lazy"><figcaption><strong>کودک بالای یک سال:</strong> تصویر تمرین عملی روی مانکن؛ پس از ضربه‌های پشت، در صورت باقی‌ماندن انسداد از فشار شکمی استفاده می‌شود.</figcaption></figure>
+<figure class="v15-choking-photo"><img src="https://www.southtees.nhs.uk/wp-content/uploads/2023/06/07_IMG_1874-600x800.jpg" alt="عکس آموزشی مربی کمک‌های اولیه در حال نمایش ضربه پشت و فشار قفسه سینه روی مانکن شیرخوار" loading="lazy"><figcaption><strong>شیرخوار زیر یک سال:</strong> تصویر آموزشی رسمی از تمرین روی مانکن شیرخوار؛ تا ۵ ضربه پشت و در صورت رفع‌نشدن انسداد، تا ۵ فشار قفسه سینه. پس از هر حرکت وضعیت را بررسی کنید.</figcaption></figure>
+<figure class="v15-choking-photo"><img src="https://www.southtees.nhs.uk/wp-content/uploads/2023/06/08_IMG_1877-800x495.jpg" alt="عکس آموزشی مربی کمک‌های اولیه در حال نمایش مانور رفع خفگی روی مانکن کودک بالای یک سال" loading="lazy"><figcaption><strong>کودک بالای یک سال:</strong> تصویر آموزشی رسمی از تمرین روی مانکن شیرخوار؛ فشار قفسه سینه برای زیر یک سال است و فشار شکمی/هایملیخ برای شیرخوار ممنوع است.</figcaption></figure>
 </div>
 <p class="small muted">این تصاویر، عکس‌های آموزشیِ تمرین روی مانکن هستند و از وب‌سایت‌های منبع بارگذاری می‌شوند؛ برای نمایش به اینترنت نیاز دارند. برای شیرخوار زیر یک سال هرگز فشار شکمی/هایملیخ انجام ندهید. این تصاویر جایگزین آموزش عملی کمک‌های اولیه نیستند.</p>
 <p class="small">برای نوزاد زیر یک سال از فشار شکمی/هایملیخ استفاده نکنید؛ روش درست، تا ۵ ضربه پشت و در صورت نیاز تا ۵ فشار قفسه سینه است. برای کودک بالای یک سال، روش متفاوت است.</p>
@@ -3902,7 +3966,7 @@ function buildDevelopmentCheck(){
  const age=Math.max(0,Math.min(60,Math.floor(ageM))),band=devBand(age);
  if($('devAge'))$('devAge').value=String(age);
  if($('devName'))$('devName').value=child?.name||'';
- const previous=JSON.parse(localStorage.getItem('devAnswers_'+activeChildId+'_'+band)||'{}');
+ let previous={};try{const saved=JSON.parse(localStorage.getItem('devAnswers_'+activeChildId+'_'+band)||'{}');if(saved&&typeof saved==='object'&&!Array.isArray(saved))previous=saved;}catch(error){console.warn('پاسخ‌های قبلی پایش قابل خواندن نبودند؛ فرم تازه ساخته شد.',error);}
  root.innerHTML=DEV_DOMAINS.map((d,di)=>`<div class="card"><h3>${d.name}</h3>${d.items[band].map((q,i)=>{const v=previous[`${di}_${i}`];return `<div style="padding:10px 0;border-bottom:1px solid var(--line)"><strong>${i+1}. ${q}</strong><label style="display:flex;gap:8px;align-items:center;margin:10px 0"><input type="radio" name="dev_${di}_${i}" onchange="window.scoreDevelopment()" value="10" ${v==='10'?'checked':''} style="width:auto"> <span>بله، معمولاً انجام می‌دهد — ۱۰</span></label><label style="display:flex;gap:8px;align-items:center;margin:10px 0"><input type="radio" name="dev_${di}_${i}" onchange="window.scoreDevelopment()" value="5" ${v==='5'?'checked':''} style="width:auto"> <span>گاهی / در حال یادگیری — ۵</span></label><label style="display:flex;gap:8px;align-items:center;margin:10px 0"><input type="radio" name="dev_${di}_${i}" onchange="window.scoreDevelopment()" value="0" ${v==='0'?'checked':''} style="width:auto"> <span>هنوز انجام نمی‌دهد — ۰</span></label></div>`;}).join('')}</div>`).join('')+'';
  if(info)info.textContent=`پرونده فعال: ${child?.name||'کودک'} · سن تقویمی: ${Math.floor(ageInfo.chronologicalMonths)} ماه · ${ageInfo.adjust?'سن اصلاح‌شده: '+age+' ماه (کسر '+ageInfo.weeksEarly+' هفته نارس‌بودن)':'سن مبنا: '+age+' ماه'} · پرسش‌های همین بازه نمایش داده شده‌اند.`;
  const ci=$('devCorrectedAgeInfo');if(ci)ci.textContent=ageInfo.adjust?`سن تقویمی کودک ${Math.floor(ageInfo.chronologicalMonths)} ماه است؛ با کسر ${ageInfo.weeksEarly} هفته به علت تولد در هفته ${ageInfo.gestationalWeek}، سن اصلاح‌شده ${age} ماه محاسبه شد. پرسش‌ها و بازی‌ها بر همین اساس انتخاب شدند.`:(ageInfo.child.devPremature===true?`کودک در هفته ${ageInfo.gestationalWeek} متولد شده است؛ چون سن تقویمی او به ۲۴ ماه رسیده، برای انتخاب بازه از سن تقویمی استفاده می‌شود.`:`سن مبنا برای پرسش‌ها و بازی‌ها ${age} ماه است.`);
@@ -3923,25 +3987,51 @@ function renderDevelopmentHistory(){
  history.sort((a,b)=>(b.createdAt||0)-(a.createdAt||0));host.innerHTML=history.map(h=>{const date=h.createdAt?new Date(h.createdAt).toLocaleDateString('fa-IR'):'سابقه ذخیره‌شده قبلی';const concern=(h.result||[]).filter(x=>Number(x.sum)<20);const rows=(h.result||[]).map(x=>'<li>'+devSafe(x.name)+': '+Number(x.sum)+' از ۳۰'+(Number(x.sum)<20?' · نیازمند تمرین':'')+'</li>').join('');const games=concern.map(x=>'<button class="btn alt" type="button" onclick="devOpenSkillGames(\''+x.key+'\',\''+devSafe(x.name)+'\',\''+h.band+'\')">بازی‌های '+devSafe(x.name)+'</button>').join(' ');const practices=concern.map(x=>{const list=(h.practices&&h.practices[x.key])||DEV_PRACTICE_BY_AGE[h.band]?.[x.key]||[];return list.length?'<div class="notice muted"><strong>راهکارهای '+devSafe(x.name)+'</strong><ul>'+list.map(t=>'<li>'+devSafe(t)+'</li>').join('')+'</ul></div>':'';}).join('');return '<details class="card" style="margin:9px 0"><summary><strong>'+date+' · '+bandNames[h.band]+'</strong></summary><p class="small muted">'+(h.age===null?'':('سن هنگام پایش: '+h.age+' ماه · '))+(h.legacy?'نتیجه قدیمی بازیابی‌شده':'نتیجه ذخیره‌شده')+'</p><ul>'+rows+'</ul>'+practices+(games?'<div class="row" style="gap:6px;flex-wrap:wrap">'+games+'</div>':'<p class="small muted">در این پایش حیطه‌ای برای تمرین بیشتر علامت‌گذاری نشده بود.</p>')+'</details>';}).join('');
 }
 function scoreDevelopment(){
- const age=Math.max(0,Math.min(60,Number($('devAge')?.value||0))),band=devBand(age),result=[],answers={};
- DEV_DOMAINS.forEach((d,di)=>{let sum=0,answered=0;d.items[band].forEach((_,i)=>{const v=document.querySelector('input[name="dev_'+di+'_'+i+'"]:checked');if(v){sum+=Number(v.value);answered++;answers[di+'_'+i]=v.value;}});result.push({key:d.key,name:d.name,sum,answered});});
- const complete=result.every(x=>x.answered===3),total=result.reduce((a,x)=>a+x.sum,0);
- if(complete&&!devHasMamanyarSubscription()){try{localStorage.setItem('devScreeningFreeUsed_v1_'+activeChildId,'1');}catch(e){}}
- try{localStorage.setItem('devAnswers_'+activeChildId+'_'+band,JSON.stringify(answers));localStorage.setItem('devCheck_'+activeChildId+'_'+band,JSON.stringify(result));}catch(e){}
- if(complete){devSaveScreeningSnapshot(activeChildId,band,age,answers,result);}
- const rows=result.map(x=>{
-  const concern=x.answered===3&&x.sum<20,waiting=x.answered<3;
-  const practice=DEV_PRACTICE_BY_AGE[band]?.[x.key]||[];
-  const games=concern&&typeof window.devRenderSuggestedGames==='function'?window.devRenderSuggestedGames(x.key):'';
-  let html='<div class="card" style="margin:10px 0;padding:12px"><div style="display:flex;justify-content:space-between;gap:8px;align-items:center;flex-wrap:wrap"><strong>'+(concern?'⚠️':waiting?'⏳':'✅')+' '+x.name+'</strong><strong>'+x.sum+' از ۳۰</strong></div><div class="small muted">'+x.answered+' از ۳ پرسش پاسخ داده شده</div><div style="height:8px;background:#eee;border-radius:9px;overflow:hidden;margin:7px 0"><div style="height:8px;width:'+(x.sum/30*100)+'%;background:var(--teal)"></div></div>';
-  if(waiting)html+='<p class="small muted">برای نتیجه این حیطه، به هر سه پرسش پاسخ دهید.</p>';
-  else if(concern)html+='<div class="notice warning"><strong>🛠 راهکارهای پیشنهادی:</strong><ul>'+practice.map(t=>'<li>'+t+'</li>').join('')+'</ul></div><div class="card" style="margin-top:9px;padding:10px"><strong>🎲 بازی‌های پیشنهادی همین حیطه</strong><p class="small muted">برای دیدن بازی‌ها و روش اجرای آن‌ها، پنجره شیشه‌ای را باز کنید.</p><button class="btn alt" type="button" onclick="devOpenSkillGames(\''+x.key+'\',\''+escapeWhoHtml(x.name)+'\')">مشاهده بازی‌های این مهارت</button></div>';
-  else html+='<div class="notice good">در این چک‌لیست، فعلاً این حیطه به پیشنهاد تمرین اضافه نیاز نشان نمی‌دهد.</div>';
-  return html+'</div>';
- }).join('');
- const answeredTotal=result.reduce((a,x)=>a+x.answered,0);const overall='<div class="notice '+(result.some(x=>x.answered===3&&x.sum<20)?'warning':'muted')+'"><strong>امتیاز کل فعلی: '+total+' از ۱۵۰</strong><p class="small">'+answeredTotal+' از ۱۵ پاسخ ثبت شده است.'+(complete?' این جمع‌بندی مربوط به تمام پاسخ‌هاست.':' با انتخاب هر پاسخ، امتیاز کل و امتیاز حیطه‌ها به‌روزرسانی می‌شود.')+'</p><p class="small">این عدد خلاصه پاسخ‌های همین چک‌لیست آموزشی است و نمره تشخیصی یا نمره رسمی ASQ نیست.</p></div>';
- renderDevelopmentHistory();
- $('developmentResult').innerHTML='<h3>نتیجه پایش '+($('devName')?.value||'')+'</h3><p>سن بررسی: '+age+' ماه</p>'+overall+rows+'<p class="small muted">امتیاز کمتر از ۲۰ از ۳۰ در هر حیطه، فقط معیار داخلی برنامه برای پیشنهاد تمرین است و نقطه برش تشخیصی یا نمره رسمی ASQ/WHO نیست. اگر کودک مهارتی را که قبلاً داشته از دست داده، نگرانی جدی دارید یا چند مهارت را انجام نمی‌دهد، منتظر نمانید و برای ارزیابی حضوری با پزشک یا کارشناس رشد مشورت کنید.</p><button class="btn alt no-print" onclick="window.print()">چاپ نتیجه</button>';
+ const output=$('developmentResult');
+ try{
+  if(!activeChildId){if(output)output.innerHTML='<h3>نتیجه پایش</h3><div class="notice warning">ابتدا پرونده کودک را انتخاب کنید.</div>';return;}
+  const ageInfo=typeof getDevelopmentAgeInfo==='function'?getDevelopmentAgeInfo():null;
+  if(!ageInfo){if(output)output.innerHTML='<h3>نتیجه پایش</h3><div class="notice warning">برای محاسبه، تاریخ تولد کودک و پرونده فعال لازم است.</div>';return;}
+  const age=Math.max(0,Math.min(60,Math.floor(Number(ageInfo.adjustedMonths)||0)));
+  const band=devBand(age),result=[],answers={};
+  if(!Array.isArray(DEV_DOMAINS)||DEV_DOMAINS.length!==5)throw new Error('بانک حیطه‌های پایش بارگذاری نشده است.');
+  DEV_DOMAINS.forEach((d,di)=>{
+   const questions=d.items&&d.items[band];
+   if(!Array.isArray(questions)||questions.length!==3)throw new Error('پرسش‌های بازه سنی برای '+(d.name||'یک حیطه')+' کامل نیست.');
+   let sum=0,answered=0;
+   questions.forEach((_,i)=>{
+    const selected=document.querySelector('input[name="dev_'+di+'_'+i+'"]:checked');
+    if(selected){const value=Number(selected.value);if([0,5,10].includes(value)){sum+=value;answered++;answers[di+'_'+i]=String(value);}}
+   });
+   result.push({key:d.key,name:d.name,sum,answered});
+  });
+  const complete=result.every(x=>x.answered===3),total=result.reduce((a,x)=>a+x.sum,0);
+  try{
+   localStorage.setItem('devAnswers_'+activeChildId+'_'+band,JSON.stringify(answers));
+   localStorage.setItem('devCheck_'+activeChildId+'_'+band,JSON.stringify(result));
+  }catch(storageError){console.warn('ذخیره پاسخ‌های پایش ممکن نشد:',storageError);}
+  if(complete){
+   if(!devHasMamanyarSubscription()){try{localStorage.setItem('devScreeningFreeUsed_v1_'+activeChildId,'1');}catch(e){}}
+   try{devSaveScreeningSnapshot(activeChildId,band,age,answers,result);}catch(historyError){console.warn('ذخیره سابقه پایش انجام نشد:',historyError);}
+  }
+  const rows=result.map(x=>{
+   const concern=x.answered===3&&x.sum<20,waiting=x.answered<3;
+   const practice=DEV_PRACTICE_BY_AGE[band]?.[x.key]||[];
+   const games=concern&&typeof window.devRenderSuggestedGames==='function'?window.devRenderSuggestedGames(x.key):'';
+   let html='<div class="card" style="margin:10px 0;padding:12px"><div style="display:flex;justify-content:space-between;gap:8px;align-items:center;flex-wrap:wrap"><strong>'+(concern?'⚠️':waiting?'⏳':'✅')+' '+x.name+'</strong><strong>'+x.sum+' از ۳۰</strong></div><div class="small muted">'+x.answered+' از ۳ پرسش پاسخ داده شده</div><div style="height:8px;background:#eee;border-radius:9px;overflow:hidden;margin:7px 0"><div style="height:8px;width:'+(x.sum/30*100)+'%;background:var(--teal)"></div></div>';
+   if(waiting)html+='<p class="small muted">برای نتیجه کامل این حیطه، به هر سه پرسش پاسخ دهید؛ امتیاز فعلی به‌صورت موقت نمایش داده می‌شود.</p>';
+   else if(concern)html+='<div class="notice warning"><strong>🛠 راهکارهای پیشنهادی:</strong><ul>'+practice.map(t=>'<li>'+escapeWhoHtml(t)+'</li>').join('')+'</ul></div><div class="card" style="margin-top:9px;padding:10px"><strong>🎲 بازی‌های پیشنهادی همین حیطه</strong><p class="small muted">برای دیدن بازی‌ها و روش اجرای آن‌ها، پنجره شیشه‌ای را باز کنید.</p><button class="btn alt" type="button" onclick="devOpenSkillGames(\''+x.key+'\',\''+escapeWhoHtml(x.name)+'\')">مشاهده بازی‌های این مهارت</button></div>';
+   else html+='<div class="notice good">در این چک‌لیست، فعلاً این حیطه به پیشنهاد تمرین اضافه نیاز نشان نمی‌دهد.</div>';
+   return html+'</div>';
+  }).join('');
+  const answeredTotal=result.reduce((a,x)=>a+x.answered,0);
+  const overall='<div class="notice '+(result.some(x=>x.answered===3&&x.sum<20)?'warning':'muted')+'"><strong>امتیاز کل فعلی: '+total+' از ۱۵۰</strong><p class="small">'+answeredTotal+' از ۱۵ پاسخ ثبت شده است.'+(complete?' این جمع‌بندی مربوط به تمام پاسخ‌هاست.':' با انتخاب هر پاسخ، امتیاز کل و امتیاز حیطه‌ها به‌روزرسانی می‌شود.')+'</p><p class="small">این عدد خلاصه پاسخ‌های همین چک‌لیست آموزشی است و نمره تشخیصی یا نمره رسمی ASQ نیست.</p></div>';
+  try{renderDevelopmentHistory();}catch(historyRenderError){console.warn('نمایش سوابق پایش با خطا روبه‌رو شد:',historyRenderError);}
+  if(output)output.innerHTML='<h3>نتیجه پایش '+escapeWhoHtml($('devName')?.value||ageInfo.child?.name||'')+'</h3><p>سن بررسی: '+age+' ماه</p>'+overall+rows+'<p class="small muted">امتیاز کمتر از ۲۰ از ۳۰ در هر حیطه، فقط معیار داخلی برنامه برای پیشنهاد تمرین است و نقطه برش تشخیصی یا نمره رسمی ASQ/WHO نیست. اگر کودک مهارتی را که قبلاً داشته از دست داده، نگرانی جدی دارید یا چند مهارت را انجام نمی‌دهد، برای ارزیابی حضوری با پزشک یا کارشناس رشد مشورت کنید.</p><button class="btn alt no-print" onclick="window.print()">چاپ نتیجه</button>';
+ }catch(error){
+  console.error('خطای محاسبه نمره پایش:',error);
+  if(output)output.innerHTML='<h3>نتیجه پایش</h3><div class="notice warning"><strong>محاسبه نمره انجام نشد.</strong><p>فرم پایش را یک‌بار ببندید و دوباره باز کنید. اگر خطا تکرار شد، پرونده کودک و تاریخ تولد را بررسی کنید.</p><small>'+escapeWhoHtml(error&&error.message?error.message:'خطای نامشخص')+'</small></div>';
+ }
 }
 window.scoreDevelopment=scoreDevelopment;
 // پشتیبان رویداد: حتی اگر handler درون‌خطی اجرا نشود، هر تغییر پاسخ نمره را تازه می‌کند.
@@ -4022,15 +4112,17 @@ function devPremium(){
  // بازی‌ها و فعالیت‌های تکاملی فقط با محصول مستقل خودشان باز می‌شوند؛ اشتراک اصلی مامان‌یار کافی نیست.
  return !!(typeof verifiedEntitlements!=='undefined'&&(verifiedEntitlements.has('growth')||verifiedEntitlements.has('asqbook')||verifiedEntitlements.has('growth_full')));
 }
-function devTrialState(){
- try{const x=JSON.parse(localStorage.getItem('devActivityTrial_v1')||'null');return x&&x.started?x:null;}catch(e){return null;}
+function devTrialState(childId=activeChildId){
+ if(!childId)return null;
+ try{const x=JSON.parse(localStorage.getItem('devActivityTrial_v1_'+childId)||'null');return x&&x.started?x:null;}catch(e){return null;}
 }
-function devTrialActive(){
- const x=devTrialState();if(!x)return false;
- return Date.now()-Number(x.started)<3*86400000;
+function devTrialActive(childId=activeChildId){
+ const x=devTrialState(childId);if(!x)return false;
+ const started=Number(x.started);return Number.isFinite(started)&&Date.now()>=started&&Date.now()-started<3*86400000;
 }
-function devTrialAvailable(){
- return !devPremium()&&!localStorage.getItem('devActivityTrialUsed_v1');
+function devTrialAvailable(childId=activeChildId){
+ if(!childId||devPremium())return false;
+ try{return !localStorage.getItem('devActivityTrialUsed_v1_'+childId)&&!devTrialState(childId);}catch(e){return false;}
 }
 function devSafe(text){return typeof escapeWhoHtml==='function'?escapeWhoHtml(String(text??'')):String(text??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));}
 function devGetContext(){
@@ -4112,9 +4204,14 @@ window.devRenderSuggestedGames=function(domain){
  return DEV_GAME_BANK.filter(g=>g[1]===ctx.band&&g[2]===bankDomain).slice(0,2).map(g=>devRenderActivityCard(g,true,false)).join('');
 };
 window.devStartFreeTrial=function(){
- if(!devTrialAvailable())return;
- const val={started:Date.now(),version:1};localStorage.setItem('devActivityTrial_v1',JSON.stringify(val));localStorage.setItem('devActivityTrialUsed_v1','1');
- renderDevelopmentGames();
+ const childId=activeChildId;
+ if(!childId||!devTrialAvailable(childId))return;
+ const val={started:Date.now(),version:2,childId};
+ try{
+  localStorage.setItem('devActivityTrial_v1_'+childId,JSON.stringify(val));
+  localStorage.setItem('devActivityTrialUsed_v1_'+childId,'1');
+  renderDevelopmentGames();
+ }catch(error){console.error('شروع دوره آزمایشی ممکن نشد:',error);showMsg('شروع دوره آزمایشی ممکن نشد؛ فضای ذخیره‌سازی مرورگر را بررسی کنید.');}
 };
 window.devOpenGrowthStore=function(){
  if(typeof openBook==='function')openBook('asqbook');
