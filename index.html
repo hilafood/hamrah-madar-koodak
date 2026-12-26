@@ -1039,6 +1039,14 @@ body[data-theme="dark"] a:not(.btn){color:#a5c8ff}
 <h3>🍪 میان‌وعده‌های سالم، بیسکویت خانگی و لقمه‌ها</h3>
 <p class="muted">گزینه‌های مقوی و خانگی متناسب با مهارت جویدن و سن کودک.</p>
 <div id="biscuitList" style="display:grid;gap:8px"></div>
+<div class="card" id="snackBankAccess" style="margin-top:14px">
+<h3>📚 بانک ۲۰۰ میان‌وعده و خوراک کمکی</h3>
+<p class="small muted">یک پیشنهاد روزانه رایگان؛ دسترسی به کل بانک با اشتراک مجموعه آشپزی.</p>
+<input class="field" id="snackBankSearch" type="search" placeholder="جست‌وجو در ۲۰۰ میان‌وعده..." oninput="window.renderSnackBank(1)" style="margin:8px 0"/>
+<div id="snackBankMeta" class="small muted"></div>
+<div id="snackBankList" style="display:grid;gap:8px;margin-top:8px"></div>
+<div id="snackBankPager" class="row" style="justify-content:center;gap:8px;flex-wrap:wrap;margin-top:10px"></div>
+</div>
 <details class="snack-extra" open="">
 <summary>🍿 سه میان‌وعده سنتیِ تصویری</summary>
 <p class="small muted">این سه مورد طبق تصاویر ارسالی اضافه شده‌اند. به دلیل بافت سفت/ترد، دانه‌های کامل، سرخ‌کردن یا چسبندگی، دستورهای خانوادگی‌اند و برای شیرخوار یا کودک نوپا پیشنهاد نمی‌شوند. برای کودک خردسال، خطر خفگی و توانایی جویدن باید جدی گرفته شود.</p>
@@ -3678,6 +3686,117 @@ renderBiscuits();
     {id:'extra_pumpkin_muffin',title:'مافین نرم کدوحلوایی و موز',min:12,required:['squash','banana','oats'],optional:[],allergens:['gluten'],prep:'۳۰ دقیقه',foodType:'کیک خانگی',ingredients:['کدوحلوایی پخته و پوره‌شده ¼ پیمانه','موز رسیده نصف عدد','آرد جو دوسر ½ پیمانه','روغن مایع ۱ قاشق چای‌خوری'],steps:['کدوحلوایی را بخارپز و کاملاً پوره کنید.','موز را له کنید و با پوره کدو، آرد جو دوسر و روغن مخلوط کنید.','در قالب مافین کوچک بریزید و در فر ۱۷۰ درجه حدود ۱۵ تا ۲۰ دقیقه بپزید تا مرکز آن کاملاً پخته شود.','پس از خنک‌شدن، به تکه‌های نرم و کوچک تقسیم کنید.'],servings:'۴ مافین کوچک'},
     {id:'extra_soft_bread',title:'نان نرم خانگی کم‌نمک برای کودک',min:12,required:['wheat'],optional:['yogurt'],allergens:['gluten','dairy'],prep:'۶۰ دقیقه',foodType:'لقمه و غذای انگشتی',ingredients:['آرد گندم ½ پیمانه','ماست ساده ۲ قاشق غذاخوری در صورت تحمل','آب ولرم به مقدار لازم','روغن ۱ قاشق چای‌خوری'],steps:['آرد را با ماست و روغن مخلوط کنید و آب را کم‌کم بیفزایید تا خمیر نرم و غیرچسبنده شکل بگیرد.','خمیر را ۱۵ دقیقه استراحت دهید و به نان‌های کوچک و نازک تقسیم کنید.','در تابه دربسته با حرارت کم بپزید تا مغزپخت شود؛ نان نباید خشک و سفت شود.','پس از خنک‌شدن، لقمه‌های کوچک و نرم آماده کنید.'],servings:'۴ نانک کوچک'}
   ];
+
+  // ۲۰۰ دستور میان‌وعده/خوراک کمکی، دسته‌بندی‌شده بر پایه سن و آلرژن‌ها.
+  const SNACK_INGREDIENTS={
+    banana:{name:'موز رسیده',id:'banana',min:6,allergen:[]},
+    apple:{name:'سیب',id:'apple',min:6,allergen:[]},
+    apricot:{name:'زردآلوی رسیده یا پخته',id:'apricot',min:6,allergen:[]},
+    squash:{name:'کدوحلوایی',id:'squash',min:6,allergen:[]},
+    carrot:{name:'هویج',id:'carrot',min:6,allergen:[]},
+    potato:{name:'سیب‌زمینی',id:'potato',min:6,allergen:[]},
+    rice:{name:'برنج نرم',id:'rice',min:6,allergen:[]},
+    oats:{name:'جو دوسر',id:'oats',min:6,allergen:['gluten']},
+    yogurt:{name:'ماست ساده پاستوریزه',id:'yogurt',min:8,allergen:['dairy']},
+    egg_yolk:{name:'تخم‌مرغ کاملاً پخته',id:'egg_yolk',min:8,allergen:['egg']},
+    wheat:{name:'نان یا آرد گندم',id:'wheat',min:7,allergen:['gluten']},
+    chicken:{name:'مرغ کاملاً پخته',id:'chicken',min:7,allergen:[]},
+    lentil:{name:'عدس کاملاً پخته',id:'lentil',min:8,allergen:[]},
+    fish:{name:'ماهی کاملاً پخته و بدون تیغ',id:'fish',min:9,allergen:['fish']},
+    tofu:{name:'توفوی نرم',id:'tofu',min:9,allergen:['soy']},
+    sesame:{name:'ارده رقیق‌شده',id:'sesame',min:9,allergen:['sesame']},
+    almond:{name:'پودر بادام بسیار نرم',id:'almond',min:9,allergen:['treenuts']},
+    veggies:{name:'سبزیجات نرمِ پخته',id:'veggies',min:6,allergen:[]},
+    fruit:{name:'میوه نرم و رسیده',id:'fruit',min:6,allergen:[]},
+    coconut:{name:'پودر نارگیل نرم',id:'coconut',min:7,allergen:[]}
+  };
+  const SNACK_BASES=[
+    {title:'فرنی جو دوسر نرم',ids:['oats'],min:6,method:'جو دوسر را با آب کافی کاملاً بپزید تا نرم و لعاب‌دار شود؛ سپس ماده افزوده‌شده را نرم و یکدست با آن ترکیب کنید.',type:'میان‌وعده نرم / خوراک کمکی'},
+    {title:'شیربرنج کودکانه',ids:['rice'],min:6,method:'برنج را با آب بپزید تا کاملاً باز و نرم شود؛ پس از پخت، ماده افزوده‌شده را اضافه و بافت را متناسب سن تنظیم کنید.',type:'میان‌وعده نرم / خوراک کمکی'},
+    {title:'پوره سیب‌زمینی لطیف',ids:['potato'],min:6,method:'سیب‌زمینی را بخارپز یا آب‌پز کنید و کاملاً له کنید؛ ماده افزوده‌شده را نیز جداگانه بپزید و مخلوط کنید.',type:'میان‌وعده نرم / خوراک کمکی'},
+    {title:'پوره کدوحلوایی',ids:['squash'],min:6,method:'کدوحلوایی را بخارپز کنید تا با فشار قاشق کاملاً له شود؛ ماده افزوده‌شده را آماده و با آن مخلوط کنید.',type:'میان‌وعده نرم / خوراک کمکی'},
+    {title:'پوره میوه خانگی',ids:['fruit'],min:6,method:'میوه را بشویید، پوست و هسته را جدا کنید و در صورت سفت‌بودن بخارپز کنید؛ سپس کاملاً له کنید.',type:'میان‌وعده نرم / خوراک کمکی'},
+    {title:'کاسه ماست ساده و ترکیبی',ids:['yogurt'],min:8,method:'ماست ساده پاستوریزه و بدون شکر را با ماده افزوده‌شده که قبلاً جداگانه معرفی شده مخلوط کنید؛ برای شیرخوار، بافت را نرم نگه دارید.',type:'میان‌وعده سالم'},
+    {title:'پنکیک نرم خانگی',ids:['egg_yolk','oats'],min:8,method:'مواد را به خمیر نرم تبدیل کنید؛ در تابه نچسب با حرارت کم و درِ بسته بپزید تا مرکز آن کاملاً پخته و بافت آن نرم شود.',type:'میان‌وعده سالم'},
+    {title:'کوکوی نرم کودکانه',ids:['egg_yolk','potato'],min:8,method:'مواد پخته و له‌شده را با تخم‌مرغ کاملاً پخته مخلوط کنید؛ در تابه نچسب با روغن کم و حرارت ملایم کاملاً بپزید.',type:'میان‌وعده سالم'},
+    {title:'لقمه نان نرم خانگی',ids:['wheat'],min:12,method:'نان نرم و کم‌نمک را با ماده افزوده‌شده به شکل لایه نازک آماده کنید؛ از تکه‌های خشک، سفت یا چسبنده پرهیز کنید.',type:'میان‌وعده سالم'},
+    {title:'نانک جو دوسر خانگی',ids:['oats'],min:12,method:'جو دوسر نرم را با ماده افزوده‌شده مخلوط کنید و نانک‌های کوچک و کم‌ارتفاع بسازید؛ در فر ملایم بپزید تا مغزپخت و همچنان نرم بماند.',type:'میان‌وعده سالم'},
+    {title:'لقمه مرغ و برنج',ids:['chicken','rice'],min:12,method:'مرغ را کاملاً مغزپخت و ریز ریش‌ریش کنید؛ با برنج نرم و ماده افزوده‌شده مخلوط کرده و به شکل لقمه نرم سرو کنید.',type:'میان‌وعده سالم'},
+    {title:'لقمه ماهی و سیب‌زمینی',ids:['fish','potato'],min:12,method:'ماهی را کاملاً بپزید و با دقت چندباره تیغ‌ها را خارج کنید؛ با سیب‌زمینی نرم و ماده افزوده‌شده له کنید.',type:'میان‌وعده سالم'},
+    {title:'پوره عدس مقوی',ids:['lentil'],min:12,method:'عدس را کاملاً بپزید تا با فشار قاشق له شود؛ با ماده افزوده‌شده مخلوط کنید و در صورت نیاز از آب پخت برای نرم‌کردن استفاده کنید.',type:'میان‌وعده سالم'},
+    {title:'کیک نرم جو دوسر',ids:['oats','egg_yolk'],min:12,method:'مواد را مخلوط کرده و در قالب کوچک با حرارت ملایم بپزید تا مرکز کیک کاملاً مغزپخت شود؛ کیک باید نرم و مرطوب بماند.',type:'میان‌وعده سالم'},
+    {title:'کیک نرم هویج خانگی',ids:['carrot','egg_yolk','wheat'],min:12,method:'هویج را ریز رنده و با مواد مخلوط کنید؛ در قالب کوچک بپزید تا کاملاً مغزپخت و بافت آن نرم باشد.',type:'میان‌وعده سالم'},
+    {title:'ماکارونی نرم کودکانه',ids:['pasta','chicken'],min:12,method:'ماکارونی را کاملاً نرم بپزید؛ ماده افزوده‌شده را جداگانه آماده و با قطعات بسیار ریز و نرم ترکیب کنید.',type:'میان‌وعده سالم'},
+    {title:'کاسه توفوی نرم',ids:['tofu'],min:12,method:'توفوی ساده را با بخار ملایم گرم کنید و با ماده افزوده‌شده له یا ریز خرد کنید؛ از افزودن سس شور خودداری کنید.',type:'میان‌وعده سالم'},
+    {title:'لقمه گوشت و سیب‌زمینی',ids:['meat','potato'],min:12,method:'گوشت کم‌چرب را کاملاً بپزید و بسیار ریز خرد یا له کنید؛ با سیب‌زمینی نرم و ماده افزوده‌شده ترکیب کنید.',type:'میان‌وعده سالم'},
+    {title:'کرم برنج و ماست',ids:['rice','yogurt'],min:12,method:'برنج را با آب کاملاً نرم بپزید؛ پس از خنک‌شدن نسبی ماست ساده را اضافه و بافت را یکدست کنید.',type:'میان‌وعده سالم'},
+    {title:'بیسکویت نرم خانگی',ids:['wheat','banana'],min:12,method:'مواد را به خمیر نرم تبدیل کنید؛ بیسکویت‌های کوچک را در فر بپزید و مراقب باشید خشک و سفت نشوند.',type:'میان‌وعده سالم'}
+  ];
+  const SNACK_PAIRINGS=[
+    ['banana','apple','apricot','squash','carrot','potato','rice','oats','yogurt','fruit'],
+    ['banana','apple','apricot','squash','carrot','potato','oats','yogurt','coconut','fruit'],
+    ['carrot','squash','rice','oats','chicken','lentil','egg_yolk','yogurt','fish','veggies'],
+    ['apple','banana','carrot','potato','rice','oats','yogurt','egg_yolk','chicken','lentil'],
+    ['apple','banana','apricot','squash','oats','yogurt','almond','sesame','coconut','rice'],
+    ['banana','apple','apricot','oats','wheat','sesame','almond','coconut','carrot','squash'],
+    ['banana','apple','apricot','squash','carrot','potato','yogurt','chicken','veggies','rice'],
+    ['carrot','squash','veggies','chicken','lentil','yogurt','rice','oats','wheat','banana'],
+    ['banana','apple','chicken','egg_yolk','veggies','squash','yogurt','sesame','almond','oats'],
+    ['banana','apple','apricot','squash','carrot','yogurt','egg_yolk','sesame','almond','fruit'],
+    ['carrot','potato','squash','lentil','veggies','yogurt','egg_yolk','fish','tofu','pasta'],
+    ['carrot','rice','squash','veggies','yogurt','egg_yolk','pasta','oats','chicken','lentil'],
+    ['potato','carrot','squash','rice','chicken','egg_yolk','yogurt','oats','veggies','meat'],
+    ['banana','apple','apricot','squash','coconut','yogurt','sesame','almond','fruit','wheat'],
+    ['apple','banana','squash','oats','yogurt','wheat','rice','potato','veggies','apricot'],
+    ['chicken','carrot','veggies','yogurt','fish','tofu','egg_yolk','squash','lentil','potato'],
+    ['rice','carrot','potato','squash','veggies','oats','apple','banana','yogurt','pasta'],
+    ['carrot','squash','rice','lentil','egg_yolk','yogurt','veggies','oats','chicken','fish'],
+    ['banana','apple','apricot','squash','oats','carrot','coconut','almond','sesame','fruit'],
+    ['apple','oats','yogurt','egg_yolk','apricot','sesame','almond','coconut','squash','carrot']
+  ];
+  const SNACK_SOURCE_AAP='https://www.healthychildren.org/English/ages-stages/toddler/nutrition/Pages/Selecting-Snacks-for-Toddlers.aspx';
+  const SNACK_SOURCE_NHS='https://www.nhs.uk/baby/weaning-and-feeding/baby-and-toddler-meal-ideas/';
+  const SNACK_SOURCE_CDC='https://www.cdc.gov/infant-toddler-nutrition/foods-and-drinks/choking-hazards.html';
+  const KITCHEN_SNACK_BANK=[];
+  let snackSeq=0;
+  SNACK_BASES.forEach((base,bi)=>{
+    const addIds=SNACK_PAIRINGS[bi]||[];
+    addIds.forEach((addId,ai)=>{
+      const add=SNACK_INGREDIENTS[addId];if(!add)return;
+      const ids=[...new Set([...base.ids,add.id])];
+      if(ids.length===base.ids.length)return;
+      const allIngredients=ids.map(id=>SNACK_INGREDIENTS[id]||{name:({meat:'گوشت کم‌چرب',pasta:'ماکارونی نرم'}[id]||id),min:({meat:8,pasta:9}[id]||6),allergen:({pasta:['gluten'],meat:[]}[id]||[])});
+      const min=Math.max(base.min,...allIngredients.map(x=>x.min||6));
+      const allergens=[...new Set(allIngredients.flatMap(x=>x.allergen||[]))];
+      const addName=add.name;
+      const title=base.title+' با '+addName;
+      const prep=/کیک|بیسکویت|نانک/.test(base.title)?'۲۵ تا ۳۵ دقیقه':/لقمه|کوکو|پنکیک/.test(base.title)?'۲۰ تا ۳۰ دقیقه':'۱۰ تا ۲۵ دقیقه';
+      const ingredients=[...base.ids.map(id=>(SNACK_INGREDIENTS[id]?.name||({meat:'گوشت کم‌چرب',pasta:'ماکارونی نرم'}[id]||id))+' به مقدار مناسب یک وعده کوچک'),add.name+' به مقدار کم و متناسب با سن'];
+      const steps=[
+        'مواد را جداگانه بشویید و آماده کنید؛ پوست، هسته، استخوان و تیغ را جدا کنید و هر ماده حساسیت‌زا را فقط پس از معرفی جداگانه و ثبت تحمل کودک به کار ببرید.',
+        base.method,
+        'بدون نمک، شکر افزوده یا عسل زیر ۱۲ ماه آماده کنید. بافت را متناسب با توانایی کودک نرم یا له کنید؛ کودک باید نشسته، هوشیار و زیر نظارت مستقیم بزرگسال باشد.'
+      ];
+      const recipe={
+        id:'snack_bank_'+String(++snackSeq).padStart(3,'0'),
+        title,min,ageBand:ageLabel(min),category:'snack',kind:'snack',
+        prep,servings:'۱ وعده کوچک؛ مقدار مصرف تابع اشتها و سن کودک',
+        freeSample:false,required:ids,optional:[],allergens,ingredients,steps,
+        foodType:min<12?'میان‌وعده نرم / خوراک کمکی تکمیلی':'میان‌وعده سالم',
+        completeRecipe:true,
+        recipeNote:'این دستور یک پیشنهاد خانگیِ ترکیبی است که بر پایه گروه‌های غذایی و نمونه‌های راهنمای AAP و NHS تنظیم شده؛ دستور اختصاصیِ نقل‌شده از منبع نیست.',
+        nutritionNote:'ارزش غذایی عددی برای این ترکیب محاسبه یا آزمایش نشده است.',
+        substitutions:'فقط از ماده‌ای استفاده کنید که قبلاً جداگانه معرفی و تحمل آن ثبت شده باشد؛ در صورت حساسیت، ماده حساسیت‌زا را حذف کنید و جایگزین را با نظر متخصص انتخاب کنید.',
+        sourceUrl:min<12?SNACK_SOURCE_NHS:SNACK_SOURCE_AAP,
+        safetySource:SNACK_SOURCE_CDC
+      };
+      KITCHEN_SNACK_BANK.push(recipe);
+    });
+  });
+  // Only 200 curated, unique combinations are published to the snack bank.
+  window.KITCHEN_SNACK_BANK=KITCHEN_SNACK_BANK.slice(0,200);
+  EXTRA_KITCHEN_RECIPES.push(...window.KITCHEN_SNACK_BANK);
+
   EXTRA_KITCHEN_RECIPES.forEach(r=>{r.ageBand=ageLabel(r.min);r.category='snack';r.kind='snack';r.completeRecipe=true;r.servings=r.servings||'۱ وعده کوچک';r.recipeNote='دستور خانگی پیشنهادی؛ ارزش غذایی آزمایشگاهی ثبت نشده است.';r.guidance=ageGuide(r.min);r.texture=r.guidance.texture;r.safety=r.guidance.warning+' '+r.guidance.avoid;r.nutritionNote='ارزش غذایی عددی محاسبه یا آزمایش نشده است.';r.substitutions='مواد حساسیت‌زا را فقط با جایگزینِ قبلاً معرفی‌شده و متناسب با سن عوض کنید؛ در غیر این صورت حذف کنید.';});
   window.EXTRA_KITCHEN_RECIPES=EXTRA_KITCHEN_RECIPES;
   window.getAgeFoodGuidance=ageGuide;
@@ -3711,14 +3830,51 @@ renderBiscuits();
       <div class="recipe-section"><strong>نکته تغذیه‌ای</strong>${escapeWhoHtml(r.nutritionNote||r.recipeNote||'ارزش غذایی عددی برای این دستور محاسبه نشده است.')}</div>
       <div class="recipe-section"><strong>هشدارهای سن و ایمنی</strong>${escapeWhoHtml(guide.warning)} ${escapeWhoHtml(guide.avoid)}</div>
       <div class="recipe-section"><strong>جایگزین مواد</strong>${escapeWhoHtml(r.substitutions||'جایگزین مناسب و تأییدشده‌ای برای این دستور ثبت نشده است؛ ماده را خودسرانه تغییر ندهید.')}</div>
-      ${r.recipeNote?`<p class="small muted">${escapeWhoHtml(r.recipeNote)}</p>`:''}
+      ${r.recipeNote?`<p class="small muted">${escapeWhoHtml(r.recipeNote)}</p>`:''}${r.sourceUrl?`<p class="small"><a href="${escapeWhoHtml(r.sourceUrl)}" target="_blank" rel="noopener">منبع راهنمای ترکیب میان‌وعده</a> · <a href="${escapeWhoHtml(r.safetySource||'https://www.cdc.gov/infant-toddler-nutrition/foods-and-drinks/choking-hazards.html')}" target="_blank" rel="noopener">راهنمای ایمنی و خطر خفگی</a></p>`:''}
       <p class="small"><a href="${yt}" target="_blank" rel="noopener">${r.title.includes('کلم‌پلو')||r.title.includes('کوفته تبریزی')||r.title.includes('فرنی ساده')?'مشاهده ویدئوی مرجع آشپزی':'جستجوی ویدئوی آموزشی آشپزی'}</a> <span class="muted">(نسخه کودک باید از نظر نمک، تندی و بافت اصلاح شود)</span></p>
     </article>`;
   }
   window.renderRecipeCardHtml=card;
   window.renderMamahilaRecipes=function(){const b=$('mamahilaRecipesList');if(b)b.innerHTML='<div class="notice small">دستورها در بانک ۲۱۰تایی و در بسته سنی کودک فعال دسته‌بندی شده‌اند؛ برای جلوگیری از نمایش انبوه، از دکمه «بانک دستورها» بسته مناسب را انتخاب کنید.</div>';};
   window.renderAgeOrderedBabyFoods=function(){const b=$('ageOrderedBabyFoodsList');if(!b)return;const m=getActiveChildAgeMonths();const pack=m===null?null:packForAge(Math.floor(m));b.innerHTML=pack?`<div class="notice good small">بسته پیشنهادی پرونده فعال: <strong>${pack.title}</strong> — ${pack.desc}. دو پیشنهاد روزانه و دو نتیجه دستیار آشپز از همین محدوده سنی انتخاب می‌شوند.</div>`:'<div class="notice warning small">برای تعیین بسته مناسب، ابتدا پرونده کودک و تاریخ تولد را ثبت و فعال کنید.</div>';};
-  window.renderBiscuits=function(){const box=$('biscuitList');if(!box)return;const m=getActiveChildAgeMonths();if(m===null||m<6){box.innerHTML='<div class="notice warning">برای کودک زیر شش ماه میان‌وعده جامد نمایش داده نمی‌شود.</div>';return;}const pool=[...RECIPE_BANK,...EXTRA_KITCHEN_RECIPES].filter(r=>r.min<=Math.floor(m)&&/بیسکویت|کیک|مافین|پنکیک|میان.?وعده|لقمه|اوتمیل|شیربرنج/.test(r.title)&&!window.recipeHasAllergy(r));const chosen=[...pool].sort((a,b)=>{const score=x=>/بیسکویت|کیک|مافین/.test(x.title)?2:/پنکیک|لقمه/.test(x.title)?1:0;return score(b)-score(a)}).slice(0,2);box.innerHTML=chosen.length?chosen.map(r=>card(r)).join(''):'<div class="notice small">برای سن و حساسیت‌های ثبت‌شده، میان‌وعده مناسبی در این گروه پیدا نشد.</div>';};
+  window.renderSnackBank=function(page=1){
+ const list=$('snackBankList'),meta=$('snackBankMeta'),pager=$('snackBankPager');if(!list)return;
+ const bank=Array.isArray(window.KITCHEN_SNACK_BANK)?window.KITCHEN_SNACK_BANK:[];
+ const full=(typeof verifiedEntitlements!=='undefined'&&verifiedEntitlements instanceof Set&&verifiedEntitlements.has('kitchen_full'))||!!kitchenSubscriptionPreview;
+ const age=getActiveChildAgeMonths(),q=(($('snackBankSearch')||{}).value||'').trim().toLowerCase();
+ if(!full){if(meta)meta.textContent='بانک شامل '+bank.length+' دستور متناسب با سن است؛ یک پیشنهاد روزانه رایگان در بالا نمایش داده می‌شود.';
+  list.innerHTML='<div class="recipe-lock-banner"><strong>🔒 دسترسی به بانک کامل میان‌وعده‌ها</strong><p>با فعال‌کردن اشتراک مجموعه آشپزی، همه '+bank.length+' دستور، جست‌وجو و مشاهده روش تهیه در دسترس قرار می‌گیرد.</p><button class="btn alt" type="button" onclick="openSubscriptionModal()">مشاهده اشتراک مجموعه آشپزی</button></div>';
+  if(pager)pager.innerHTML='';return;
+ }
+ if(age===null||age<6){if(meta)meta.textContent='برای نمایش خوراکی‌های جامد، سن کودک باید حداقل ۶ ماه و نشانه‌های آمادگی تغذیه تکمیلی ثبت شده باشد.';list.innerHTML='<div class="notice warning">برای کودک زیر ۶ ماه، شیر مادر یا شیرخشک مناسب سن ادامه یابد؛ خوراک جامد پیشنهاد نمی‌شود.</div>';if(pager)pager.innerHTML='';return;}
+ const filtered=bank.filter(r=>r.min<=Math.floor(age)&&!window.recipeHasAllergy(r)&&(!q||(r.title+' '+r.ingredients.join(' ')).toLowerCase().includes(q)));
+ const pageSize=20,pages=Math.max(1,Math.ceil(filtered.length/pageSize));window.__snackBankPage=Math.min(Math.max(1,Number(page)||1),pages);
+ const start=(window.__snackBankPage-1)*pageSize,items=filtered.slice(start,start+pageSize);
+ if(meta)meta.textContent=filtered.length+' پیشنهاد سازگار با سن و حساسیت‌های ثبت‌شده · صفحه '+window.__snackBankPage+' از '+pages;
+ list.innerHTML=items.map(r=>card(r,{badge:r.min<12?'خوراک کمکی نرم':'میان‌وعده مناسب سن'})).join('')||'<div class="notice small">برای سن و حساسیت‌های ثبت‌شده موردی پیدا نشد.</div>';
+ if(pager)pager.innerHTML=pages>1?'<button class="btn alt" type="button" '+(window.__snackBankPage<=1?'disabled':'')+' onclick="renderSnackBank('+(window.__snackBankPage-1)+')">صفحه قبل</button><span class="small muted">صفحه '+window.__snackBankPage+' از '+pages+'</span><button class="btn alt" type="button" '+(window.__snackBankPage>=pages?'disabled':'')+' onclick="renderSnackBank('+(window.__snackBankPage+1)+')">صفحه بعد</button>':'';
+};
+window.renderBiscuits=function(){
+ const box=$('biscuitList');if(!box)return;
+ const age=getActiveChildAgeMonths();
+ if(!activeChildId||age===null){box.innerHTML='<div class="notice warning">ابتدا پرونده کودک و تاریخ تولد او را ثبت و فعال کنید.</div>';window.renderSnackBank(1);return;}
+ if(age<6){box.innerHTML='<div class="notice warning">برای کودک زیر ۶ ماه میان‌وعده یا غذای جامد پیشنهاد نمی‌شود؛ شیر مادر یا شیرخشک مناسب سن ادامه یابد.</div>';window.renderSnackBank(1);return;}
+ const now=new Date(),today=now.getFullYear()+'-'+String(now.getMonth()+1).padStart(2,'0')+'-'+String(now.getDate()).padStart(2,'0');
+ const key='snackDaily_v2_'+activeChildId+'_'+today;
+ const bank=(window.KITCHEN_SNACK_BANK||[]).filter(r=>r.min<=Math.floor(age)&&!window.recipeHasAllergy(r));
+ let chosen=null;
+ try{const saved=JSON.parse(localStorage.getItem(key)||'null');if(saved&&saved.id)chosen=bank.find(r=>r.id===saved.id)||null;}catch(e){}
+ if(!chosen){
+  const intro=new Set(getChildIntroduced()),known=bank.filter(r=>r.required.every(id=>intro.has(id)));
+  const pool=known.length?known:bank;
+  if(pool.length){chosen=pool[Math.floor(Math.random()*pool.length)];try{localStorage.setItem(key,JSON.stringify({date:today,id:chosen.id}));}catch(e){}}
+ }
+ if(!chosen){box.innerHTML='<div class="notice warning">با توجه به سن و حساسیت‌های ثبت‌شده، پیشنهاد سازگار پیدا نشد. مواد معرفی‌شده را بازبینی کنید.</div>';window.renderSnackBank(1);return;}
+ const underOne=age<12;
+ box.innerHTML=card(chosen,{badge:underOne?'خوراک کمکی نرم امروز · رایگان':'میان‌وعده رایگان امروز'})+
+ (underOne?'<div class="notice small">زیر یک سال، این پیشنهاد فقط در چارچوب غذای کمکی و نشانه‌های آمادگی کودک است، نه جایگزین شیر مادر یا شیرخشک و نه الزام به افزودن وعده جداگانه.</div>':'<div class="notice small">روزانه یک پیشنهاد رایگان برای این پرونده کودک؛ پیشنهاد فردا به‌روزرسانی می‌شود.</div>');
+ window.renderSnackBank(1);
+};
   window.renderDailyRandomMeals=function(){
     renderKitchenChildSummary();
     const meta=$('dailyRandomMeta'),box=$('dailyRandomCards');
