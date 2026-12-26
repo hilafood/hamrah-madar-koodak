@@ -4293,9 +4293,11 @@ function devPremium(){
  // بازی‌ها و فعالیت‌های تکاملی فقط با محصول مستقل خودشان باز می‌شوند؛ اشتراک اصلی مامان‌یار کافی نیست.
  return !!(typeof verifiedEntitlements!=='undefined'&&(verifiedEntitlements.has('growth')||verifiedEntitlements.has('asqbook')||verifiedEntitlements.has('growth_full')));
 }
+function devStorageGet(key){try{const v=localStorage.getItem(key);if(v!==null)return v;}catch(e){}try{return sessionStorage.getItem(key);}catch(e){return null;}}
+function devStorageSet(key,value){try{localStorage.setItem(key,value);return 'persistent';}catch(e){try{sessionStorage.setItem(key,value);return 'session';}catch(err){throw err;}}}
 function devTrialState(childId=activeChildId){
  if(!childId)return null;
- try{const x=JSON.parse(localStorage.getItem('devActivityTrial_v1_'+childId)||'null');return x&&x.started?x:null;}catch(e){return null;}
+ try{const x=JSON.parse(devStorageGet('devActivityTrial_v1_'+childId)||'null');return x&&x.started?x:null;}catch(e){return null;}
 }
 function devTrialActive(childId=activeChildId){
  const x=devTrialState(childId);if(!x)return false;
@@ -4303,7 +4305,7 @@ function devTrialActive(childId=activeChildId){
 }
 function devTrialAvailable(childId=activeChildId){
  if(!childId||devPremium())return false;
- try{return !localStorage.getItem('devActivityTrialUsed_v1_'+childId)&&!devTrialState(childId);}catch(e){return false;}
+ return !devStorageGet('devActivityTrialUsed_v1_'+childId)&&!devTrialState(childId);
 }
 function devSafe(text){return typeof escapeWhoHtml==='function'?escapeWhoHtml(String(text??'')):String(text??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));}
 function devGetContext(){
@@ -4328,7 +4330,7 @@ function devWeekKey(ctx){
  const d=devWeekStart();return 'devWeek_'+ctx.child.id+'_'+ctx.band+'_'+d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');
 }
 function devBuildWeek(ctx){
- const pool=DEV_GAME_BANK.filter(x=>x[1]===ctx.band);
+ const pool=DEV_GAME_BANK.filter(x=>Array.isArray(x)&&x[1]===ctx.band);
  const focus=devFocusDomains(ctx);
  const week=devWeekStart(),seed=week.getFullYear()*10000+(week.getMonth()+1)*100+week.getDate()+String(ctx.child.id).length*17;
  let offset=seed%pool.length;
@@ -4382,17 +4384,18 @@ window.devOpenSkillGames=function(domain,label,bandOverride){
 window.devRenderSuggestedGames=function(domain){
  const ctx=devGetContext();if(!ctx)return '';
  const bankDomain=({communication:'language',problem:'cognitive',personal:'social'})[domain]||domain;
- return DEV_GAME_BANK.filter(g=>g[1]===ctx.band&&g[2]===bankDomain).slice(0,2).map(g=>devRenderActivityCard(g,true,false)).join('');
+ return DEV_GAME_BANK.filter(g=>Array.isArray(g)&&g[1]===ctx.band&&g[2]===bankDomain).slice(0,2).map(g=>devRenderActivityCard(g,true,false)).join('');
 };
 window.devStartFreeTrial=function(){
  const childId=activeChildId;
  if(!childId||!devTrialAvailable(childId))return;
- const val={started:Date.now(),version:2,childId};
+ const val={started:Date.now(),version:3,childId};
  try{
-  localStorage.setItem('devActivityTrial_v1_'+childId,JSON.stringify(val));
-  localStorage.setItem('devActivityTrialUsed_v1_'+childId,'1');
+  const storage=devStorageSet('devActivityTrial_v1_'+childId,JSON.stringify(val));
+  devStorageSet('devActivityTrialUsed_v1_'+childId,'1');
   renderDevelopmentGames();
- }catch(error){console.error('شروع دوره آزمایشی ممکن نشد:',error);showMsg('شروع دوره آزمایشی ممکن نشد؛ فضای ذخیره‌سازی مرورگر را بررسی کنید.');}
+  if(storage==='session')showMsg('دوره سه‌روزه در این نشست فعال شد؛ چون ایتا اجازه ذخیره پایدار نمی‌دهد، ممکن است با بستن کامل ایتا وضعیت دوره حفظ نشود.');
+ }catch(error){console.error('شروع دوره آزمایشی ممکن نشد:',error);showMsg('ذخیره‌سازی ایتا در دسترس نیست؛ لطفاً یک‌بار برنامه ایتا را به‌روزرسانی و دوباره باز کنید.');}
 };
 window.devOpenGrowthStore=function(){
  if(typeof openBook==='function')openBook('asqbook');
