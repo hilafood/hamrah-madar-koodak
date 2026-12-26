@@ -2362,12 +2362,12 @@ function drawWhoChart(chartId,analysisId,key,title,unit,maxMonths,child,list){
   const xStep=maxMonths===18?3:12,xLabels=[];for(let a=0;a<=maxMonths;a+=xStep)xLabels.push(`<text x="${x(a).toFixed(1)}" y="${H-7}" text-anchor="middle">${a}</text>`);
   el.innerHTML=`<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="نمودار رشد ${title}" preserveAspectRatio="xMidYMid meet"><line class="gridline" x1="${L}" y1="${T}" x2="${W-R}" y2="${T}"/><line class="gridline" x1="${L}" y1="${(T+H-B)/2}" x2="${W-R}" y2="${(T+H-B)/2}"/><line class="gridline" x1="${L}" y1="${H-B}" x2="${W-R}" y2="${H-B}"/>${curves}${childLine}${correctionMarks}${dots}${yLabels}${xLabels.join('')}</svg>`;
 
-  if(!valid.length){const needsPreterm=preterm&&list.some(r=>{const pma=whoPostmenstrualAgeDays(child,r.date),v=Number(r[key==='w'?'w':key==='h'?'h':'head']);return pma!==null&&pma<448&&v>0});analysis.innerHTML=`<div class="who-analysis ${needsPreterm?'warning':''}"><h5>نمودار ${title}</h5><p>${needsPreterm?'این پرونده نارس است (تولد پیش از ۳۷ هفته کامل). تا ۶۴ هفته سن پس از قاعدگی، اندازه‌گیری‌ها باید با استاندارد اختصاصی نوزاد نارس INTERGROWTH-21st بررسی شوند؛ نمودار WHO در این بازه به‌جای آن نمایش داده نمی‌شود.':'هنوز اندازه‌گیری معتبری در بازه استاندارد WHO ثبت نشده است.'}</p>${needsPreterm?'<div class="notice warning"><strong>نمودار اختصاصی نوزاد نارس</strong><p>اندازه‌گیری‌های این بازه باید با استاندارد INTERGROWTH-21st تفسیر شوند. در نسخه فعلی، داده‌های عددی این استاندارد هنوز درون برنامک بارگذاری نشده‌اند؛ بنابراین برای جلوگیری از نمایش منحنی نادرست، نمودار WHO در این بازه رسم نمی‌شود.</p></div>':''}</div>`;return}
+  if(!valid.length){analysis.innerHTML='';return}
   const last=valid[valid.length-1],concerning=last.z<-2||last.z>2;
   let trend='برای تحلیل روند، حداقل دو اندازه‌گیری ثبت کنید.';
   if(valid.length>=2){const d=last.z-valid[0].z;trend=d>=.5?'روند Z-score صعودی است.':d<=-.5?'روند Z-score نزولی است و نیاز به بررسی دارد.':'روند Z-score موازی با منحنی معیار WHO و نرمال است.'}
   const pretermNote=preterm?'<div class="notice warning"><strong>استاندارد نوزاد نارس</strong><p>این اندازه‌گیری‌ها پیش از ۶۴ هفته سن پس از قاعدگی هستند و از نمودار WHO کنار گذاشته شده‌اند. برای نمایش نمودار اختصاصی، داده‌های معتبر INTERGROWTH-21st باید در برنامه بارگذاری شوند.</p></div>':'';
-  analysis.innerHTML=`<div class="who-analysis ${concerning?'warning':'good'}"><h5>تحلیل ${title}</h5><p>آخرین ثبت: <strong>${last.value} ${unit}</strong> در ${isoToJalali(last.r.date)} (Z-score: ${last.z.toFixed(2)})</p><p>سن تقویمی: ${last.chronologicalAge.toFixed(1)} ماه · سن مبنای محاسبه WHO: ${last.age.toFixed(1)} ماه.</p><p>${concerning?'خارج از محدوده مرجع معمول رشد (۲− تا ۲+ SD) است؛ برای بررسی دقیق با پزشک مشورت کنید.':'در محدوده مرجع معمول رشد (بین ۲− تا ۲+ SD) قرار دارد.'}</p><p>${trend}</p>${pretermNote}</div>`;
+  analysis.innerHTML='';
 }
 function drawOverallGrowthChart(child,list){
   const el=$('overallGrowthChart'),analysis=$('overallGrowthAnalysis');
@@ -2417,7 +2417,7 @@ function drawOverallGrowthChart(child,list){
   const parts=[];
   if(latestW)parts.push(`آخرین وزن: <strong>${latestW.value} کیلوگرم</strong> در ${isoToJalali(latestW.r.date)}`);
   if(latestH)parts.push(`آخرین قد/طول: <strong>${latestH.value} سانتی‌متر</strong> در ${isoToJalali(latestH.r.date)}`);
-  analysis.innerHTML=`<div class="who-analysis"><h5>خلاصه روند ثبت‌شده</h5><p>${parts.join(' · ')}</p><p>در نمودار، هر نقطه یک اندازه‌گیری واقعی ثبت‌شده است. برای بررسی وضعیت رشد، نمودارهای استاندارد WHO در بخش بعدی را نیز در کنار معاینه و ارزیابی مراقب سلامت در نظر بگیرید.</p></div>`;
+  analysis.innerHTML='';
 }
 
 function renderRecords(){
