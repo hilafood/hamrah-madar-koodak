@@ -4219,20 +4219,25 @@ function getDevelopmentAgeInfo(){
  const adjust=correctionDays>0;
  const correctedBirth=new Date(new Date(child.dob+'T12:00:00Z').getTime()+correctionDays*86400000);
  const adjusted=adjust?agePartsAt(correctedBirth.toISOString().slice(0,10),today):chronological;
- return {child,chronologicalMonths,adjustedMonths:adjusted?adjusted.totalMonths:chronologicalMonths,adjusted,adjust,gestationalWeek,gestationalDays,correctionDays,correctionLimitMonths,isPreterm};
+ return {child,chronologicalMonths,adjustedMonths:adjusted?adjusted.totalMonths:chronologicalMonths,adjusted,adjust,gestationalWeek,gestationalDays,correctionDays,correctionLimitMonths,isPreterm,weeksEarly:correctionDays/7};
 }
 window.saveDevelopmentPrematurity=function(){
- const children=getChildren(),child=children.find(x=>x.id===activeChildId);if(!child)return;
+ const childId=activeChildId;
+ const children=getChildren(),child=children.find(x=>x.id===childId);if(!child)return;
  const choice=$('devPrematureChoice')?.value||'';
+ const weekValue=String($('devGestationWeek')?.value||'').trim();
+ const week=weekValue===''?NaN:Number(weekValue);
  const wrap=$('devGestationWrap');if(wrap)wrap.classList.toggle('hidden',choice!=='yes');
- if(choice==='no'){child.devPremature=false;delete child.gestationalWeek;}
+ if(choice==='no'){child.devPremature=false;delete child.gestationalWeek;delete child.gestationalDay;}
  else if(choice==='yes'){
-   const week=Number($('devGestationWeek')?.value);
    child.devPremature=true;
-   if(Number.isFinite(week)&&week>=20&&week<=38)child.gestationalWeek=week;else delete child.gestationalWeek;
- } else {delete child.devPremature;delete child.gestationalWeek;}
+   if(Number.isInteger(week)&&week>=20&&week<=38)child.gestationalWeek=week;
+   else {delete child.gestationalWeek;delete child.gestationalDay;}
+ } else {delete child.devPremature;delete child.gestationalWeek;delete child.gestationalDay;}
  saveChildren(children);
- buildDevelopmentCheck();renderDevelopmentGames();
+ // Re-read the saved profile before rebuilding every age-dependent section.
+ syncDevelopmentPrematurityUI();
+ buildDevelopmentCheck();
 };
 function syncDevelopmentPrematurityUI(){
  const child=getChildren().find(x=>x.id===activeChildId);if(!child)return;
@@ -4244,7 +4249,8 @@ function renderDevelopmentGames(){
  const ageInfo=getDevelopmentAgeInfo(),age=ageInfo?ageInfo.adjustedMonths:null,panel=$('devGamesPanel');
  if(!panel)return;
  const child=ageInfo?.child;
- const ready=!!ageInfo && !(child.devPremature===true&&!Number.isFinite(Number(child.gestationalWeek)));
+ const hasValidWeek=String(child?.gestationalWeek??'').trim()!==''&&Number.isInteger(Number(child.gestationalWeek))&&Number(child.gestationalWeek)>=20&&Number(child.gestationalWeek)<=38;
+ const ready=!!ageInfo && !(child.devPremature===true&&!hasValidWeek);
  const band=ready?devBand(Math.floor(age)):'';
  if(ready)panel.open=true;
  panel.querySelectorAll('[data-dev-game-band]').forEach(d=>{const show=ready&&d.dataset.devGameBand===band;d.hidden=!show;d.open=show;});
@@ -4254,15 +4260,17 @@ function renderDevelopmentGames(){
 function devHasMamanyarSubscription(){try{return typeof verifiedEntitlements!=='undefined'&&(['monthly','quarterly','six_months','yearly'].some(k=>verifiedEntitlements.has(k)));}catch(e){return false;}}
 function devScreeningFreeUsed(childId=activeChildId){if(!childId)return false;try{const key='devScreeningFreeUsed_v1_'+childId;if(localStorage.getItem(key)==='1')return true;/* انتقال قفل قدیمی فقط به پرونده‌ای که سابقه تکمیل‌شده دارد */if(localStorage.getItem('devScreeningFreeUsed_v1')==='1'){let hasCompleted=false;for(const band of ['a','b','c','d','e']){const saved=JSON.parse(localStorage.getItem('devCheck_'+childId+'_'+band)||'null');if(Array.isArray(saved)&&saved.length&&saved.every(x=>Number(x.answered)===3)){hasCompleted=true;break;}}if(!hasCompleted){const history=JSON.parse(localStorage.getItem('devHistory_'+childId)||'[]');hasCompleted=Array.isArray(history)&&history.some(x=>x&&x.free===true);}if(hasCompleted){localStorage.setItem(key,'1');return true;}}return false;}catch(e){return false;}}
 function buildDevelopmentCheck(){
- const ageInfo=getDevelopmentAgeInfo(),root=$('developmentQuestions'),info=$('developmentAutoInfo');
+ const root=$('developmentQuestions'),info=$('developmentAutoInfo');
  if(!root)return;
- if(typeof renderDevelopmentHistory==='function')renderDevelopmentHistory();
+ // Sync the saved week into the controls first, then calculate from the latest profile.
  syncDevelopmentPrematurityUI();
+ const ageInfo=getDevelopmentAgeInfo();
+ if(typeof renderDevelopmentHistory==='function')renderDevelopmentHistory();
  if(!ageInfo){root.innerHTML='<div class="notice muted">برای نمایش پرسش‌های متناسب با سن، ابتدا پرونده کودک و تاریخ تولد را ثبت کنید.</div>';if(info)info.textContent='سن کودک پس از انتخاب پرونده و تاریخ تولد محاسبه می‌شود.';return;}
  const child=ageInfo.child;
  if(devScreeningFreeUsed(activeChildId)&&!devHasMamanyarSubscription()){root.innerHTML='<div class="notice warning"><strong>استفاده رایگان از پایش انجام شده است.</strong><p>برای انجام پایش جدید، اشتراک اصلی مامان‌یار را فعال کنید. نتیجه‌های قبلی، راهکارها و بازی‌های رایگان ثبت‌شده همچنان در بخش «سوابق پایش کودک» قابل مشاهده‌اند.</p><button class="btn" type="button" onclick="openMamanyarCheckout(\'monthly\')">خرید اشتراک مامان‌یار</button></div>';if(info)info.textContent='پایش جدید نیازمند اشتراک است؛ سوابق قبلی همچنان در دسترس‌اند.';if(typeof renderDevelopmentHistory==='function')renderDevelopmentHistory();return;}
  if(child.devPremature===undefined){root.innerHTML='<div class="notice warning">ابتدا مشخص کنید کودک زودتر از موعد متولد شده است یا خیر.</div>';if(info)info.textContent='برای انتخاب درست بازه پرسش‌ها، وضعیت تولد زودرس را مشخص کنید.';const ci=$('devCorrectedAgeInfo');if(ci)ci.textContent='هنوز وضعیت تولد زودرس مشخص نشده است.';return;}
- if(child.devPremature===true&&!Number.isFinite(Number(child.gestationalWeek))){root.innerHTML='<div class="notice warning">هفته بارداری هنگام تولد را انتخاب کنید تا سن اصلاح‌شده محاسبه شود.</div>';if(info)info.textContent='هفته تولد نوزاد نارس هنوز ثبت نشده است.';const ci=$('devCorrectedAgeInfo');if(ci)ci.textContent='لطفاً هفته بارداری هنگام تولد را انتخاب کنید.';return;}
+ if(child.devPremature===true&&!(String(child.gestationalWeek??'').trim()!==''&&Number.isInteger(Number(child.gestationalWeek))&&Number(child.gestationalWeek)>=20&&Number(child.gestationalWeek)<=38)){root.innerHTML='<div class="notice warning">هفته بارداری هنگام تولد را انتخاب کنید تا سن اصلاح‌شده محاسبه شود.</div>';if(info)info.textContent='هفته تولد نوزاد نارس هنوز ثبت نشده است.';const ci=$('devCorrectedAgeInfo');if(ci)ci.textContent='لطفاً هفته بارداری هنگام تولد را انتخاب کنید.';return;}
  const ageM=ageInfo.adjustedMonths;
  const age=Math.max(0,Math.min(60,Math.floor(ageM))),band=devBand(age);
  if($('devAge'))$('devAge').value=String(age);
