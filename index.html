@@ -2449,9 +2449,18 @@ function drawOverallGrowthChart(child,list){
   </svg>`;
   const latestW=weight[weight.length-1],latestH=height[height.length-1];
   const parts=[];
-  if(latestW)parts.push(`آخرین وزن: <strong>${latestW.value} کیلوگرم</strong> در ${isoToJalali(latestW.r.date)}`);
-  if(latestH)parts.push(`آخرین قد/طول: <strong>${latestH.value} سانتی‌متر</strong> در ${isoToJalali(latestH.r.date)}`);
-  analysis.innerHTML='';
+  if(latestW){
+    parts.push(`آخرین وزن ثبت‌شده: <strong>${latestW.value} کیلوگرم</strong> در ${isoToJalali(latestW.r.date)}.`);
+    if(weight.length>=2){const delta=latestW.value-weight[0].value;parts.push(`تغییر وزن از اولین تا آخرین ثبت: ${delta>0?'+':''}${delta.toFixed(2)} کیلوگرم.`)}
+    else parts.push('برای مشاهده روند وزن، یک اندازه‌گیری دیگر در تاریخ آینده ثبت کنید.');
+  }
+  if(latestH){
+    parts.push(`آخرین قد/طول ثبت‌شده: <strong>${latestH.value} سانتی‌متر</strong> در ${isoToJalali(latestH.r.date)}.`);
+    if(height.length>=2){const delta=latestH.value-height[0].value;parts.push(`تغییر قد/طول از اولین تا آخرین ثبت: ${delta>0?'+':''}${delta.toFixed(1)} سانتی‌متر.`)}
+    else parts.push('برای مشاهده روند قد/طول، یک اندازه‌گیری دیگر در تاریخ آینده ثبت کنید.');
+  }
+  analysis.className='who-analysis';
+  analysis.innerHTML='<h5>خلاصه روند رشد کودک</h5><p>'+parts.join('</p><p>')+'</p><p class="small">این نمودار تغییر وزن و قد را در طول زمان نشان می‌دهد و به‌تنهایی محدوده طبیعی را مشخص نمی‌کند. برای بررسی جایگاه رشد نسبت به استاندارد سنی، نمودارهای جداگانه WHO را نیز ببینید.</p>';
 }
 
 function renderRecords(){
