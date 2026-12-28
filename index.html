@@ -778,6 +778,14 @@ body[data-theme="dark"] #developmentQuestions .notice.warning .btn,body[data-the
 <span><i style="background:#0d9488"></i>۲+ SD</span>
 <span><i style="background:#2563eb"></i>۳+ SD</span>
 </div>
+<details class="notice" style="margin:8px 0 14px">
+<summary style="cursor:pointer;font-weight:bold">📖 راهنمای خواندن نمودارهای رشد</summary>
+<p>خط قرمز (۲−) و خط سبزآبی (۲+) مرزهای محدوده مرجع معمول را نشان می‌دهند. قرار گرفتن نقطه‌های کودک بین این دو خط معمولاً با محدوده مرجع WHO سازگار است؛ اما برای تفسیر درست، روند اندازه‌گیری‌ها هم مهم است.</p>
+<p>خط خاکستری میانه یا مقدار مرکزی مرجع است. خط نارنجی و آبیِ خط‌چین، محدوده‌های ۳− و ۳+ را نشان می‌دهند.</p>
+<p>نقطه‌های صورتی اندازه‌گیری‌های ثبت‌شده کودک و خط صورتیِ متصل‌کننده، مسیر اندازه‌گیری‌هاست. اگر این مسیر تقریباً موازی منحنی‌های مرجع باشد، جایگاه رشد کودک نسبت به مرجع نسبتاً ثابت مانده است. بالا یا پایین رفتن محسوس مسیر یا خروج از محدوده، نیازمند بررسی دقیق‌تر است.</p>
+<p>در کودکان نارس، سن اصلاح‌شده در محاسبه نمودار لحاظ می‌شود؛ اندازه‌گیری‌های پیش از ۶۴ هفته سن پس از قاعدگی در نمودار WHO تفسیر نمی‌شوند.</p>
+<p class="small">این راهنما آموزشی است و جای ارزیابی پزشک را نمی‌گیرد. محدوده مرجع به‌تنهایی سلامت یا بیماری کودک را تعیین نمی‌کند.</p>
+</details>
 <div class="chart-wrap">
 <h4>وزن نسبت به سن (کیلوگرم)</h4>
 <div class="chart" id="weightChart"><div class="chart-empty">پس از انتخاب پرونده کودک، منحنی استاندارد نمایش داده می‌شود.</div></div>
@@ -2365,12 +2373,35 @@ function drawWhoChart(chartId,analysisId,key,title,unit,maxMonths,child,list){
   const xStep=maxMonths===18?3:12,xLabels=[];for(let a=0;a<=maxMonths;a+=xStep)xLabels.push(`<text x="${x(a).toFixed(1)}" y="${H-7}" text-anchor="middle">${a}</text>`);
   el.innerHTML=`<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="نمودار رشد ${title}" preserveAspectRatio="xMidYMid meet"><line class="gridline" x1="${L}" y1="${T}" x2="${W-R}" y2="${T}"/><line class="gridline" x1="${L}" y1="${(T+H-B)/2}" x2="${W-R}" y2="${(T+H-B)/2}"/><line class="gridline" x1="${L}" y1="${H-B}" x2="${W-R}" y2="${H-B}"/>${curves}${childLine}${correctionMarks}${dots}${yLabels}${xLabels.join('')}</svg>`;
 
-  if(!valid.length){analysis.innerHTML='';return}
-  const last=valid[valid.length-1],concerning=last.z<-2||last.z>2;
-  let trend='برای تحلیل روند، حداقل دو اندازه‌گیری ثبت کنید.';
-  if(valid.length>=2){const d=last.z-valid[0].z;trend=d>=.5?'روند Z-score صعودی است.':d<=-.5?'روند Z-score نزولی است و نیاز به بررسی دارد.':'روند Z-score موازی با منحنی معیار WHO و نرمال است.'}
-  const pretermNote=preterm?'<div class="notice warning"><strong>استاندارد نوزاد نارس</strong><p>این اندازه‌گیری‌ها پیش از ۶۴ هفته سن پس از قاعدگی هستند و از نمودار WHO کنار گذاشته شده‌اند. برای نمایش نمودار اختصاصی، داده‌های معتبر INTERGROWTH-21st باید در برنامه بارگذاری شوند.</p></div>':'';
-  analysis.innerHTML='';
+  if(!valid.length){
+    analysis.className='who-analysis warning';
+    analysis.innerHTML=preterm
+      ? '<h5>راهنمای تفسیر نمودار</h5><p>برای این کودک، اندازه‌گیری‌های پیش از ۶۴ هفته سن پس از قاعدگی در نمودار WHO نمایش داده نمی‌شوند. برای این دوره به نمودار معتبر نوزاد نارس نیاز است؛ نبودن نقطه در این نمودار به معنی اختلال رشد نیست.</p>'
+      : '<h5>تحلیل نمودار</h5><p>هنوز اندازه‌گیری معتبر و قابل نمایش برای این نمودار ثبت نشده است. پس از ثبت اندازه‌گیری، وضعیت کودک و روند رشد اینجا توضیح داده می‌شود.</p>';
+    return;
+  }
+  const last=valid[valid.length-1],z=last.z;
+  const outside=z<-2||z>2,farOutside=z<-3||z>3;
+  const status=farOutside
+    ? (z<0?'آخرین اندازه‌گیری پایین‌تر از محدوده مرجع معمول و فراتر از خط ۳− انحراف معیار است.':'آخرین اندازه‌گیری بالاتر از محدوده مرجع معمول و فراتر از خط ۳+ انحراف معیار است.')
+    : outside
+      ? (z<0?'آخرین اندازه‌گیری پایین‌تر از محدوده مرجع معمول (زیر خط ۲−) قرار دارد.':'آخرین اندازه‌گیری بالاتر از محدوده مرجع معمول (بالای خط ۲+) قرار دارد.')
+      : 'آخرین اندازه‌گیری در محدوده مرجع معمول WHO، یعنی بین خطوط ۲− و ۲+، قرار دارد.';
+  let trend='برای بررسی مسیر رشد، دست‌کم دو اندازه‌گیری معتبر در تاریخ‌های متفاوت لازم است.';
+  let trendClass='muted';
+  if(valid.length>=2){
+    const first=valid[0],delta=last.z-first.z;
+    if(delta<=-.67){trend='فاصله اندازه‌گیری‌ها از مسیر مرجع به سمت پایین بیشتر شده است؛ بهتر است روند با پزشک کودک بررسی شود.';trendClass='warning'}
+    else if(delta>=.67){trend='فاصله اندازه‌گیری‌ها از مسیر مرجع به سمت بالا بیشتر شده است؛ بهتر است روند و علت آن با پزشک بررسی شود.';trendClass='warning'}
+    else {trend='نقاط ثبت‌شده تقریباً موازی با منحنی‌های مرجع حرکت می‌کنند؛ یعنی مسیر رشد نسبت به استاندارد WHO نسبتاً پایدار بوده است.';trendClass='good'}
+  }
+  const advice=farOutside
+    ? 'پیشنهاد می‌شود در اولین فرصت با پزشک کودک برای ارزیابی دقیق رشد و بررسی اندازه‌گیری‌ها مشورت کنید.'
+    : outside
+      ? 'بهتر است اندازه‌گیری با روش صحیح تکرار و برای ارزیابی علت، با پزشک کودک مشورت شود.'
+      : 'اگر کودک از نظر تغذیه، فعالیت و حال عمومی خوب است، اندازه‌گیری‌های منظم و پیگیری روند رشد را ادامه دهید.';
+  analysis.className='who-analysis '+(outside?'warning':'good');
+  analysis.innerHTML='<h5>تحلیل ساده نمودار '+title+'</h5><p><strong>'+status+'</strong></p><p>'+trend+'</p><p>'+advice+'</p><p class="small">این توضیح بر اساس آخرین نقطه و تغییر تقریبی Z-score محاسبه شده است؛ نمودار به‌تنهایی تشخیص پزشکی نمی‌دهد. اگر کودک بیمار است یا علائم نگران‌کننده دارد، منتظر نوبت اندازه‌گیری بعدی نمانید.</p>';
 }
 function drawOverallGrowthChart(child,list){
   const el=$('overallGrowthChart'),analysis=$('overallGrowthAnalysis');
