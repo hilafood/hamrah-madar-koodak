@@ -2315,7 +2315,12 @@ const WHO_LMS_PACK={
 };
 function decodeWhoTable(p){let prev=0,nums=p.d.split('.').map(t=>{prev+=parseInt(t,36);return prev/1e6}),rows=[];for(let i=0;i<p.n;i++)rows.push({age:i,L:nums[i*3],M:nums[i*3+1],S:nums[i*3+2]});return rows}
 const WHO_LMS={girls:{w:decodeWhoTable(WHO_LMS_PACK.fw),h:decodeWhoTable(WHO_LMS_PACK.fh),hc:decodeWhoTable(WHO_LMS_PACK.fhc)},boys:{w:decodeWhoTable(WHO_LMS_PACK.mw),h:decodeWhoTable(WHO_LMS_PACK.mh),hc:decodeWhoTable(WHO_LMS_PACK.mhc)}};
-function whoSexKey(c){return c&&c.sex==='دختر'?'girls':c&&c.sex==='پسر'?'boys':null}
+function whoSexKey(c){
+  const raw=String(c&&c.sex||'').trim().toLowerCase().replace(/[ي]/g,'ی').replace(/[ك]/g,'ک');
+  if(['دختر','female','f','girl','girls','زن','مونث'].includes(raw))return 'girls';
+  if(['پسر','male','m','boy','boys','مذکر'].includes(raw))return 'boys';
+  return null;
+}
 function whoLmsAt(table,age){if(!table||age<0||age>table.length-1)return null;const i=Math.floor(age),j=Math.min(i+1,table.length-1),t=age-i,a=table[i],b=table[j];return {L:a.L+(b.L-a.L)*t,M:a.M+(b.M-a.M)*t,S:a.S+(b.S-a.S)*t}}
 function whoValueAtZ(z,lms){if(!lms)return null;const v=Math.abs(lms.L)<1e-8?lms.M*Math.exp(lms.S*z):lms.M*Math.pow(1+lms.L*lms.S*z,1/lms.L);return Number.isFinite(v)&&v>0?v:null}
 function whoZ(value,lms){if(!(value>0)||!lms||!(lms.M>0)||!(lms.S>0))return null;const z=Math.abs(lms.L)<1e-8?Math.log(value/lms.M)/lms.S:(Math.pow(value/lms.M,lms.L)-1)/(lms.L*lms.S);return Number.isFinite(z)?z:null}
@@ -2355,7 +2360,16 @@ function drawWhoChart(chartId,analysisId,key,title,unit,maxMonths,child,list){
   const allVals=[];samples.forEach(s=>zLines.forEach(z=>{const v=whoValueAtZ(z,s.lms);if(v)allVals.push(v)}));valid.forEach(p=>allVals.push(p.value));
   let min=Math.min(...allVals),max=Math.max(...allVals),pad=(max-min)*.09||1;min=Math.max(0,min-pad);max+=pad;
   const W=420,H=220,L=40,R=12,T=12,B=30,x=a=>L+a/maxMonths*(W-L-R),y=v=>T+(max-v)/(max-min)*(H-T-B);
-  const pathFor=z=>samples.map((s,i)=>`${i?'L':'M'}${x(s.age).toFixed(1)},${y(whoValueAtZ(z,s.lms)).toFixed(1)}`).join(' ');
+  const pathFor=z=>{
+    let d='',open=false;
+    samples.forEach(sample=>{
+      const value=whoValueAtZ(z,sample.lms);
+      if(!Number.isFinite(value)){open=false;return}
+      d+=(open?'L':'M')+x(sample.age).toFixed(1)+','+y(value).toFixed(1)+' ';
+      open=true;
+    });
+    return d.trim();
+  };
   const colors={'-3':'#d97706','-2':'#e11d48','0':'#64748b','2':'#0d9488','3':'#2563eb'};
   const curves=zLines.map(z=>`<path d="${pathFor(z)}" fill="none" stroke="${colors[z]}" stroke-width="${z===0?2.3:1.8}" ${Math.abs(z)===3?'stroke-dasharray="5 4"':''}/>`).join('');
   const childLine=valid.length>=2?`<path d="${valid.map((p,i)=>`${i?'L':'M'}${x(p.age).toFixed(1)},${y(p.value).toFixed(1)}`).join(' ')}" fill="none" stroke="#ec4899" stroke-width="2.6" stroke-linejoin="round" stroke-linecap="round"/>`:'';
@@ -2363,7 +2377,7 @@ function drawWhoChart(chartId,analysisId,key,title,unit,maxMonths,child,list){
   const dots=valid.map(p=>`<circle cx="${x(p.age).toFixed(1)}" cy="${y(p.value).toFixed(1)}" r="4.2" fill="#ec4899" stroke="white" stroke-width="1.5"><title>${isoToJalali(p.r.date)}: ${p.value} ${unit} · سن تقویمی ${p.chronologicalAge.toFixed(1)} ماه · سن اصلاح‌شده ${p.age.toFixed(1)} ماه (Z=${p.z.toFixed(2)})</title></circle>`).join('');
   const yLabels=[min,(min+max)/2,max].map(v=>`<text x="3" y="${(y(v)+3).toFixed(1)}">${v.toFixed(1)}</text>`).join('');
   const xStep=maxMonths===18?3:12,xLabels=[];for(let a=0;a<=maxMonths;a+=xStep)xLabels.push(`<text x="${x(a).toFixed(1)}" y="${H-7}" text-anchor="middle">${a}</text>`);
-  el.innerHTML=`<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="نمودار رشد ${title}" preserveAspectRatio="xMidYMid meet"><line class="gridline" x1="${L}" y1="${T}" x2="${W-R}" y2="${T}"/><line class="gridline" x1="${L}" y1="${(T+H-B)/2}" x2="${W-R}" y2="${(T+H-B)/2}"/><line class="gridline" x1="${L}" y1="${H-B}" x2="${W-R}" y2="${H-B}"/>${curves}${childLine}${correctionMarks}${dots}${yLabels}${xLabels.join('')}</svg>`;
+  el.innerHTML=`<svg xmlns="http://www.w3.org/2000/svg" width="100%" height="220" viewBox="0 0 ${W} ${H}" role="img" aria-label="نمودار رشد ${title}" preserveAspectRatio="xMidYMid meet"><line class="gridline" x1="${L}" y1="${T}" x2="${W-R}" y2="${T}"/><line class="gridline" x1="${L}" y1="${(T+H-B)/2}" x2="${W-R}" y2="${(T+H-B)/2}"/><line class="gridline" x1="${L}" y1="${H-B}" x2="${W-R}" y2="${H-B}"/>${curves}${childLine}${correctionMarks}${dots}${yLabels}${xLabels.join('')}</svg>`;
 
   if(!valid.length){analysis.innerHTML='';return}
   const last=valid[valid.length-1],concerning=last.z<-2||last.z>2;
@@ -2410,7 +2424,7 @@ function drawOverallGrowthChart(child,list){
   const xLabels=Array.from({length:Math.floor(maxMonths/12)+1},(_,i)=>i*12).map(a=>`<text x="${x(a).toFixed(1)}" y="${H-12}" text-anchor="middle">${a}</text>`).join('');
   const weightPath=weight.length>1?`<path d="${path(weight,yw)}" fill="none" stroke="#d9468f" stroke-width="2.7" stroke-linejoin="round" stroke-linecap="round"/>`:'';
   const heightPath=height.length>1?`<path d="${path(height,yh)}" fill="none" stroke="#1686bd" stroke-width="2.7" stroke-linejoin="round" stroke-linecap="round"/>`:'';
-  el.innerHTML=`<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="نمودار کل رشد؛ وزن و قد نسبت به سن کودک">
+  el.innerHTML=`<svg xmlns="http://www.w3.org/2000/svg" width="100%" height="250" viewBox="0 0 ${W} ${H}" role="img" aria-label="نمودار کل رشد؛ وزن و قد نسبت به سن کودک">
     ${grid}${weightPath}${heightPath}
     ${dots(weight,yw,'#d9468f','کیلوگرم')}${dots(height,yh,'#1686bd','سانتی‌متر')}
     <text x="${L}" y="12" text-anchor="start">وزن (kg)</text><text x="${W-R}" y="12" text-anchor="end">قد (cm)</text>
