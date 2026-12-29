@@ -824,7 +824,7 @@ body[data-theme="dark"] #developmentQuestions .notice.warning .btn,body[data-the
 <select class="field" id="devPrematureChoice" onchange="saveDevelopmentPrematurity()"><option value="">انتخاب کنید</option><option value="no">خیر، در موعد مقرر</option><option value="yes">بله، زودتر از موعد</option></select>
 <div id="devGestationWrap" class="hidden" style="margin-top:10px">
 <label for="devGestationWeek">کودک در چند هفتگی بارداری متولد شد؟</label>
-<select class="field" id="devGestationWeek" onchange="saveDevelopmentPrematurity()"><option value="">هفته تولد را انتخاب کنید</option><option value="20">20 هفته</option><option value="21">21 هفته</option><option value="22">22 هفته</option><option value="23">23 هفته</option><option value="24">24 هفته</option><option value="25">25 هفته</option><option value="26">26 هفته</option><option value="27">27 هفته</option><option value="28">28 هفته</option><option value="29">29 هفته</option><option value="30">30 هفته</option><option value="31">31 هفته</option><option value="32">32 هفته</option><option value="33">33 هفته</option><option value="34">34 هفته</option><option value="35">35 هفته</option><option value="36">36 هفته</option><option value="37">37 هفته</option><option value="38">38 هفته</option></select>
+<select class="field" id="devGestationWeek" onchange="window.updateDevelopmentGestationWeek()"><option value="">هفته تولد را انتخاب کنید</option><option value="20">20 هفته</option><option value="21">21 هفته</option><option value="22">22 هفته</option><option value="23">23 هفته</option><option value="24">24 هفته</option><option value="25">25 هفته</option><option value="26">26 هفته</option><option value="27">27 هفته</option><option value="28">28 هفته</option><option value="29">29 هفته</option><option value="30">30 هفته</option><option value="31">31 هفته</option><option value="32">32 هفته</option><option value="33">33 هفته</option><option value="34">34 هفته</option><option value="35">35 هفته</option><option value="36">36 هفته</option><option value="37">37 هفته</option><option value="38">38 هفته</option></select>
 <p class="small muted">مثلاً اگر کودک در هفته ۳۵ متولد شده، گزینه «۳۵ هفته» را انتخاب کنید.</p>
 </div>
 <div id="devCorrectedAgeInfo" class="notice muted" style="margin-top:10px">پس از تکمیل این بخش، سن مبنای پرسش‌های تکامل محاسبه می‌شود.</div>
@@ -4221,6 +4221,31 @@ function getDevelopmentAgeInfo(){
  const adjusted=adjust?agePartsAt(correctedBirth.toISOString().slice(0,10),today):chronological;
  return {child,chronologicalMonths,adjustedMonths:adjusted?adjusted.totalMonths:chronologicalMonths,adjusted,adjust,gestationalWeek,gestationalDays,correctionDays,correctionLimitMonths,isPreterm,weeksEarly:correctionDays/7};
 }
+window.updateDevelopmentGestationWeek=function(){
+ try{
+  const picker=$('childPicker'),childId=(picker&&picker.value)||activeChildId;
+  const control=$('devGestationWeek'),week=Number(control&&control.value);
+  if(!childId||!Number.isInteger(week)||week<20||week>38)return;
+  activeChildId=childId;
+  localStorage.setItem('activeChildId',childId);
+  const children=getChildren(),child=children.find(x=>String(x.id)===String(childId));
+  if(!child)throw new Error('پرونده کودک پیدا نشد');
+  child.devPremature=true;
+  child.gestationalWeek=week;
+  child.gestationalDay=0;
+  saveChildren(children);
+  const saved=getChildren().find(x=>String(x.id)===String(childId));
+  if(!saved||Number(saved.gestationalWeek)!==week)throw new Error('هفته جدید ذخیره نشد');
+  syncDevelopmentPrematurityUI();
+  if($('devQuestionsPanel'))$('devQuestionsPanel').open=true;
+  buildDevelopmentCheck();
+  renderDevelopmentGames();
+ }catch(error){
+  console.error('خطا در به‌روزرسانی هفته تولد نوزاد نارس:',error);
+  const info=$('devCorrectedAgeInfo');
+  if(info)info.textContent='هفته انتخاب‌شده ذخیره نشد؛ لطفاً دوباره انتخاب کنید.';
+ }
+};
 window.saveDevelopmentPrematurity=function(){
  try{
   // Resolve the selected profile from the visible picker as well as the cached active ID.
