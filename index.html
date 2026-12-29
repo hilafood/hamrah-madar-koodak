@@ -4222,22 +4222,36 @@ function getDevelopmentAgeInfo(){
  return {child,chronologicalMonths,adjustedMonths:adjusted?adjusted.totalMonths:chronologicalMonths,adjusted,adjust,gestationalWeek,gestationalDays,correctionDays,correctionLimitMonths,isPreterm,weeksEarly:correctionDays/7};
 }
 window.saveDevelopmentPrematurity=function(){
- const childId=activeChildId;
- const children=getChildren(),child=children.find(x=>x.id===childId);if(!child)return;
- const choice=$('devPrematureChoice')?.value||'';
- const weekValue=String($('devGestationWeek')?.value||'').trim();
- const week=weekValue===''?NaN:Number(weekValue);
- const wrap=$('devGestationWrap');if(wrap)wrap.classList.toggle('hidden',choice!=='yes');
- if(choice==='no'){child.devPremature=false;delete child.gestationalWeek;delete child.gestationalDay;}
- else if(choice==='yes'){
+ try{
+  // Resolve the selected profile from the visible picker as well as the cached active ID.
+  const picker=$('childPicker'),childId=(picker&&picker.value)||activeChildId;
+  if(!childId){const root=$('developmentQuestions');if(root)root.innerHTML='<div class="notice warning">ابتدا یک پرونده کودک انتخاب کنید.</div>';return;}
+  if(childId!==activeChildId)activeChildId=childId;
+  const children=getChildren(),child=children.find(x=>String(x.id)===String(childId));
+  if(!child){const root=$('developmentQuestions');if(root)root.innerHTML='<div class="notice warning">پرونده فعال پیدا نشد. لطفاً کودک را دوباره از فهرست پرونده‌ها انتخاب کنید.</div>';return;}
+  const choice=$('devPrematureChoice')?.value||'';
+  const weekValue=String($('devGestationWeek')?.value||'').trim();
+  const week=weekValue===''?NaN:Number(weekValue);
+  const wrap=$('devGestationWrap');if(wrap)wrap.classList.toggle('hidden',choice!=='yes');
+  if(choice==='no'){child.devPremature=false;delete child.gestationalWeek;delete child.gestationalDay;}
+  else if(choice==='yes'){
    child.devPremature=true;
    if(Number.isInteger(week)&&week>=20&&week<=38)child.gestationalWeek=week;
    else {delete child.gestationalWeek;delete child.gestationalDay;}
- } else {delete child.devPremature;delete child.gestationalWeek;delete child.gestationalDay;}
- saveChildren(children);
- // Re-read the saved profile before rebuilding every age-dependent section.
- syncDevelopmentPrematurityUI();
- buildDevelopmentCheck();
+  } else {delete child.devPremature;delete child.gestationalWeek;delete child.gestationalDay;}
+  saveChildren(children);
+  // Rebuild the screening immediately from the just-saved profile.
+  syncDevelopmentPrematurityUI();
+  if($('devQuestionsPanel'))$('devQuestionsPanel').open=true;
+  buildDevelopmentCheck();
+  renderDevelopmentGames();
+ }catch(error){
+  console.error('خطای ثبت وضعیت تولد و بازسازی پایش تکامل:',error);
+  const root=$('developmentQuestions');
+  if(root)root.innerHTML='<div class="notice warning">ثبت اطلاعات انجام شد، اما نمایش پرسش‌ها با خطا روبه‌رو شد. صفحه را تازه‌سازی کنید و دوباره تلاش کنید.</div>';
+  const info=$('developmentAutoInfo');
+  if(info)info.textContent='خطا در بازسازی فرم پایش؛ لطفاً صفحه را تازه‌سازی کنید.';
+ }
 };
 function syncDevelopmentPrematurityUI(){
  const child=getChildren().find(x=>x.id===activeChildId);if(!child)return;
