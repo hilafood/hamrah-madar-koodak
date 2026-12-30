@@ -4203,14 +4203,15 @@ window.__DEV_DATA_READY=true;
 if(activeChildId){syncDevelopmentPrematurityUI();buildDevelopmentCheck();renderDevelopmentGames();}
 
 function getDevelopmentAgeInfo(){
- const child=getChildren().find(x=>x.id===activeChildId);
+ const child=getChildren().find(x=>String(x.id)===String(activeChildId));
  if(!child||!child.dob)return null;
  const today=new Date().toISOString().slice(0,10);
  const chronological=agePartsAt(child.dob,today);
  if(!chronological)return null;
  const chronologicalMonths=chronological.totalMonths;
- const week=Number(child.gestationalWeek),day=Number(child.gestationalDay||0);
- const hasPrematurity=child.devPremature===true&&Number.isFinite(week)&&week>=20&&week<=38&&Number.isFinite(day)&&day>=0&&day<=6;
+ const week=child.gestationalWeek===''||child.gestationalWeek==null?NaN:Number(child.gestationalWeek);
+ const day=child.gestationalDay===''||child.gestationalDay==null?0:Number(child.gestationalDay);
+ const hasPrematurity=child.devPremature===true&&Number.isInteger(week)&&week>=20&&week<=38&&Number.isInteger(day)&&day>=0&&day<=6;
  const gestationalDays=hasPrematurity?week*7+day:null;
  const isPreterm=hasPrematurity&&gestationalDays<37*7;
  const gestationalWeek=hasPrematurity?week:null;
@@ -4218,8 +4219,10 @@ function getDevelopmentAgeInfo(){
  const correctionDays=isPreterm&&chronologicalMonths<correctionLimitMonths?280-gestationalDays:0;
  const adjust=correctionDays>0;
  const correctedBirth=new Date(new Date(child.dob+'T12:00:00Z').getTime()+correctionDays*86400000);
- const adjusted=adjust?agePartsAt(correctedBirth.toISOString().slice(0,10),today):chronological;
- return {child,chronologicalMonths,adjustedMonths:adjusted?adjusted.totalMonths:chronologicalMonths,adjusted,adjust,gestationalWeek,gestationalDays,correctionDays,correctionLimitMonths,isPreterm,weeksEarly:correctionDays/7};
+ const correctedAgeDays=adjust?Math.floor((Date.parse(today+'T12:00:00Z')-correctedBirth.getTime())/86400000):null;
+ const notYetDue=adjust&&correctedAgeDays<0;
+ const adjusted=notYetDue?{years:0,months:0,days:0,totalMonths:0}:(adjust?agePartsAt(correctedBirth.toISOString().slice(0,10),today):chronological);
+ return {child,chronologicalMonths,adjustedMonths:adjusted?adjusted.totalMonths:chronologicalMonths,adjusted,adjust,notYetDue,correctedAgeDays,correctedBirthDate:correctedBirth.toISOString().slice(0,10),gestationalWeek,gestationalDays,correctionDays,correctionLimitMonths,isPreterm,weeksEarly:correctionDays/7};
 }
 window.updateDevelopmentGestationWeek=function(){
  try{
@@ -4289,7 +4292,7 @@ function renderDevelopmentGames(){
  if(!panel)return;
  const child=ageInfo?.child;
  const hasValidWeek=String(child?.gestationalWeek??'').trim()!==''&&Number.isInteger(Number(child.gestationalWeek))&&Number(child.gestationalWeek)>=20&&Number(child.gestationalWeek)<=38;
- const ready=!!ageInfo && !(child.devPremature===true&&!hasValidWeek);
+ const ready=!!ageInfo && !ageInfo.notYetDue && !(child.devPremature===true&&!hasValidWeek);
  const band=ready?devBand(Math.floor(age)):'';
  if(ready)panel.open=true;
  panel.querySelectorAll('[data-dev-game-band]').forEach(d=>{const show=ready&&d.dataset.devGameBand===band;d.hidden=!show;d.open=show;});
@@ -4310,6 +4313,15 @@ function buildDevelopmentCheck(){
  if(devScreeningFreeUsed(activeChildId)&&!devHasMamanyarSubscription()){root.innerHTML='<div class="notice warning"><strong>استفاده رایگان از پایش انجام شده است.</strong><p>برای انجام پایش جدید، اشتراک اصلی مامان‌یار را فعال کنید. نتیجه‌های قبلی، راهکارها و بازی‌های رایگان ثبت‌شده همچنان در بخش «سوابق پایش کودک» قابل مشاهده‌اند.</p><button class="btn" type="button" onclick="openMamanyarCheckout(\'monthly\')">خرید اشتراک مامان‌یار</button></div>';if(info)info.textContent='پایش جدید نیازمند اشتراک است؛ سوابق قبلی همچنان در دسترس‌اند.';if(typeof renderDevelopmentHistory==='function')renderDevelopmentHistory();return;}
  if(child.devPremature===undefined){root.innerHTML='<div class="notice warning">ابتدا مشخص کنید کودک زودتر از موعد متولد شده است یا خیر.</div>';if(info)info.textContent='برای انتخاب درست بازه پرسش‌ها، وضعیت تولد زودرس را مشخص کنید.';const ci=$('devCorrectedAgeInfo');if(ci)ci.textContent='هنوز وضعیت تولد زودرس مشخص نشده است.';return;}
  if(child.devPremature===true&&!(String(child.gestationalWeek??'').trim()!==''&&Number.isInteger(Number(child.gestationalWeek))&&Number(child.gestationalWeek)>=20&&Number(child.gestationalWeek)<=38)){root.innerHTML='<div class="notice warning">هفته بارداری هنگام تولد را انتخاب کنید تا سن اصلاح‌شده محاسبه شود.</div>';if(info)info.textContent='هفته تولد نوزاد نارس هنوز ثبت نشده است.';const ci=$('devCorrectedAgeInfo');if(ci)ci.textContent='لطفاً هفته بارداری هنگام تولد را انتخاب کنید.';return;}
+ if(ageInfo.notYetDue){
+  const due=ageInfo.correctedBirthDate;
+  root.innerHTML='<div class="notice warning"><strong>هنوز به موعد تقریبی تولد نرسیده‌ایم.</strong><p>به دلیل تولد زودرس، سن اصلاح‌شده کودک هنوز به صفر نرسیده است؛ بنابراین فعلاً پرسش‌های پایش و بازی‌های سنی نمایش داده نمی‌شوند. پس از رسیدن به موعد تقریبی تولد، این بخش خودکار به‌روزرسانی می‌شود.</p><p>تاریخ تقریبی موعد تولد: '+due+'</p></div>';
+  if(info)info.textContent='سن اصلاح‌شده هنوز منفی است؛ پرسش‌ها تا موعد تقریبی تولد نمایش داده نمی‌شوند.';
+  const ci=$('devCorrectedAgeInfo');if(ci)ci.textContent='سن تقویمی: '+Math.floor(ageInfo.chronologicalMonths)+' ماه. با اصلاح '+ageInfo.correctionDays+' روز به دلیل تولد در هفته '+ageInfo.gestationalWeek+'، تاریخ تقریبی موعد تولد '+due+' است.';
+  if(typeof renderDevelopmentHistory==='function')renderDevelopmentHistory();
+  renderDevelopmentGames();
+  return;
+ }
  const ageM=ageInfo.adjustedMonths;
  const age=Math.max(0,Math.min(60,Math.floor(ageM))),band=devBand(age);
  if($('devAge'))$('devAge').value=String(age);
