@@ -1387,21 +1387,21 @@ function renderHomeDashboard(){
 }
 function renderAcademyLibrary(){
  const host=$('academyLibraryList'); if(!host)return;
- const products=Array.isArray(BOOK_CATALOG)?BOOK_CATALOG:[];
+ // فعلاً فقط BLW، منوی غذای کمکی و بسته سویق در فهرست دوره‌ها نمایش داده شوند.
+ const allowedCourseIds=new Set(['blw','menu','sawiq_pack']);
+ const products=(Array.isArray(BOOK_CATALOG)?BOOK_CATALOG:[]).filter(b=>allowedCourseIds.has(String(b.id)));
  const seen=new Set();
  const cards=products.filter(b=>{
-   // یکسان‌سازی فاصله و نشانه‌گذاری برای جلوگیری از نمایش عنوان‌های تکراری
-   const key=String(b.title||'').trim().replace(/[\s‌ـ،؛:()\-]+/g,'').toLocaleLowerCase('fa');
+   const key=String(b.title||'').trim().replace(/[\\s‌ـ،؛:()\\-]+/g,'').toLocaleLowerCase('fa');
    if(seen.has(key)) return false;
    seen.add(key); return true;
  }).map(raw=>{
    const b=localizedBook(raw),unlocked=verifiedEntitlements.has(b.id);
    const status=unlocked?'باز شده':'نیازمند خرید';
-   const action=b.id==='blw'?`openUnifiedCourse('blw')`:`openBook('${b.id}')`;
-   return `<article class="academy-library-item"><div class="academy-library-icon">${b.icon||'📘'}</div><div class="academy-library-copy"><strong>${escapeWhoHtml(b.title)}</strong><small>${escapeWhoHtml(b.desc||'')}</small><small>${status}</small></div><button class="btn alt" type="button" onclick="${action}">مشاهده دوره</button><button class="btn" type="button" onclick="openMamanyarCheckout('${b.id}')">خرید و ورود به پنجره خرید</button></article>`;
+   const action=b.id==='blw'?"openUnifiedCourse('blw')":"openBook('"+b.id+"')";
+   return '<article class="academy-library-item"><div class="academy-library-icon">'+(b.icon||'📘')+'</div><div class="academy-library-copy"><strong>'+escapeWhoHtml(b.title)+'</strong><small>'+escapeWhoHtml(b.desc||'')+'</small><small>'+status+'</small></div><button class="btn alt" type="button" onclick="'+action+'">مشاهده</button><button class="btn" type="button" onclick="openMamanyarCheckout(\''+b.id+'\')">خرید</button></article>';
  }).join('');
- const freeMilk=`<article class="academy-library-item academy-free-course"><div class="academy-library-icon">🥛</div><div class="academy-library-copy"><strong>شیردهی و تغذیه با شیر</strong><small>شیردهی مادر، شیرخشک، کاپ‌فیدینگ، دوشیدن و نگهداری شیر، تغذیه با شیشه و بهداشت وسایل</small><small><strong>کاملاً رایگان · بدون قفل خرید</strong></small></div><button class="btn alt" type="button" onclick="switchTab('milk')">ورود به دوره رایگان</button></article>`;
- host.innerHTML=freeMilk+(cards||'<p class="muted">هنوز دوره دیگری برای نمایش ثبت نشده است.</p>');
+ host.innerHTML=cards||'<p class="muted">دوره‌ای برای نمایش ثبت نشده است.</p>';
 }
 function openUnifiedCourse(id){
  closeGlobalGlassModal();
