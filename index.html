@@ -4282,9 +4282,12 @@ window.saveDevelopmentPrematurity=function(){
  }
 };
 function syncDevelopmentPrematurityUI(){
- const child=getChildren().find(x=>x.id===activeChildId);if(!child)return;
+ // The picker value is always a string, while older child profiles may store numeric IDs.
+ // Normalize both sides so the saved prematurity data is restored for the active child.
+ const child=getChildren().find(x=>String(x.id)===String(activeChildId));
+ if(!child)return;
  if($('devPrematureChoice'))$('devPrematureChoice').value=child.devPremature===true?'yes':child.devPremature===false?'no':'';
- if($('devGestationWeek'))$('devGestationWeek').value=child.gestationalWeek?String(child.gestationalWeek):'';
+ if($('devGestationWeek'))$('devGestationWeek').value=child.gestationalWeek!==undefined&&child.gestationalWeek!==null?String(child.gestationalWeek):'';
  if($('devGestationWrap'))$('devGestationWrap').classList.toggle('hidden',child.devPremature!==true);
 }
 function renderDevelopmentGames(){
