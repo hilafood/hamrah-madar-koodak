@@ -1818,7 +1818,10 @@ function renderChildren(){
   $('childPicker').innerHTML=a.map(c=>`<option value="${c.id}">${escapeWhoHtml(c.name)}</option>`).join('')||'<option value="">ابتدا فرزند اضافه کنید</option>';
   $('editChildBtn').disabled=!a.length;$('deleteChildBtn').disabled=!a.length;
   if(!a.length){$('childStatus').textContent='برای شروع، روی «افزودن فرزند» بزنید.';refreshAgeUI();return}
-  const c=a.find(x=>x.id===activeChildId)||a[0];activateChild(c.id);
+  // localStorage returns IDs as strings; normalize before matching so a reload
+  // never silently switches the active child to the first profile.
+  const c=a.find(x=>String(x.id)===String(activeChildId))||a[0];
+  activateChild(c.id);
 }
 
 /* ================= داده‌های علائم خطر بر اساس بوکلت مراقبت‌های ادغام‌یافته کودک سالم ================= */
