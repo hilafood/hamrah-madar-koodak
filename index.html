@@ -64,6 +64,7 @@ header p{font-size:13px;margin:5px 0 0;opacity:.95}
 .book{border:1px solid var(--line);border-radius:15px;background:var(--card);padding:13px;margin:9px 0}
 .book h3{margin:4px 0;font-size:15px}
 .book p{margin:3px 0 9px;font-size:12px;color:var(--muted)}
+.lullaby-subnav{display:flex;gap:8px;flex-wrap:wrap;margin:12px 0}.lullaby-subnav button{border:1px solid var(--line);border-radius:12px;background:var(--card);color:var(--ink);padding:9px 13px;font-size:12px;cursor:pointer}.lullaby-subnav button.active{background:var(--p);color:#fff;border-color:var(--p)}.lullaby-panel{display:none}.lullaby-panel.active{display:block}
 .book-badge{display:inline-block;padding:2px 8px;border-radius:999px;font-size:10px;font-weight:bold}
 .book-badge.unlocked{background:#e8faf6;color:#0f766e}
 .book-badge.locked{background:#fef2f2;color:#b91c1c}
@@ -1315,7 +1316,12 @@ body[data-theme="dark"] #developmentQuestions .notice.warning .btn,body[data-the
 <section class="section" id="lullabies">
 <button class="btn alt section-back no-print" type="button" onclick="switchTab('stories')">← بازگشت به قصه‌ها</button>
 <h2 class="h2">🌙 لالایی‌های صوتی</h2>
-<p class="muted">لالایی‌های فارسی؛ برای شنیدن، دکمه پخش هر مورد را بزنید.</p>
+<p class="muted">لالایی مورد علاقه‌تان را از مجموعه معمولی یا محلی انتخاب کنید.</p>
+<div class="lullaby-subnav no-print">
+<button type="button" class="active" data-lullaby-tab="general" onclick="showLullabyCollection('general')">🎵 لالایی‌های صوتی</button>
+<button type="button" data-lullaby-tab="local" onclick="showLullabyCollection('local')">🌍 لالایی‌های محلی</button>
+</div>
+<div id="lullabyGeneralPanel" class="lullaby-panel active">
 <div class="grid" style="display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:12px">
 <div class="card lullaby-card"><h3>🐦 گنجشک لالا</h3><audio controls preload="none" style="width:100%" aria-label="پخش گنجشک لالا"><source src="https://raw.githubusercontent.com/hyran-art/hamrah-madar-koodak/main/Lalaei%20Gonjeshk%20Lala%20(320).mp3" type="audio/mpeg"/>مرورگر شما از پخش صوت پشتیبانی نمی‌کند.</audio></div>
 <div class="card lullaby-card"><h3>🌙 لالایی به امید خدا</h3><audio controls preload="none" style="width:100%" aria-label="پخش لالایی به امید خدا"><source src="https://raw.githubusercontent.com/hyran-art/hamrah-madar-koodak/main/Lalaei%20-%20Be%20Omide%20Khoda%20UpMusics.mp3" type="audio/mpeg"/>مرورگر شما از پخش صوت پشتیبانی نمی‌کند.</audio></div>
@@ -1327,6 +1333,28 @@ body[data-theme="dark"] #developmentQuestions .notice.warning .btn,body[data-the
 <div class="card lullaby-card"><h3>🕊️ لالایی آرام و ملیح</h3><audio controls preload="none" style="width:100%" aria-label="پخش لالایی آرام و ملیح"><source src="https://raw.githubusercontent.com/hyran-art/hamrah-madar-koodak/main/Lalaei-%20Aram%20Va%20Malih%20UpMusics.mp3" type="audio/mpeg"/>مرورگر شما از پخش صوت پشتیبانی نمی‌کند.</audio></div>
 <div class="card lullaby-card"><h3>🎶 لالایی کودکانه قدیمی</h3><audio controls preload="none" style="width:100%" aria-label="پخش لالایی کودکانه قدیمی"><source src="https://raw.githubusercontent.com/hyran-art/hamrah-madar-koodak/main/Lalaei%20Kodakaneh%20-%20Ghadimi%20UpMusics.mp3" type="audio/mpeg"/>مرورگر شما از پخش صوت پشتیبانی نمی‌کند.</audio></div>
 <div class="card lullaby-card"><h3>⭐ لالایی کودکانه ۳</h3><audio controls preload="none" style="width:100%" aria-label="پخش لالایی کودکانه ۳"><source src="https://raw.githubusercontent.com/hyran-art/hamrah-madar-koodak/main/_Lalaei%20_%20kodakane3%20(UpMusic).mp3" type="audio/mpeg"/>مرورگر شما از پخش صوت پشتیبانی نمی‌کند.</audio></div>
+</div>
+</div>
+<div id="lullabyLocalPanel" class="lullaby-panel">
+<p class="muted">لالایی‌ها بر اساس نام منطقه یا زبانِ درج‌شده در فایل‌ها دسته‌بندی شده‌اند. هرجا محل دقیق در نام فایل مشخص نبود، همان موضوع را شفاف نوشته‌ایم.</p>
+<div class="grid">
+<div class="card lullaby-card"><h3>🌼 لالایی گل فیروزه</h3><p class="muted">📍 خراسان</p><audio controls preload="none" style="width:100%" aria-label="پخش 🌼 لالایی گل فیروزه"><source src="https://raw.githubusercontent.com/hyran-art/hamrah-madar-koodak/main/Lalaei%20Khorasani%20-%20Gol%20Firozeh%20UpMusics.mp3" type="audio/mpeg"/>مرورگر شما از پخش صوت پشتیبانی نمی‌کند.</audio></div>
+<div class="card lullaby-card"><h3>🌴 لالایی نخلستان</h3><p class="muted">📍 خوزستان</p><audio controls preload="none" style="width:100%" aria-label="پخش 🌴 لالایی نخلستان"><source src="https://raw.githubusercontent.com/hyran-art/hamrah-madar-koodak/main/Lalaei%20Khozestani%20-%20Nakhlestan%20UpMusics.mp3" type="audio/mpeg"/>مرورگر شما از پخش صوت پشتیبانی نمی‌کند.</audio></div>
+<div class="card lullaby-card"><h3>🌙 لالایی کودکانه ترکی</h3><p class="muted">📍 مناطق ترک‌زبان ایران؛ محل دقیق در نام فایل مشخص نشده</p><audio controls preload="none" style="width:100%" aria-label="پخش 🌙 لالایی کودکانه ترکی"><source src="https://raw.githubusercontent.com/hyran-art/hamrah-madar-koodak/main/Lalaei%20Kodakane%20-%20Turky%20UpMusics.mp3" type="audio/mpeg"/>مرورگر شما از پخش صوت پشتیبانی نمی‌کند.</audio></div>
+<div class="card lullaby-card"><h3>🐎 لالایی اسب چوبی</h3><p class="muted">📍 لرستان</p><audio controls preload="none" style="width:100%" aria-label="پخش 🐎 لالایی اسب چوبی"><source src="https://raw.githubusercontent.com/hyran-art/hamrah-madar-koodak/main/Lalaei%20Lorestani%20-%20Asb%20Chobi%20UpMusics.mp3" type="audio/mpeg"/>مرورگر شما از پخش صوت پشتیبانی نمی‌کند.</audio></div>
+<div class="card lullaby-card"><h3>🎶 لالایی لری</h3><p class="muted">📍 لری؛ محل دقیق در نام فایل مشخص نشده</p><audio controls preload="none" style="width:100%" aria-label="پخش 🎶 لالایی لری"><source src="https://raw.githubusercontent.com/hyran-art/hamrah-madar-koodak/main/Lalaei%20Kodakaneh%20-%20Lori%20UpMusics.mp3" type="audio/mpeg"/>مرورگر شما از پخش صوت پشتیبانی نمی‌کند.</audio></div>
+<div class="card lullaby-card"><h3>🌿 لالایی کردی – علیرضا برنجیان</h3><p class="muted">📍 کردی؛ محل دقیق در نام فایل مشخص نشده</p><audio controls preload="none" style="width:100%" aria-label="پخش 🌿 لالایی کردی – علیرضا برنجیان"><source src="https://raw.githubusercontent.com/hyran-art/hamrah-madar-koodak/main/Lalaei%20Kurdi%20-%20Alireza%20Berenjian%20UpMusics.mp3" type="audio/mpeg"/>مرورگر شما از پخش صوت پشتیبانی نمی‌کند.</audio></div>
+<div class="card lullaby-card"><h3>🎵 لالایی کردی – با صدای زن</h3><p class="muted">📍 کردی؛ محل دقیق در نام فایل مشخص نشده</p><audio controls preload="none" style="width:100%" aria-label="پخش 🎵 لالایی کردی – با صدای زن"><source src="https://raw.githubusercontent.com/hyran-art/hamrah-madar-koodak/main/Lalaei%20Kurdi%20-%20Ba%20Seday%20Zan%20UpMusics.mp3" type="audio/mpeg"/>مرورگر شما از پخش صوت پشتیبانی نمی‌کند.</audio></div>
+<div class="card lullaby-card"><h3>📺 لالایی کردی – شبکه پویا</h3><p class="muted">📍 کردی؛ محل دقیق در نام فایل مشخص نشده</p><audio controls preload="none" style="width:100%" aria-label="پخش 📺 لالایی کردی – شبکه پویا"><source src="https://raw.githubusercontent.com/hyran-art/hamrah-madar-koodak/main/Lalaei%20Kurdi%20-%20Shabake%20Pooya%20UpMusics.mp3" type="audio/mpeg"/>مرورگر شما از پخش صوت پشتیبانی نمی‌کند.</audio></div>
+<div class="card lullaby-card"><h3>🌾 لالایی شبونه</h3><p class="muted">📍 مازندران</p><audio controls preload="none" style="width:100%" aria-label="پخش 🌾 لالایی شبونه"><source src="https://raw.githubusercontent.com/hyran-art/hamrah-madar-koodak/main/Lalaei%20Mazani%20-%20Lalaei%20Shabone%20UpMusics.mp3" type="audio/mpeg"/>مرورگر شما از پخش صوت پشتیبانی نمی‌کند.</audio></div>
+<div class="card lullaby-card"><h3>🍊 ماه و پرتقال</h3><p class="muted">📍 شمال ایران</p><audio controls preload="none" style="width:100%" aria-label="پخش 🍊 ماه و پرتقال"><source src="https://raw.githubusercontent.com/hyran-art/hamrah-madar-koodak/main/Lalaei%20Shomali%20-%20Maho%20Porteghal%20UpMusics.mp3" type="audio/mpeg"/>مرورگر شما از پخش صوت پشتیبانی نمی‌کند.</audio></div>
+<div class="card lullaby-card"><h3>🌧️ لالایی شمالی غمگین</h3><p class="muted">📍 شمال ایران</p><audio controls preload="none" style="width:100%" aria-label="پخش 🌧️ لالایی شمالی غمگین"><source src="https://raw.githubusercontent.com/hyran-art/hamrah-madar-koodak/main/Lalaei%20Shomali%20Ghamgin%20-%20Iman%20Rahimi%20UpMusics.mp3" type="audio/mpeg"/>مرورگر شما از پخش صوت پشتیبانی نمی‌کند.</audio></div>
+<div class="card lullaby-card"><h3>🏕️ ماه و آلاچیق</h3><p class="muted">📍 ترکمن‌صحرا؛ لالایی ترکمنی</p><audio controls preload="none" style="width:100%" aria-label="پخش 🏕️ ماه و آلاچیق"><source src="https://raw.githubusercontent.com/hyran-art/hamrah-madar-koodak/main/Lalaei%20Turkamani%20-%20Mah%20O%20Alachigh%20UpMusics.mp3" type="audio/mpeg"/>مرورگر شما از پخش صوت پشتیبانی نمی‌کند.</audio></div>
+<div class="card lullaby-card"><h3>🌙 اتم اتم</h3><p class="muted">📍 ترکیه</p><audio controls preload="none" style="width:100%" aria-label="پخش 🌙 اتم اتم"><source src="https://raw.githubusercontent.com/hyran-art/hamrah-madar-koodak/main/Lalaei%20Turkey%20-%20Atem%20Aten%20UpMusics.mp3" type="audio/mpeg"/>مرورگر شما از پخش صوت پشتیبانی نمی‌کند.</audio></div>
+<div class="card lullaby-card"><h3>🎶 لای‌لای</h3><p class="muted">📍 ترکیه</p><audio controls preload="none" style="width:100%" aria-label="پخش 🎶 لای‌لای"><source src="https://raw.githubusercontent.com/hyran-art/hamrah-madar-koodak/main/Lalaei%20Turkey%20-%20Lay%20Lay%20UpMusics.mp3" type="audio/mpeg"/>مرورگر شما از پخش صوت پشتیبانی نمی‌کند.</audio></div>
+<div class="card lullaby-card"><h3>🌺 لالایی شیرازی</h3><p class="muted">📍 شیراز</p><audio controls preload="none" style="width:100%" aria-label="پخش 🌺 لالایی شیرازی"><source src="https://raw.githubusercontent.com/hyran-art/hamrah-madar-koodak/main/Lalaei%20-%20Shirazi%20UpMusics.mp3" type="audio/mpeg"/>مرورگر شما از پخش صوت پشتیبانی نمی‌کند.</audio></div>
+<div class="card lullaby-card"><h3>🏺 لالایی یزدی</h3><p class="muted">📍 یزد</p><audio controls preload="none" style="width:100%" aria-label="پخش 🏺 لالایی یزدی"><source src="https://raw.githubusercontent.com/hyran-art/hamrah-madar-koodak/main/Lalaei%20-%20Yazdi%20UpMusics.mp3" type="audio/mpeg"/>مرورگر شما از پخش صوت پشتیبانی نمی‌کند.</audio></div>
+</div>
 </div>
 </section>
 <div class="brand-mark">hyranai</div>
@@ -1357,6 +1385,13 @@ body[data-theme="dark"] #developmentQuestions .notice.warning .btn,body[data-the
 <div class="msg-toast hidden" id="appToast"></div>
 <script>
 const $=id=>document.getElementById(id);
+function showLullabyCollection(type){
+ const general=$('lullabyGeneralPanel'),local=$('lullabyLocalPanel');
+ if(!general||!local)return;
+ general.classList.toggle('active',type==='general');
+ local.classList.toggle('active',type==='local');
+ document.querySelectorAll('[data-lullaby-tab]').forEach(b=>b.classList.toggle('active',b.dataset.lullabyTab===type));
+}
 function showMsg(text){
   const t=$('appToast');
   t.textContent=text;
