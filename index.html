@@ -1241,12 +1241,6 @@ body[data-theme="dark"] #developmentQuestions .notice.warning .btn,body[data-the
 <p>آشنایی با اصول سبک زندگی، خواب، بازی، نشاط و توصیه‌های عمومی مراقبتی.</p>
 <button class="btn alt" onclick="openIranianTopic('healthy')" type="button">مطالعه راهنما</button>
 </div>
-<div class="book">
-<span class="book-badge locked">پیش‌نمایش</span>
-<h3>📈 برنامه غذایی افزایش وزن کودک</h3>
-<p>پیش‌نمایش برنامه غذایی با رویکرد طب ایرانی و تغذیه رایج؛ استفاده از برنامه باید با ارزیابی متخصص انجام شود.</p>
-<button class="btn alt" onclick="openIranianTopic('weight')" type="button">مشاهده پیش‌نمایش</button><button class="btn" onclick="openMamanyarCheckout('iranian_weight')" type="button">خرید برنامه و ورود به پنجره خرید</button>
-</div>
 <div class="notice small">برای دستورهای کامل سویق و سایر محصولات آموزشی، به فروشگاه دوره آموزشی‌ها مراجعه کنید.</div>
 </div></details>
 <div class="hidden" id="iranianViewer">
@@ -3239,7 +3233,6 @@ const BOOK_CATALOG=[
   {id:'menu',oldPrice:119000,price:133280,icon:'🍲',title:'منوی غذای کمکی کودک',desc:'ایده و برنامه‌ریزی وعده‌های آغاز غذای کمکی'},
   {id:'asqbook',oldPrice:0,price:250000,icon:'🧩',title:'برنامه یک‌ماهه بازی و تکامل کودک',desc:'برنامه یک‌ماهه بازی‌ها و فعالیت‌های ایمن، متناسب با سن فعلی کودک، همراه با راهکارهای حیطه‌های نیازمند تمرین و پیگیری هفتگی'},
   {id:'sawiq_pack',oldPrice:59000,price:66080,icon:'🌿',title:'بسته طب ایرانی: طرز تهیه کامل سویق کودک',desc:'دستور کامل سویق برنج، جو، گندم، سیب، حبوبات و سنجد (مصرف از ۸ ماهگی)'},
-  {id:'iranian_weight',oldPrice:0,price:299000,icon:'📈',title:'رژیم غذایی ۷ روزه افزایش وزن کودک (طب ایرانی و رایج)',desc:'برنامه غذایی کامل صبحانه تا قبل خواب با تایید متخصصین طب ایرانی'}
 ];
 // قیمت‌های دوره آموزشی‌ها با افزایش پیشنهادی ۱۲٪ به‌روزرسانی شده‌اند؛ مقادیر قابل ویرایش‌اند.
 const BOOK_PREVIEW_CONTENT={
@@ -3249,7 +3242,6 @@ const BOOK_PREVIEW_CONTENT={
  menu:['نمونه برنامه‌ریزی وعده‌ها از شروع غذای کمکی.','ایده‌های صبحانه، ناهار، شام و میان‌وعده متناسب با سن.','راهنمای تنوع غذایی، بافت و جایگزینی مواد.'],
  asqbook:['بانک ۵۰ فعالیت بازی‌محور در پنج حیطه حرکتی درشت، حرکتی ظریف، زبان و ارتباط، شناخت و حل مسئله و اجتماعی‌ـ‌هیجانی.','دسته‌بندی فعالیت‌ها در پنج بازه سنی از تولد تا ۵ سال، با توجه به سن اصلاح‌شده کودک نارس.','برنامه روزانه و هفتگی متنوع، دو فعالیت در روز، همراه روش اجرا، وسایل لازم، مهارت هدف و نکات ایمنی.','تصاویر نمونه از CDC، پیوند ویدئوها و راهنماهای معتبر و ثبت فعالیت‌های انجام‌شده.','اولویت‌دهی بازی‌ها بر اساس حیطه‌هایی که در پایش تکامل به فرصت تمرین بیشتری نیاز دارند؛ بدون ادعای تشخیص یا نمره رسمی ASQ.'],
  sawiq_pack:['آشنایی با مواد اولیه و آماده‌سازی سویق‌های غلات و حبوبات.','نمونه دستور سویق برنج، جو، گندم، سیب و سنجد.','نکات بافت، نگهداری و محدودیت سنی؛ مصرف برای کودک فقط با توجه به سن و نظر مراقب سلامت.'],
- iranian_weight:['نمونه ساختار برنامه غذایی هفت‌روزه و وعده‌های روزانه.','ایده‌های افزایش تنوع و انرژی غذا با بافت متناسب سن.','هشدار درباره بررسی علت کم‌وزنی و ضرورت ارزیابی رشد توسط متخصص.']
 };
 const DEFAULT_SALES_SETTINGS={cardNumber:'6037997385729612',cardHolder:'مرضیه عسگری',bankName:'بانک ملی'};
 function getSalesSettings(){try{return Object.assign({},DEFAULT_SALES_SETTINGS,JSON.parse(localStorage.getItem('hamrah_sales_settings_v1')||'{}'));}catch(e){return {...DEFAULT_SALES_SETTINGS};}}
@@ -4749,7 +4741,6 @@ const MAMANYAR_OFFERS = [
   {id:'menu',title:'منوی غذای کمکی کودک',price:133280,days:null,accessType:'permanent'},
   {id:'asqbook',title:'اشتراک یک‌ماهه بازی‌ها و فعالیت‌های تکاملی کودک',price:250000,days:30},
   {id:'sawiq_pack',title:'بسته طب ایرانی: سویق کودک',price:66080,days:null,accessType:'permanent'},
-  {id:'iranian_weight',title:'رژیم غذایی ۷ روزه افزایش وزن کودک',price:299000,days:null,accessType:'permanent'}
 ];
 const MAMANYAR_API_ENDPOINT = 'https://hilafood.pages.dev/api/mamanyar-subscription';
 const mamanyarMoney = n => Number(n).toLocaleString('fa-IR')+' تومان';
