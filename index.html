@@ -738,6 +738,7 @@ body[data-theme="dark"] #developmentQuestions .notice.warning .btn,body[data-the
 <button class="btn alt section-back no-print" type="button" onclick="switchTab('home')">← بازگشت به خانه</button>
 <h2 class="h2">📖 قصه‌ها</h2>
 <p class="muted">کتاب‌ها و قصه‌های دیجیتال رایگان؛ برای مطالعه آنلاین یا دریافت نسخه از وب‌سایت ناشر و کتابخانه.</p>
+<div class="card lullaby-entry-card"><h3>🌙 لالایی‌های صوتی</h3><p class="small muted">۱۰ لالایی فارسی؛ با امکان پخش مستقیم در همین بخش.</p><button class="btn teal" type="button" onclick="switchTab('lullabies')">رفتن به لالایی‌های صوتی 🎵</button></div>
 <div class="card">
 <h3>🌱 قصه‌های فارسی رایگان</h3>
 <p class="small muted">کتاب‌های زیر از صفحات منتشرکننده معرفی شده‌اند؛ برای رعایت حقوق نویسندگان و تصویرگران، فایل‌ها در سرور ماماهیلا کپی نشده‌اند و از منبع اصلی باز می‌شوند.</p>
@@ -1314,46 +1315,19 @@ body[data-theme="dark"] #developmentQuestions .notice.warning .btn,body[data-the
 <section class="section" id="lullabies">
 <button class="btn alt section-back no-print" type="button" onclick="switchTab('stories')">← بازگشت به قصه‌ها</button>
 <h2 class="h2">🌙 لالایی‌های صوتی</h2>
-<p class="muted">لالایی‌های آرام برای زمان خواب کودک؛ برای شنیدن، دکمه پخش را بزنید.</p>
-<div class="card lullaby-card">
-<h3>🐦 گنجشک لالا، سنجاب لالا</h3>
-<p class="small muted">لالایی خاطره‌انگیز برنامه رادیویی «شب بخیر کوچولو»</p>
-<div style="position:relative;width:100%;aspect-ratio:16/9;border-radius:14px;overflow:hidden">
-<iframe src="https://www.youtube-nocookie.com/embed/xxwYrUM4hDE?rel=0" title="گنجشک لالا، سنجاب لالا - شب بخیر کوچولو" style="position:absolute;inset:0;width:100%;height:100%;border:0" loading="lazy" allow="accelerometer;autoplay;clipboard-write;encrypted-media;gyroscope;picture-in-picture;web-share" referrerpolicy="strict-origin-when-cross-origin" allowfullscreen></iframe>
+<p class="muted">لالایی‌های فارسی؛ برای شنیدن، دکمه پخش هر مورد را بزنید.</p>
+<div class="grid" style="display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:12px">
+<div class="card lullaby-card"><h3>🐦 گنجشک لالا</h3><audio controls preload="none" style="width:100%" aria-label="پخش گنجشک لالا"><source src="https://raw.githubusercontent.com/hyran-art/hamrah-madar-koodak/main/Lalaei%20Gonjeshk%20Lala%20(320).mp3" type="audio/mpeg"/>مرورگر شما از پخش صوت پشتیبانی نمی‌کند.</audio></div>
+<div class="card lullaby-card"><h3>🌙 لالایی به امید خدا</h3><audio controls preload="none" style="width:100%" aria-label="پخش لالایی به امید خدا"><source src="https://raw.githubusercontent.com/hyran-art/hamrah-madar-koodak/main/Lalaei%20-%20Be%20Omide%20Khoda%20UpMusics.mp3" type="audio/mpeg"/>مرورگر شما از پخش صوت پشتیبانی نمی‌کند.</audio></div>
+<div class="card lullaby-card"><h3>🧸 لالایی گهواره</h3><audio controls preload="none" style="width:100%" aria-label="پخش لالایی گهواره"><source src="https://raw.githubusercontent.com/hyran-art/hamrah-madar-koodak/main/Lalaei%20-%20Gahvareh%20UpMusics.mp3" type="audio/mpeg"/>مرورگر شما از پخش صوت پشتیبانی نمی‌کند.</audio></div>
+<div class="card lullaby-card"><h3>🌸 لالایی گل و ماهور</h3><audio controls preload="none" style="width:100%" aria-label="پخش لالایی گل و ماهور"><source src="https://raw.githubusercontent.com/hyran-art/hamrah-madar-koodak/main/Lalaei%20-%20Gol%20O%20Mahoor%20UpMusics.mp3" type="audio/mpeg"/>مرورگر شما از پخش صوت پشتیبانی نمی‌کند.</audio></div>
+<div class="card lullaby-card"><h3>💤 لالایی خواب شیرین</h3><audio controls preload="none" style="width:100%" aria-label="پخش لالایی خواب شیرین"><source src="https://raw.githubusercontent.com/hyran-art/hamrah-madar-koodak/main/Lalaei%20-%20Khaabe%20Shirin%20UpMusics.mp3" type="audio/mpeg"/>مرورگر شما از پخش صوت پشتیبانی نمی‌کند.</audio></div>
+<div class="card lullaby-card"><h3>🌿 لالایی برکه</h3><audio controls preload="none" style="width:100%" aria-label="پخش لالایی برکه"><source src="https://raw.githubusercontent.com/hyran-art/hamrah-madar-koodak/main/Lalaei%20-%20Lalaei%20Berke%20UpMusics.mp3" type="audio/mpeg"/>مرورگر شما از پخش صوت پشتیبانی نمی‌کند.</audio></div>
+<div class="card lullaby-card"><h3>🌜 مهتاب اومده</h3><audio controls preload="none" style="width:100%" aria-label="پخش مهتاب اومده"><source src="https://raw.githubusercontent.com/hyran-art/hamrah-madar-koodak/main/Lalaei%20-%20Mahtab%20Omadeh%20UpMusics.mp3" type="audio/mpeg"/>مرورگر شما از پخش صوت پشتیبانی نمی‌کند.</audio></div>
+<div class="card lullaby-card"><h3>🕊️ لالایی آرام و ملیح</h3><audio controls preload="none" style="width:100%" aria-label="پخش لالایی آرام و ملیح"><source src="https://raw.githubusercontent.com/hyran-art/hamrah-madar-koodak/main/Lalaei-%20Aram%20Va%20Malih%20UpMusics.mp3" type="audio/mpeg"/>مرورگر شما از پخش صوت پشتیبانی نمی‌کند.</audio></div>
+<div class="card lullaby-card"><h3>🎶 لالایی کودکانه قدیمی</h3><audio controls preload="none" style="width:100%" aria-label="پخش لالایی کودکانه قدیمی"><source src="https://raw.githubusercontent.com/hyran-art/hamrah-madar-koodak/main/Lalaei%20Kodakaneh%20-%20Ghadimi%20UpMusics.mp3" type="audio/mpeg"/>مرورگر شما از پخش صوت پشتیبانی نمی‌کند.</audio></div>
+<div class="card lullaby-card"><h3>⭐ لالایی کودکانه ۳</h3><audio controls preload="none" style="width:100%" aria-label="پخش لالایی کودکانه ۳"><source src="https://raw.githubusercontent.com/hyran-art/hamrah-madar-koodak/main/_Lalaei%20_%20kodakane3%20(UpMusic).mp3" type="audio/mpeg"/>مرورگر شما از پخش صوت پشتیبانی نمی‌کند.</audio></div>
 </div>
-<p class="small muted">پخش از میزبان اصلی ویدئو؛ اثر متعلق به صاحبان آن است.</p>
-</div>
-<div class="card lullaby-card">
-<h3>☁️ لالایی جنگل – بالش ابری</h3>
-<p class="small muted">از مجموعه لالایی‌های ایرانی، تولید شبکه پویا · آهنگساز: فردین خلعتبری</p>
-<div style="position:relative;width:100%;aspect-ratio:16/9;border-radius:14px;overflow:hidden">
-<iframe src="https://www.youtube-nocookie.com/embed/gR4eOBjHI0s?rel=0" title="لالایی جنگل - بالش ابری، تولید شبکه پویا" style="position:absolute;inset:0;width:100%;height:100%;border:0" loading="lazy" allow="accelerometer;autoplay;clipboard-write;encrypted-media;gyroscope;picture-in-picture;web-share" referrerpolicy="strict-origin-when-cross-origin" allowfullscreen></iframe>
-</div>
-<p class="small muted">پخش از ویدئوی منتشرشده؛ حقوق اثر متعلق به سازندگان است.</p>
-</div>
-<div class="card lullaby-card">
-<h3>🎵 لالایی جعبه موسیقی</h3>
-<p class="small muted">آوای آرام جعبه موسیقی · ۱ دقیقه و ۲۵ ثانیه · اثر در مالکیت عمومی</p>
-<audio controls preload="none" style="width:100%" aria-label="پخش لالایی جعبه موسیقی"><source src="https://upload.wikimedia.org/wikipedia/commons/e/e4/Lullaby_wound_up_clock.ogg" type="audio/ogg"></audio>
-</div>
-<div class="card lullaby-card">
-<h3>🌜 شب بخیر، شب بخیر</h3>
-<p class="small muted">ملودی گهواره‌ای برامس با صدای جعبه موسیقی · ۴۶ ثانیه · اثر در مالکیت عمومی</p>
-<audio controls preload="none" style="width:100%" aria-label="پخش شب بخیر شب بخیر"><source src="https://upload.wikimedia.org/wikipedia/commons/c/cf/Lullaby_wound_up_clock_guten_abend_gute_nacht.ogg" type="audio/ogg"></audio>
-</div>
-<div class="card lullaby-card">
-<h3>🍀 لالایی ایرلندی</h3>
-<p class="small muted">موسیقی آرام برای سازهای بادی · ۲ دقیقه · اثر ریچارد کرنز، مجوز Creative Commons Attribution 3.0</p>
-<audio controls preload="none" style="width:100%" aria-label="پخش لالایی ایرلندی"><source src="https://upload.wikimedia.org/wikipedia/commons/f/f7/Irish_lullaby.ogg" type="audio/ogg"></audio>
-<p class="small muted">اعتبار اثر: Richard Kearns · CC BY 3.0</p>
-</div>
-<div class="card lullaby-card">
-<h3>🌸 لالایی کوچولوی ناز</h3>
-<p class="small muted">ملودی بی‌کلام و آرام برای خواب کودک · ۱ دقیقه و ۴۹ ثانیه · اثر Alexander Blu، مجوز Creative Commons Attribution 4.0</p>
-<audio controls preload="none" style="width:100%" aria-label="پخش لالایی کوچولوی ناز"><source src="https://www.orangefreesounds.com/wp-content/uploads/2021/11/Free-lullaby-music.mp3" type="audio/mpeg"></audio>
-<p class="small muted">اعتبار اثر: Alexander Blu · CC BY 4.0</p>
-</div>
-<div class="notice">این مجموعه فعلاً شامل موسیقی‌های بی‌کلام است. لالایی‌های فارسیِ دارای مجوز روشن برای استفاده در برنامک را نیز به‌تدریج اضافه می‌کنیم.</div>
 </section>
 <div class="brand-mark">hyranai</div>
 <img class="mamahila-footer-logo" src="assets/icons/mamahila-logo.svg" alt="ماما هیلا" />
@@ -1365,7 +1339,6 @@ body[data-theme="dark"] #developmentQuestions .notice.warning .btn,body[data-the
 <button data-tab="food" onclick="switchTab('food')"><span><img class="mamahila-icon" src="assets/icons/menuchin.svg" alt="" aria-hidden="true"></span><small>منوچین</small></button>
 <button data-tab="academy" onclick="switchTab('academy')"><span><img class="mamahila-icon" src="assets/icons/academy.svg" alt="" aria-hidden="true"></span><small>آکادمی</small></button>
 <button data-tab="stories" onclick="switchTab('stories')"><span>📖</span><small>قصه</small></button>
-<button data-tab="lullabies" onclick="switchTab('lullabies')"><span>🌙</span><small>لالایی</small></button>
 </nav>
 <div class="date-modal hidden" id="jalaliModal">
 <div class="date-panel">
