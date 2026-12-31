@@ -4227,8 +4227,12 @@ window.updateDevelopmentGestationWeek=function(){
   const children=getChildren(),childIndex=children.findIndex(x=>String(x.id)===String(childId));
   if(childIndex<0)throw new Error('پرونده کودک پیدا نشد؛ ابتدا کودک را از فهرست پرونده‌ها انتخاب کنید.');
   const child=children[childIndex];
-  activeChildId=String(child.id);
-  localStorage.setItem('activeChildId',activeChildId);
+  // Keep the in-memory ID in the same type as the stored child profile.
+  // localStorage is string-based, but profile IDs may be numeric.
+  activeChildId=child.id;
+  localStorage.setItem('activeChildId',String(activeChildId));
+  const picker=$('childPicker');
+  if(picker)picker.value=String(activeChildId);
   child.devPremature=true;
   child.gestationalWeek=week;
   child.gestationalDay=0;
@@ -4260,7 +4264,9 @@ window.saveDevelopmentPrematurity=function(){
   // Resolve the selected profile from the visible picker as well as the cached active ID.
   const picker=$('childPicker'),childId=(picker&&picker.value)||activeChildId;
   if(!childId){const root=$('developmentQuestions');if(root)root.innerHTML='<div class="notice warning">ابتدا یک پرونده کودک انتخاب کنید.</div>';return;}
-  if(childId!==activeChildId)activeChildId=childId;
+  // Resolve back to the profile's canonical ID type after reading the select value.
+  activeChildId=child.id;
+  localStorage.setItem('activeChildId',String(activeChildId));
   const children=getChildren(),child=children.find(x=>String(x.id)===String(childId));
   if(!child){const root=$('developmentQuestions');if(root)root.innerHTML='<div class="notice warning">پرونده فعال پیدا نشد. لطفاً کودک را دوباره از فهرست پرونده‌ها انتخاب کنید.</div>';return;}
   const choice=$('devPrematureChoice')?.value||'';
