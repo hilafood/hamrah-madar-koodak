@@ -2212,7 +2212,9 @@ function openProfileModal(){
 }
 
 function clearLocalPersonalData(){
- if(!confirm('همه پرونده‌های کودک، سوابق رشد، واکسن و تنظیمات محلی این دستگاه پاک می‌شود. کلیدهای خرید و دسترسی‌های تأییدشده حفظ می‌شوند. ادامه می‌دهید؟'))return;
+ if(!confirm('هشدار: همه پرونده‌های کودک، سوابق رشد، واکسن و تنظیمات محلی این دستگاه پاک می‌شود. این کار قابل بازگشت نیست. آیا مطمئن هستید؟'))return;
+ const confirmation=prompt('برای تأیید حذف دائمی، عبارت «حذف اطلاعات» را دقیقاً وارد کنید:');
+ if(confirmation!=='حذف اطلاعات'){showMsg('حذف انجام نشد؛ اطلاعات کودک حفظ شد.');return;}
  const keep=new Set(['mamanyar_access_keys','mamanyar_verified_entitlements','mamanyar_access_key','appLang','appZoom','appTheme']);
  const remove=[];
  for(let i=0;i<localStorage.length;i++){const key=localStorage.key(i);if(key&&!keep.has(key))remove.push(key);}
@@ -2229,11 +2231,12 @@ function openPrivacyPolicy(){
  '<p><strong>۵) امنیت و محدودیت:</strong> نام، شماره تماس و شماره پیگیری خرید در پایگاه داده سرور به‌صورت رمزگذاری‌شده نگهداری می‌شوند؛ تصویر رسید برای بررسی به کانال ایتای مدیریت ارسال می‌شود. در مقابل، اطلاعات پرونده کودک در حافظه محلی مرورگر رمزگذاری نشده‌اند؛ از دستگاه مشترک یا ناامن استفاده نکنید و رمز قفل صفحه را فعال نگه دارید.</p>'+
  '<p><strong>۶) محتوای سلامت:</strong> اطلاعات برنامک آموزشی است و جایگزین معاینه، تشخیص یا توصیه پزشک و مراقب سلامت نیست.</p>'+
  '<p class="muted">با ادامه استفاده از پرونده کودک، اطلاعات واردشده روی همین دستگاه ذخیره می‌شود. برای ارسال اطلاعات خرید، رضایت جداگانه در فرم پرداخت لازم است.</p></div>'+
- '<button class="btn danger" type="button" onclick="clearLocalPersonalData()">حذف اطلاعات محلی این دستگاه</button>'+
+ '<p class="muted small">حذف اطلاعات کودک فقط با تأیید دوباره و وارد کردن عبارت مشخص انجام می‌شود.</p>'+ '<button class="btn danger" type="button" onclick="clearLocalPersonalData()">حذف دائمی اطلاعات این دستگاه</button>'+
  '<button class="btn alt" type="button" onclick="closeGlobalGlassModal()">بستن</button>';
  openGlobalGlassModal('حریم خصوصی و مدیریت اطلاعات',html);
 }
 
+function toggleMamanyarAdminPanel(){const box=$('mamanyarAdminBox');if(!box)return;box.style.display=box.style.display==='none'?'block':'none';if(box.style.display==='block')$('mamanyarAdminSecret')?.focus();}
 function openSettingsModal(){openGlassElement('settingsCard','تنظیمات برنامک');}
 function openVaxAftercare(id){
  const item=document.getElementById('vax-aftercare-'+id);if(!item)return;
@@ -3569,7 +3572,7 @@ renderBiscuits();
 /* ================= به‌روزرسانی آنلاین خودکار ================= */
 (function initAutoUpdate(){
   if(!('serviceWorker' in navigator))return;
-  const swUrl=new URL('./sw.js?v=20261231-11',location.href);
+  const swUrl=new URL('./sw.js?v=20261231-12',location.href);
   let hadController=!!navigator.serviceWorker.controller;
   let reloading=false;
   navigator.serviceWorker.addEventListener('controllerchange',()=>{
@@ -4863,13 +4866,14 @@ document.addEventListener('DOMContentLoaded',()=>{
     refreshMamanyarEntitlements();
     // بررسی دوباره وضعیت اشتراک‌های زمان‌دار حتی اگر صفحه باز بماند.
     if(!window.__mamanyarEntitlementTimer)window.__mamanyarEntitlementTimer=window.setInterval(()=>refreshMamanyarEntitlements(),60000);
-    // The salesAdminPanel container was never present in the app markup.
-    // Mount the protected approval panel inside the existing settings card instead.
-    const panel=$('salesAdminPanel')||$('settingsCard');
+    // پنل مدیر فقط از آیکون کوچک و کم‌نمای تنظیمات باز می‌شود.
+    const panel=$('settingsCard');
     if(panel&&!$('mamanyarAdminBox')){
-      const box=document.createElement('div');box.id='mamanyarAdminBox';box.className='card no-print';
-      box.innerHTML='<h3>🛡️ بررسی و تأیید پرداخت‌های مامان‌یار</h3><p class="small muted">رمز مدیریت فقط برای همین نشست استفاده می‌شود و در مرورگر ذخیره نخواهد شد.</p><label>رمز محرمانه مدیر</label><input class="field" id="mamanyarAdminSecret" type="password" autocomplete="off" placeholder="ADMIN_SECRET سرور"/><button class="btn" type="button" onclick="loadMamanyarAdminRequests()">نمایش درخواست‌ها</button><div id="mamanyarAdminRequests" class="small" style="margin-top:10px"></div>';
-      panel.querySelector('.card')?.appendChild(box);
+      const trigger=document.createElement('button');trigger.type='button';trigger.id='mamanyarAdminTrigger';trigger.className='btn alt';trigger.textContent='🔒';trigger.title='ورود مدیر';trigger.setAttribute('aria-label','ورود مدیر');trigger.style.cssText='display:block;margin:14px 0 0 auto;padding:3px 7px;min-width:0;font-size:12px;opacity:.55';trigger.onclick=toggleMamanyarAdminPanel;
+      panel.appendChild(trigger);
+      const box=document.createElement('div');box.id='mamanyarAdminBox';box.className='card no-print';box.style.display='none';box.style.marginTop='10px';
+      box.innerHTML='<h3>🛡️ بررسی و تأیید پرداخت‌های مامان‌یار</h3><p class="small muted">رمز مدیریت فقط برای همین نشست استفاده می‌شود و در مرورگر ذخیره نخواهد شد.</p><label>رمز محرمانه مدیر</label><input class="field" id="mamanyarAdminSecret" type="password" autocomplete="off" placeholder="رمز مدیر"/><button class="btn" type="button" onclick="loadMamanyarAdminRequests()">نمایش درخواست‌ها</button><div id="mamanyarAdminRequests" class="small" style="margin-top:10px"></div>';
+      panel.appendChild(box);
     }
   }catch(error){console.warn('راه‌اندازی پرداخت مامان‌یار:',error);}
 });
