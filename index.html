@@ -4863,7 +4863,9 @@ document.addEventListener('DOMContentLoaded',()=>{
     refreshMamanyarEntitlements();
     // بررسی دوباره وضعیت اشتراک‌های زمان‌دار حتی اگر صفحه باز بماند.
     if(!window.__mamanyarEntitlementTimer)window.__mamanyarEntitlementTimer=window.setInterval(()=>refreshMamanyarEntitlements(),60000);
-    const panel=$('salesAdminPanel');
+    // The salesAdminPanel container was never present in the app markup.
+    // Mount the protected approval panel inside the existing settings card instead.
+    const panel=$('salesAdminPanel')||$('settingsCard');
     if(panel&&!$('mamanyarAdminBox')){
       const box=document.createElement('div');box.id='mamanyarAdminBox';box.className='card no-print';
       box.innerHTML='<h3>🛡️ بررسی و تأیید پرداخت‌های مامان‌یار</h3><p class="small muted">رمز مدیریت فقط برای همین نشست استفاده می‌شود و در مرورگر ذخیره نخواهد شد.</p><label>رمز محرمانه مدیر</label><input class="field" id="mamanyarAdminSecret" type="password" autocomplete="off" placeholder="ADMIN_SECRET سرور"/><button class="btn" type="button" onclick="loadMamanyarAdminRequests()">نمایش درخواست‌ها</button><div id="mamanyarAdminRequests" class="small" style="margin-top:10px"></div>';
