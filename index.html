@@ -2595,9 +2595,9 @@ function closeIranianTopic(){$('iranianViewer').classList.add('hidden');$('irani
 
 /* ================= دستیار هوشمند آشپزی و تغذیه کودک (نسخه توسعه‌یافته) ================= */
 const SUBSCRIPTION_PLANS = [
-  { id: 'monthly', title: 'اشتراک یک‌ماهه', price: 399000, label: '۳۹۹ هزار تومان', desc: 'دسترسی یک‌ماهه به امکانات ویژه آشپزی و برنامه تکامل کودک', preview:['تمام امکانات ویژه آشپزی و منوچین.','برنامه روزانه و هفتگی بازی‌های تکاملی متناسب با سن کودک.','دسترسی به بانک بازی‌ها در پنج حیطه، همراه تصویر و پیوند ویدئوهای آموزشی.','ثبت فعالیت‌های انجام‌شده و اولویت‌دهی بازی‌ها بر اساس پایش تکامل.'] },
-  { id: 'quarterly', title: 'اشتراک سه‌ماهه', price: 1066000, label: '۱٬۰۶۶٬۰۰۰ تومان', desc: 'دسترسی سه‌ماهه به امکانات ویژه آشپزی و برنامه تکامل کودک', featured: true, preview:['تمام امکانات اشتراک یک‌ماهه برای سه ماه.','برنامه روزانه و هفتگی تکامل با تنوع فعالیت‌ها و ثبت پیشرفت.','دسترسی کامل به بانک بازی‌ها، تصاویر و ویدئوهای آموزشی.'] },
-  { id: 'six_months', title: 'اشتراک شش‌ماهه', price: 1867000, label: '۱٬۸۶۷٬۰۰۰ تومان', desc: 'دسترسی شش‌ماهه به امکانات ویژه آشپزی و برنامه تکامل کودک', preview:['تمام امکانات اشتراک سه‌ماهه برای شش ماه.','برنامه روزانه و هفتگی تکامل و بانک کامل فعالیت‌ها.','پیگیری فعالیت‌های انجام‌شده و اولویت‌دهی بر اساس پایش تکامل.'] }
+  { id: 'monthly', title: 'اشتراک یک‌ماهه', price: 399000, label: '۳۹۹ هزار تومان', desc: 'دسترسی یک‌ماهه به امکانات ویژه آشپزی، منوچین، دستیار آشپز و پایش کودک', preview:['تمام امکانات ویژه آشپزی، منوچین و دستیار آشپز.','انجام پایش تکامل کودک و مشاهده نتایج و راهکارهای متناسب با سن در مدت اشتراک.','بازی‌ها و فعالیت‌های تکاملی به‌صورت جداگانه قابل خرید هستند.'] },
+  { id: 'quarterly', title: 'اشتراک سه‌ماهه', price: 1066000, label: '۱٬۰۶۶٬۰۰۰ تومان', desc: 'دسترسی سه‌ماهه به امکانات ویژه آشپزی، منوچین، دستیار آشپز و پایش کودک', featured: true, preview:['تمام امکانات اشتراک یک‌ماهه برای سه ماه.','انجام پایش تکامل کودک و مشاهده نتایج و راهکارها در مدت اشتراک.','بازی‌ها و فعالیت‌های تکاملی به‌صورت جداگانه قابل خرید هستند.'] },
+  { id: 'six_months', title: 'اشتراک شش‌ماهه', price: 1867000, label: '۱٬۸۶۷٬۰۰۰ تومان', desc: 'دسترسی شش‌ماهه به امکانات ویژه آشپزی، منوچین، دستیار آشپز و پایش کودک', preview:['تمام امکانات اشتراک یک‌ماهه برای شش ماه.','انجام پایش تکامل کودک و مشاهده نتایج و راهکارها در مدت اشتراک.','بازی‌ها و فعالیت‌های تکاملی به‌صورت جداگانه قابل خرید هستند.'] }
 ];
 
 const ALLERGY_OPTIONS = [
@@ -3572,7 +3572,7 @@ renderBiscuits();
 /* ================= به‌روزرسانی آنلاین خودکار ================= */
 (function initAutoUpdate(){
   if(!('serviceWorker' in navigator))return;
-  const swUrl=new URL('./sw.js?v=20261231-13',location.href);
+  const swUrl=new URL('./sw.js?v=20261231-14',location.href);
   let hadController=!!navigator.serviceWorker.controller;
   let reloading=false;
   navigator.serviceWorker.addEventListener('controllerchange',()=>{
@@ -4748,7 +4748,7 @@ const MAMANYAR_OFFERS = [
   {id:'foodpack_8-9',title:'بسته غذایی ۸ تا ۹ ماهگی · ۶۷ دستور',price:220000,days:null,accessType:'permanent'},
   {id:'foodpack_10-11',title:'بسته غذایی ۱۰ تا ۱۱ ماهگی · ۸۱ دستور',price:260000,days:null,accessType:'permanent'},
   {id:'foodpack_12+',title:'بسته غذایی ۱۲ ماه به بالا · ۳۱ دستور',price:100000,days:null,accessType:'permanent'},
-  {id:'growth',title:'اشتراک یک‌ماهه بازی‌ها و فعالیت‌های تکاملی کودک',price:250000,days:30},
+  {id:'growth',title:'اشتراک یک‌ماهه بازی‌ها و فعالیت‌های تکاملی کودک (خرید جداگانه)',price:250000,days:30},
   {id:'chef',title:'دستیار هوشمند آشپز',price:199000,days:30},
   {id:'menuchin',title:'منوچین',price:149000,days:30},
   {id:'meal_plan',title:'برنامه غذا',price:149000,days:30},
@@ -4756,7 +4756,7 @@ const MAMANYAR_OFFERS = [
   {id:'blw',title:'تغذیه به روش BLW',price:299000,days:null,accessType:'permanent'},
   {id:'picky_eater',title:'راهکارهای علمی رفع بدغذایی کودک',price:77280,days:null,accessType:'permanent'},
   {id:'menu',title:'منوی غذای کمکی کودک',price:133280,days:null,accessType:'permanent'},
-  {id:'asqbook',title:'اشتراک یک‌ماهه بازی‌ها و فعالیت‌های تکاملی کودک',price:250000,days:30},
+  {id:'asqbook',title:'بانک بازی‌ها و فعالیت‌های تکاملی کودک (خرید جداگانه)',price:250000,days:30},
   {id:'sawiq_pack',title:'بسته طب ایرانی: سویق کودک',price:66080,days:null,accessType:'permanent'},
 ];
 const MAMANYAR_API_ENDPOINT = 'https://hilafood.pages.dev/api/mamanyar-subscription';
