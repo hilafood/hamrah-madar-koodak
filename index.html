@@ -4264,11 +4264,11 @@ window.saveDevelopmentPrematurity=function(){
   // Resolve the selected profile from the visible picker as well as the cached active ID.
   const picker=$('childPicker'),childId=(picker&&picker.value)||activeChildId;
   if(!childId){const root=$('developmentQuestions');if(root)root.innerHTML='<div class="notice warning">ابتدا یک پرونده کودک انتخاب کنید.</div>';return;}
-  // Resolve back to the profile's canonical ID type after reading the select value.
-  activeChildId=child.id;
-  localStorage.setItem('activeChildId',String(activeChildId));
   const children=getChildren(),child=children.find(x=>String(x.id)===String(childId));
   if(!child){const root=$('developmentQuestions');if(root)root.innerHTML='<div class="notice warning">پرونده فعال پیدا نشد. لطفاً کودک را دوباره از فهرست پرونده‌ها انتخاب کنید.</div>';return;}
+  // Resolve the selected string ID to the canonical ID stored in the profile.
+  activeChildId=child.id;
+  localStorage.setItem('activeChildId',String(activeChildId));
   const choice=$('devPrematureChoice')?.value||'';
   const weekValue=String($('devGestationWeek')?.value||'').trim();
   const week=weekValue===''?NaN:Number(weekValue);
