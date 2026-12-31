@@ -597,6 +597,14 @@ body[data-theme="dark"] #homeDailyDashboard,body[data-theme="dark"] #homeDailyDa
 body[data-theme="dark"] #homeDailyDashboard .btn{background:#39465b!important;color:#f8fafc!important}
 body[data-theme="dark"] #developmentQuestions .notice.warning,body[data-theme="dark"] #developmentQuestions .notice.warning *{background:#202a38!important;color:#f1f5fb!important;border-color:#46556b!important}
 body[data-theme="dark"] #developmentQuestions .notice.warning .btn,body[data-theme="dark"] #developmentQuestions .notice.warning button{background:#39465b!important;color:#f8fafc!important}
+
+/* کنترل صدای اختصاصی برای لالایی و قصه‌های صوتی */
+.audio-extra-controls{display:flex;align-items:center;gap:12px;flex-wrap:wrap;margin-top:9px;padding:9px 10px;border:1px solid var(--line);border-radius:12px;background:rgba(127,127,127,.06);font-size:13px}
+.audio-extra-controls label{display:flex;align-items:center;gap:6px;min-width:0}
+.audio-extra-controls input[type=range]{width:105px;accent-color:var(--primary)}
+.audio-extra-controls select{max-width:90px;padding:5px 7px;border:1px solid var(--line);border-radius:8px;background:var(--card);color:inherit}
+.audio-extra-controls .audio-volume-value{min-width:30px;text-align:center;font-variant-numeric:tabular-nums}
+@media(max-width:420px){.audio-extra-controls{gap:8px}.audio-extra-controls input[type=range]{width:88px}}
 </style></head>
 <body>
 <header>
@@ -1363,6 +1371,31 @@ body[data-theme="dark"] #developmentQuestions .notice.warning .btn,body[data-the
 </div>
 </div>
 <div class="msg-toast hidden" id="appToast"></div>
+<script>
+// مدیریت یکپارچه پخش صوت: هم‌زمان فقط یک لالایی یا قصه پخش شود.
+(function(){
+ const setupAudioPlayer=audio=>{
+  if(!(audio instanceof HTMLAudioElement)||audio.dataset.mamahilaAudioReady==='1')return;
+  audio.dataset.mamahilaAudioReady='1';
+  const panel=document.createElement('div');panel.className='audio-extra-controls no-print';panel.dir='rtl';
+  const volumeLabel=document.createElement('label');volumeLabel.append('🔊 صدا ');
+  const volume=document.createElement('input');volume.type='range';volume.min='0';volume.max='100';volume.step='1';volume.value=String(Math.round(audio.volume*100));volume.setAttribute('aria-label','تنظیم میزان صدا');
+  const volumeValue=document.createElement('span');volumeValue.className='audio-volume-value';volumeValue.textContent=volume.value+'٪';
+  volume.addEventListener('input',()=>{audio.volume=Number(volume.value)/100;volumeValue.textContent=volume.value+'٪';});
+  volumeLabel.append(volume,volumeValue);
+  const rateLabel=document.createElement('label');rateLabel.append('سرعت پخش ');
+  const rate=document.createElement('select');rate.setAttribute('aria-label','تنظیم سرعت پخش');
+  [['0.75','۰٫۷۵ برابر'],['1','عادی'],['1.25','۱٫۲۵ برابر'],['1.5','۱٫۵ برابر'],['2','۲ برابر']].forEach(([v,t])=>{const o=document.createElement('option');o.value=v;o.textContent=t;if(v==='1')o.selected=true;rate.append(o);});
+  rate.addEventListener('change',()=>{audio.playbackRate=Number(rate.value);});
+  rateLabel.append(rate);panel.append(volumeLabel,rateLabel);
+  audio.insertAdjacentElement('afterend',panel);
+  audio.addEventListener('play',()=>{document.querySelectorAll('audio').forEach(other=>{if(other!==audio&&!other.paused){other.pause();}});});
+ };
+ const scan=root=>{if(root instanceof HTMLAudioElement)setupAudioPlayer(root);if(root&&root.querySelectorAll)root.querySelectorAll('audio').forEach(setupAudioPlayer);};
+ const start=()=>{scan(document);if(document.body){new MutationObserver(records=>records.forEach(record=>record.addedNodes.forEach(scan))).observe(document.body,{childList:true,subtree:true});}};
+ if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',start,{once:true});else start();
+})();
+</script>
 <script>
 const $=id=>document.getElementById(id);
 const storyTexts={
