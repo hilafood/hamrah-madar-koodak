@@ -4225,14 +4225,13 @@ function getDevelopmentAgeInfo(){
  return {child,chronologicalMonths,adjustedMonths:adjusted?adjusted.totalMonths:chronologicalMonths,adjusted,adjust,notYetDue,correctedAgeDays,correctedBirthDate:correctedBirth.toISOString().slice(0,10),gestationalWeek,gestationalDays,correctionDays,correctionLimitMonths,isPreterm,weeksEarly:correctionDays/7};
 }
 window.updateDevelopmentGestationWeek=function(){
+ const picker=$('childPicker'),childId=(picker&&picker.value)||activeChildId;
+ const control=$('devGestationWeek'),rawWeek=String(control?.value??'').trim(),week=Number(rawWeek);
+ if(!childId||rawWeek===''||!Number.isInteger(week)||week<20||week>38)return;
  try{
-  const picker=$('childPicker'),childId=(picker&&picker.value)||activeChildId;
-  const control=$('devGestationWeek'),week=Number(control&&control.value);
-  if(!childId||!Number.isInteger(week)||week<20||week>38)return;
   const children=getChildren(),childIndex=children.findIndex(x=>String(x.id)===String(childId));
   if(childIndex<0)throw new Error('پرونده کودک پیدا نشد؛ ابتدا کودک را از فهرست پرونده‌ها انتخاب کنید.');
   const child=children[childIndex];
-  // Keep the canonical profile ID and selected picker value in sync.
   activeChildId=String(child.id);
   localStorage.setItem('activeChildId',activeChildId);
   child.devPremature=true;
@@ -4240,16 +4239,25 @@ window.updateDevelopmentGestationWeek=function(){
   child.gestationalDay=0;
   children[childIndex]=child;
   saveChildren(children);
-  // localStorage.setItem is synchronous; if it fails it throws and is handled below.
-  // Avoid a second lookup that can falsely report failure for legacy/duplicate profile IDs.
+ }catch(error){
+  console.error('خطا در ذخیره هفته تولد نوزاد نارس:',error);
+  const info=$('devCorrectedAgeInfo');
+  if(info)info.textContent='ذخیره هفته تولد انجام نشد. لطفاً دوباره تلاش کنید.';
+  return;
+ }
+ // Saving and refreshing are separate: a display error must never claim that the saved
+ // gestational week was not stored or prevent the mother from correcting it again.
+ try{
   syncDevelopmentPrematurityUI();
+  const info=$('devCorrectedAgeInfo');
+  if(info)info.textContent='هفته تولد ذخیره شد. در صورت نیاز می‌توانید آن را تغییر دهید.';
   if($('devQuestionsPanel'))$('devQuestionsPanel').open=true;
   buildDevelopmentCheck();
   renderDevelopmentGames();
  }catch(error){
-  console.error('خطا در به‌روزرسانی هفته تولد نوزاد نارس:',error);
+  console.error('خطا در بازسازی پایش پس از ذخیره هفته تولد:',error);
   const info=$('devCorrectedAgeInfo');
-  if(info)info.textContent='هفته انتخاب‌شده ذخیره نشد؛ لطفاً دوباره انتخاب کنید.';
+  if(info)info.textContent='هفته تولد ذخیره شده است؛ برای تازه‌سازی پرسش‌ها صفحه را دوباره بارگذاری کنید.';
  }
 };
 window.saveDevelopmentPrematurity=function(){
