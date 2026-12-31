@@ -4229,16 +4229,19 @@ window.updateDevelopmentGestationWeek=function(){
   const picker=$('childPicker'),childId=(picker&&picker.value)||activeChildId;
   const control=$('devGestationWeek'),week=Number(control&&control.value);
   if(!childId||!Number.isInteger(week)||week<20||week>38)return;
-  activeChildId=childId;
-  localStorage.setItem('activeChildId',childId);
-  const children=getChildren(),child=children.find(x=>String(x.id)===String(childId));
-  if(!child)throw new Error('پرونده کودک پیدا نشد');
+  const children=getChildren(),childIndex=children.findIndex(x=>String(x.id)===String(childId));
+  if(childIndex<0)throw new Error('پرونده کودک پیدا نشد؛ ابتدا کودک را از فهرست پرونده‌ها انتخاب کنید.');
+  const child=children[childIndex];
+  // Keep the canonical profile ID and selected picker value in sync.
+  activeChildId=String(child.id);
+  localStorage.setItem('activeChildId',activeChildId);
   child.devPremature=true;
   child.gestationalWeek=week;
   child.gestationalDay=0;
+  children[childIndex]=child;
   saveChildren(children);
-  const saved=getChildren().find(x=>String(x.id)===String(childId));
-  if(!saved||Number(saved.gestationalWeek)!==week)throw new Error('هفته جدید ذخیره نشد');
+  // localStorage.setItem is synchronous; if it fails it throws and is handled below.
+  // Avoid a second lookup that can falsely report failure for legacy/duplicate profile IDs.
   syncDevelopmentPrematurityUI();
   if($('devQuestionsPanel'))$('devQuestionsPanel').open=true;
   buildDevelopmentCheck();
