@@ -1584,9 +1584,9 @@ function renderAcademyLibrary(){
    seen.add(key); return true;
  }).map(raw=>{
    const b=localizedBook(raw),unlocked=verifiedEntitlements.has(b.id);
-   const status=unlocked?'باز شده':'نیازمند خرید';
+   const available=b.available!==false,status=available?(unlocked?'باز شده':'نیازمند خرید'):'فعلاً در دسترس نیست';
    const action=b.id==='blw'?"openUnifiedCourse('blw')":"openBook('"+b.id+"')";
-   return '<article class="academy-library-item"><div class="academy-library-icon">'+(b.icon||'📘')+'</div><div class="academy-library-copy"><strong>'+escapeWhoHtml(b.title)+'</strong><small>'+escapeWhoHtml(b.desc||'')+'</small><small>'+status+'</small></div><button class="btn alt" type="button" onclick="'+action+'">مشاهده</button><button class="btn" type="button" onclick="openMamanyarCheckout(\''+b.id+'\')">خرید</button></article>';
+   return '<article class="academy-library-item"><div class="academy-library-icon">'+(b.icon||'📘')+'</div><div class="academy-library-copy"><strong>'+escapeWhoHtml(b.title)+'</strong><small>'+escapeWhoHtml(b.desc||'')+'</small><small>'+status+'</small></div>'+(available?'<button class="btn alt" type="button" onclick="'+action+'">مشاهده</button><button class="btn" type="button" onclick="openMamanyarCheckout(\\''+b.id+'\\')">خرید</button>':'<span class="muted small">فعلاً در دسترس نیست</span>')+'</article>';
  }).join('');
  host.innerHTML=cards||'<p class="muted">دوره‌ای برای نمایش ثبت نشده است.</p>';
 }
