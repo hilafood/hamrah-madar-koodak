@@ -816,6 +816,12 @@ body[data-theme="dark"] #developmentQuestions .notice.warning .btn,body[data-the
 <div class="card" id="childCarePlanCard" style="margin:12px 0;padding:14px;background:linear-gradient(145deg,rgba(16,185,129,.08),rgba(59,130,246,.07));border:1px solid var(--line)">
  <div style="display:flex;align-items:center;gap:9px"><span style="font-size:26px">🩺</span><div><strong style="font-size:16px">نقشه مراقبت بهداشتی کودک</strong><div class="muted small">یادآوری نوبت‌های مراقبت بر اساس تاریخ تولد</div></div></div>
  <div id="childCarePlanContent" style="margin-top:12px"><div class="notice small">برای نمایش برنامه، ابتدا پرونده کودک و تاریخ تولد را ثبت و انتخاب کنید.</div></div>
+ <div id="nearbyHealthCenter" style="margin-top:14px;padding-top:12px;border-top:1px solid var(--line)">
+  <div style="font-weight:800;margin-bottom:5px">📍 نزدیک‌ترین مرکز بهداشت</div>
+  <div class="muted small" style="margin-bottom:9px">با اجازه شما، موقعیت فعلی دریافت می‌شود و نزدیک‌ترین مراکز خدمات جامع سلامت در نقشه جست‌وجو می‌شوند.</div>
+  <button class="btn" type="button" id="findNearbyHealthCenterBtn" onclick="findNearbyHealthCenters()">یافتن مرکز بهداشت با GPS</button>
+  <div id="nearbyHealthCenterResult" class="small" style="margin-top:9px" aria-live="polite"></div>
+ </div>
 </div>
 <details class="v15-accordion" data-v15-group="growth"><summary class="v15-accordion-summary">ثبت اندازه‌گیری</summary><div class="card" data-v15-accordion-done="1">
 <label>نام کودک</label><input class="field" id="childName" placeholder="نام کودک"/>
@@ -1678,6 +1684,24 @@ function renderChildCarePlan(){
  visits.forEach(v=>{if(v.record.status){html+='<div class="row" style="justify-content:space-between;align-items:center;border-bottom:1px solid var(--line);padding:7px 0"><div><strong>'+v.label+'</strong><div class="muted small">'+(v.record.date||v.range)+'</div><div class="muted small">'+(v.record.status==='done'?'مراقبت شد':'ثبت شد: انجام نشده')+'</div></div><button class="btn alt" type="button" data-visit="'+v.id+'" onclick="childCareUndo(this.dataset.visit)">اصلاح</button></div>'; }});
  html+='</div></details><p class="muted small" style="margin-top:10px">این یادآور جایگزین مراقبت حضوری، واکسیناسیون یا پیگیری پزشک نیست. اگر کودک مشکل پزشکی، تولد نارس، وزن‌گیری نامناسب یا علامت نگران‌کننده دارد، زمان مراجعه باید طبق نظر پزشک و بدون انتظار برای نوبت بعدی تعیین شود.</p>';
  host.innerHTML=html;
+}
+function findNearbyHealthCenters(){
+ const out=$('nearbyHealthCenterResult'),btn=$('findNearbyHealthCenterBtn');
+ if(!out)return;
+ if(!navigator.geolocation){out.innerHTML='<span class="notice warning">مرورگر شما امکان دریافت موقعیت مکانی را پشتیبانی نمی‌کند.</span>';return;}
+ btn.disabled=true;btn.textContent='در حال دریافت موقعیت…';
+ out.textContent='لطفاً اجازه دسترسی به موقعیت مکانی را در مرورگر تأیید کنید.';
+ navigator.geolocation.getCurrentPosition(function(pos){
+  const lat=pos.coords.latitude,lon=pos.coords.longitude;
+  const query=encodeURIComponent('مرکز خدمات جامع سلامت نزدیک '+lat+','+lon);
+  const url='https://www.google.com/maps/search/?api=1&query='+query;
+  out.innerHTML='<div class="notice good">موقعیت شما دریافت شد. برای دیدن مراکز نزدیک روی پیوند زیر بزنید:</div><a class="btn" style="display:inline-flex;margin-top:8px;text-decoration:none" href="'+url+'" target="_blank" rel="noopener">باز کردن مراکز نزدیک در نقشه ↗</a><div class="muted" style="margin-top:6px;font-size:11px">مختصات فقط برای جست‌وجوی نقشه استفاده می‌شود.</div>';
+  btn.disabled=false;btn.textContent='به‌روزرسانی موقعیت و جست‌وجو';
+ },function(err){
+  const msg=err.code===1?'دسترسی به موقعیت مکانی رد شد. از تنظیمات مرورگر اجازه Location را فعال کنید.':err.code===2?'موقعیت فعلی در دسترس نیست؛ GPS یا خدمات مکان‌یابی دستگاه را روشن کنید.':'دریافت موقعیت بیش از حد طول کشید؛ دوباره تلاش کنید.';
+  out.innerHTML='<div class="notice warning">'+msg+'</div>';
+  btn.disabled=false;btn.textContent='تلاش دوباره برای یافتن مرکز';
+ },{enableHighAccuracy:true,timeout:15000,maximumAge:60000});
 }
 function switchTab(name,fromBack){
   var current=document.querySelector('.section.active');
