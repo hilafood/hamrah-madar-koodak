@@ -3614,12 +3614,12 @@ function openSubscriptionModal(offerId) {
 
 /* ================= فروشگاه دوره آموزشی‌ها ================= */
 const BOOK_CATALOG=[
-  {id:'allergy',oldPrice:99000,price:110880,icon:'🥜',title:'شروع غذای کمکی و معرفی آلرژن‌ها',desc:'آشنایی ایمن با مواد غذایی و آلرژن‌ها'},
-  {id:'blw',oldPrice:0,price:299000,icon:'👶',title:'تغذیه به روش BLW (ترکیبی و کودک‌محور)',desc:'آشنایی با معیارهای آمادگی، برش ایمن، بشقاب متعادل و ترکیب روش قاشقی با غذاهای انگشتی'},
-  {id:'picky_eater',oldPrice:69000,price:77280,icon:'🎯',title:'راهکارهای علمی رفع بدغذایی کودک',desc:'انتخاب زمان مناسب، بازی، داستان‌سرایی، بشقاب و قاشق جذاب و مدیریت بی‌میلی بدون اجبار'},
-  {id:'menu',oldPrice:119000,price:133280,icon:'🍲',title:'منوی غذای کمکی کودک',desc:'ایده و برنامه‌ریزی وعده‌های آغاز غذای کمکی'},
-  {id:'asqbook',oldPrice:0,price:250000,icon:'🧩',title:'برنامه یک‌ماهه بازی و تکامل کودک',desc:'برنامه یک‌ماهه بازی‌ها و فعالیت‌های ایمن، متناسب با سن فعلی کودک، همراه با راهکارهای حیطه‌های نیازمند تمرین و پیگیری هفتگی'},
-  {id:'sawiq_pack',oldPrice:59000,price:66080,icon:'🌿',title:'بسته طب ایرانی: طرز تهیه کامل سویق کودک',desc:'دستور کامل سویق برنج، جو، گندم، سیب، حبوبات و سنجد (مصرف از ۸ ماهگی)'},
+  {id:'allergy',available:false,icon:'🥜',title:'شروع غذای کمکی و معرفی آلرژن‌ها',desc:'آشنایی ایمن با مواد غذایی و آلرژن‌ها'},
+  {id:'blw',available:true,oldPrice:0,price:299000,icon:'👶',title:'تغذیه به روش BLW (ترکیبی و کودک‌محور)',desc:'آشنایی با معیارهای آمادگی، برش ایمن، بشقاب متعادل و ترکیب روش قاشقی با غذاهای انگشتی'},
+  {id:'picky_eater',available:false,icon:'🎯',title:'راهکارهای علمی رفع بدغذایی کودک',desc:'انتخاب زمان مناسب، بازی، داستان‌سرایی، بشقاب و قاشق جذاب و مدیریت بی‌میلی بدون اجبار'},
+  {id:'menu',available:false,icon:'🍲',title:'منوی غذای کمکی کودک',desc:'ایده و برنامه‌ریزی وعده‌های آغاز غذای کمکی'},
+  {id:'asqbook',available:false,icon:'🧩',title:'برنامه یک‌ماهه بازی و تکامل کودک',desc:'برنامه یک‌ماهه بازی‌ها و فعالیت‌های ایمن، متناسب با سن فعلی کودک، همراه با راهکارهای حیطه‌های نیازمند تمرین و پیگیری هفتگی'},
+  {id:'sawiq_pack',available:false,icon:'🌿',title:'بسته طب ایرانی: طرز تهیه کامل سویق کودک',desc:'دستور کامل سویق برنج، جو، گندم، سیب، حبوبات و سنجد (مصرف از ۸ ماهگی)'},
 ];
 // قیمت‌های دوره آموزشی‌ها با افزایش پیشنهادی ۱۲٪ به‌روزرسانی شده‌اند؛ مقادیر قابل ویرایش‌اند.
 const BOOK_PREVIEW_CONTENT={
@@ -3642,7 +3642,8 @@ function renderBooksStore(){
     const sampleLabel=currentLang==='en'?'View sample':currentLang==='ar'?'عرض عينة':currentLang==='tr'?'Örneği görüntüle':'مشاهده نمونه';
     const selectLabel=currentLang==='en'?'Select to purchase':currentLang==='ar'?'اختيار للشراء':currentLang==='tr'?'Satın almak için seç':'انتخاب برای خرید';
     const priceLabel=currentLang==='en'?'Toman':currentLang==='ar'?'تومان':'تومان';
-    return `<div class="book"><span class="book-badge ${unlocked?'unlocked':'locked'}">${unlocked?openLabel:lockedLabel}</span><h3>${b.icon} ${b.title}</h3><p>${b.desc}</p><details class="book-preview"><summary>${previewLabel}</summary><ul>${preview.map(x=>`<li>${x}</li>`).join('')}</ul></details><div class="book-price">${b.price.toLocaleString(currentLang==='fa'?'fa-IR':'en-US')} ${priceLabel}</div><div class="row"><button class="btn alt" type="button" onclick="openBook('${b.id}')">${sampleLabel}</button><button class="btn" type="button" onclick="openMamanyarCheckout('${b.id}')">خرید و ورود به پنجره خرید</button><label class="book-select"><input type="checkbox" ${selectedBooks.has(b.id)?'checked':''} onchange="toggleBookSelect('${b.id}',this.checked)"> ${selectLabel}</label></div></div>`;
+    const available=b.available!==false;
+    return `<div class="book"><span class="book-badge ${available?(unlocked?'unlocked':'locked'):'locked'}">${available?(unlocked?openLabel:lockedLabel):'فعلاً در دسترس نیست'}</span><h3>${b.icon} ${b.title}</h3><p>${b.desc}</p>${available?`<details class="book-preview"><summary>${previewLabel}</summary><ul>${preview.map(x=>`<li>${x}</li>`).join('')}</ul></details><div class="book-price">${b.price.toLocaleString(currentLang==='fa'?'fa-IR':'en-US')} ${priceLabel}</div><div class="row"><button class="btn alt" type="button" onclick="openBook('${b.id}')">${sampleLabel}</button><button class="btn" type="button" onclick="openMamanyarCheckout('${b.id}')">خرید و ورود به پنجره خرید</button><label class="book-select"><input type="checkbox" ${selectedBooks.has(b.id)?'checked':''} onchange="toggleBookSelect('${b.id}',this.checked)"> ${selectLabel}</label></div>`:'<p class="muted">متن این دوره هنوز آماده و در دسترس نیست.</p>'}</div>`;
   }).join('');
 }
 function toggleBookSelect(id,checked){if(checked)selectedBooks.add(id);else selectedBooks.delete(id);updateCart()}
@@ -3691,7 +3692,7 @@ async function submitPaymentRequest(){
 }
 function openBook(id){
   closeGlobalGlassModal();
-  const raw=BOOK_CATALOG.find(x=>x.id===id);if(!raw)return;const b=localizedBook(raw);
+  const raw=BOOK_CATALOG.find(x=>x.id===id);if(!raw)return;if(raw.available===false){showMsg('متن این دوره هنوز آماده و در دسترس نیست.');return;}const b=localizedBook(raw);
   if(!$('books').classList.contains('active')) switchTab('books');
   $('bookList').style.display='none';$('bookViewer').style.display='block';
   const parent=$('bookViewer').closest('details');if(parent)parent.open=true;
@@ -5133,12 +5134,7 @@ const MAMANYAR_OFFERS = [
   {id:'chef',title:'دستیار هوشمند آشپز',price:199000,days:30},
   {id:'menuchin',title:'منوچین',price:149000,days:30},
   {id:'meal_plan',title:'برنامه غذا',price:149000,days:30},
-  {id:'allergy',title:'شروع غذای کمکی و معرفی آلرژن‌ها',price:110880,days:null,accessType:'permanent'},
   {id:'blw',title:'تغذیه به روش BLW',price:299000,days:null,accessType:'permanent'},
-  {id:'picky_eater',title:'راهکارهای علمی رفع بدغذایی کودک',price:77280,days:null,accessType:'permanent'},
-  {id:'menu',title:'منوی غذای کمکی کودک',price:133280,days:null,accessType:'permanent'},
-  {id:'asqbook',title:'بانک بازی‌ها و فعالیت‌های تکاملی کودک (خرید جداگانه)',price:250000,days:30},
-  {id:'sawiq_pack',title:'بسته طب ایرانی: سویق کودک',price:66080,days:null,accessType:'permanent'},
 ];
 const MAMANYAR_API_ENDPOINT = 'https://hilafood.pages.dev/api/mamanyar-subscription';
 const mamanyarMoney = n => Number(n).toLocaleString('fa-IR')+' تومان';
