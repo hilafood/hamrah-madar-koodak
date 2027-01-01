@@ -1,5 +1,5 @@
 /* ماماهیلا: Service Worker با دریافت آنلاین آخرین نسخه */
-const CACHE_NAME = 'mamahila-offline-v46';
+const CACHE_NAME = 'mamahila-offline-v47';
 const APP_SHELL = './';
 
 self.addEventListener('install', event => {
