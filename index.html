@@ -4915,14 +4915,41 @@ window.renderSubscriptionPlans = function(){
   grid.innerHTML='<h3>💎 اشتراک کامل مامان‌یار</h3><p class="small muted">همه امکانات ویژه به‌جز دوره‌های آموزشی آکادمی</p><div class="sub-plan-grid">'+full.map(card).join('')+'</div><h3 style="margin-top:18px">🧩 خرید تکی امکانات</h3><p class="small muted">بسته‌های آموزشی و غذایی مستقل دائمی هستند؛ محصولات زمان‌دار مدت اعتبار مشخص‌شده دارند.</p><div class="sub-plan-grid">'+singles.map(card).join('')+'</div><p class="small muted">پس از بررسی رسید و تأیید مدیر، دسترسی به‌صورت خودکار فعال می‌شود.</p>';
 };
 function openMamanyarPaymentForm(items,amount,requestId){
+  window.mamanyarCouponAppliedFor='';
   const names=items.map(x=>escapeWhoHtml(x.title)).join('، ');
-  const html=`<div class="notice good"><strong>${names}</strong><br>مبلغ قابل پرداخت: <strong>${mamanyarMoney(amount)}</strong><br>بانک ملی<br><span dir="ltr">6037997385729612</span><br>به نام: مرضیه عسگری</div>
+  const html=`<div class="notice good"><strong>${names}</strong><br>مبلغ قابل پرداخت: <strong id="myPaymentAmount">${mamanyarMoney(amount)}</strong><br><span id="myPaymentBankInfo">بانک ملی<br><span dir="ltr">6037997385729612</span><br>به نام: مرضیه عسگری</span></div>
+  <label>کد تخفیف</label><div class="row" style="gap:8px;align-items:center"><input class="field" id="myCouponCode" maxlength="40" placeholder="کد تخفیف را وارد کنید" style="flex:1"/><button class="btn alt" type="button" onclick="applyMamanyarCoupon('${requestId}')">اعمال کد</button></div>
+  <p class="small muted" id="myCouponFeedback">کد تخفیف را در صورت داشتن وارد و اعمال کنید.</p>
   <label>نام و نام خانوادگی</label><input class="field" id="myPayerName" maxlength="100" placeholder="نام و نام خانوادگی"/>
-  <label>تصویر فیش پرداخت (JPG یا PNG، حداکثر ۵ مگابایت)</label><input class="field" id="myReceipt" type="file" accept="image/jpeg,image/png,image/webp"/>
-  <label style="display:flex;gap:8px;align-items:flex-start;margin:10px 0"><input id="myPrivacyConsent" type="checkbox" style="margin-top:5px"/><span class="small">با ارسال این درخواست موافقم که نام پرداخت‌کننده و تصویر رسید من برای بررسی پرداخت به سرور و کانال ایتای مدیریت ارسال شود. این اطلاعات فقط برای بررسی و فعال‌سازی خرید استفاده می‌شود.</span></label>
-  <button class="btn" type="button" onclick="submitMamanyarPayment('${requestId}')">ارسال فیش برای بررسی مدیر</button>
-  <p class="small muted" id="myPaymentFeedback">پس از ارسال، فیش در کانال ایتای مدیریت بررسی می‌شود و اشتراک فقط بعد از تأیید شما فعال خواهد شد.</p>`;
-  openGlobalGlassModal('پرداخت کارت‌به‌کارت',html);
+  <div id="myReceiptWrap"><label>تصویر فیش پرداخت (JPG، PNG یا WebP؛ حداکثر ۵ مگابایت)</label><input class="field" id="myReceipt" type="file" accept="image/jpeg,image/png,image/webp"/></div>
+  <label style="display:flex;gap:8px;align-items:flex-start;margin:10px 0"><input id="myPrivacyConsent" type="checkbox" style="margin-top:5px"/><span class="small">با ارسال این درخواست موافقم که نام پرداخت‌کننده و اطلاعات لازم برای بررسی خرید به سرور و کانال ایتای مدیریت ارسال شود. اطلاعات فقط برای بررسی و فعال‌سازی خرید استفاده می‌شود.</span></label>
+  <button class="btn" type="button" onclick="submitMamanyarPayment('${requestId}')">ثبت درخواست خرید</button>
+  <p class="small muted" id="myPaymentFeedback">درخواست پس از بررسی مدیر تأیید و دسترسی فعال می‌شود.</p>`;
+  openGlobalGlassModal('پرداخت و ثبت کد تخفیف',html);
+}
+window.applyMamanyarCoupon=async function(id){
+  const code=$('myCouponCode')?.value.trim()||'', feedback=$('myCouponFeedback');
+  if(!code){if(feedback)feedback.textContent='ابتدا کد تخفیف را وارد کنید.';return;}
+  const isCart=id==='books_cart';
+  const items=isCart?[...selectedBooks].map(key=>MAMANYAR_OFFERS.find(x=>x.id===key)).filter(Boolean):[MAMANYAR_OFFERS.find(x=>x.id===id)].filter(Boolean);
+  const fullPlan=!isCart&&['monthly','quarterly','six_months','yearly'].includes(id);
+  if(!items.length){if(feedback)feedback.textContent='سبد خرید معتبر نیست.';return;}
+  if(feedback)feedback.textContent='در حال بررسی کد تخفیف…';
+  try{
+    const response=await fetch(MAMANYAR_API_ENDPOINT,{method:'POST',headers:{'Content-Type':'application/json'},credentials:'omit',body:JSON.stringify({action:'coupon_validate',coupon_code:code,plan_id:fullPlan?id:'',items:fullPlan?[]:items.map(x=>({id:x.id}))})});
+    const result=await response.json();
+    if(!response.ok||!result.ok)throw new Error(result.error||'کد تخفیف معتبر نیست.');
+    window.mamanyarCouponAppliedFor=id;
+    if($('myPaymentAmount'))$('myPaymentAmount').textContent=mamanyarMoney(result.amount);
+    if($('myReceiptWrap'))$('myReceiptWrap').style.display='none';
+    if($('myPaymentBankInfo'))$('myPaymentBankInfo').style.display='none';
+    if(feedback)feedback.textContent='کد تخفیف ۱۰۰٪ با موفقیت اعمال شد؛ مبلغ قابل پرداخت صفر تومان است.';
+  }catch(error){
+    window.mamanyarCouponAppliedFor='';
+    if($('myReceiptWrap'))$('myReceiptWrap').style.display='';
+    if($('myPaymentBankInfo'))$('myPaymentBankInfo').style.display='';
+    if(feedback)feedback.textContent=error.message||'بررسی کد تخفیف ناموفق بود.';
+  }
 }
 window.openMamanyarCheckout = function(id){
   const offer=MAMANYAR_OFFERS.find(x=>x.id===id); if(!offer)return;
@@ -4937,17 +4964,19 @@ window.openMamanyarCartCheckout = function(){
 };
 window.submitMamanyarPayment = async function(id){
   const file=$('myReceipt')?.files?.[0], payer=$('myPayerName')?.value.trim(), feedback=$('myPaymentFeedback');
+  const couponCode=$('myCouponCode')?.value.trim()||'';
+  const couponApplied=!!couponCode&&window.mamanyarCouponAppliedFor===id;
   const isCart=id==='books_cart';
   const items=isCart?[...selectedBooks].map(key=>MAMANYAR_OFFERS.find(x=>x.id===key)).filter(Boolean):[MAMANYAR_OFFERS.find(x=>x.id===id)].filter(Boolean);
   const fullPlan=!isCart&&['monthly','quarterly','six_months','yearly'].includes(id);
-  if(!items.length||!file||!payer){if(feedback)feedback.textContent='نام پرداخت‌کننده و تصویر فیش را تکمیل کنید.';return;}
+  if(!items.length||(!couponApplied&&!file)||!payer){if(feedback)feedback.textContent=couponApplied?'نام پرداخت‌کننده را تکمیل کنید.':'نام پرداخت‌کننده و تصویر فیش را تکمیل کنید.';return;}
   if(!$('myPrivacyConsent')?.checked){if(feedback)feedback.textContent='برای ارسال اطلاعات پرداخت، ابتدا رضایت و توضیحات حریم خصوصی را تأیید کنید.';return;}
-  if(file.size>5*1024*1024||!['image/jpeg','image/png','image/webp'].includes(file.type)){if(feedback)feedback.textContent='فرمت تصویر یا حجم فایل معتبر نیست.';return;}
+  if(!couponApplied&&(file.size>5*1024*1024||!['image/jpeg','image/png','image/webp'].includes(file.type))){if(feedback)feedback.textContent='فرمت تصویر یا حجم فایل معتبر نیست.';return;}
   if(feedback)feedback.textContent='در حال ارسال امن درخواست…';
   const data=new FormData();
   data.append('plan_id',fullPlan?id:'');
   data.append('items',JSON.stringify(fullPlan?[]:items.map(x=>({id:x.id}))));
-  data.append('payer_name',payer);data.append('tracking_number','');data.append('receipt',file);data.append('privacy_consent','true');
+  data.append('payer_name',payer);data.append('tracking_number','');if(file)data.append('receipt',file);data.append('coupon_code',couponApplied?couponCode:'');data.append('privacy_consent','true');
   try{
     const response=await fetch(MAMANYAR_API_ENDPOINT,{method:'POST',body:data,credentials:'omit'});
     const result=await response.json();
