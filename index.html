@@ -497,7 +497,7 @@ window.addEventListener('DOMContentLoaded',function(){
       var sendWelcome = function(permissionGranted){
         var initData = webApp.initData || '';
         if (!initData) return Promise.resolve();
-        return fetch('/api/mamanyar-subscription', {
+        return fetch('https://hilafood.pages.dev/api/mamanyar-subscription', {
           method: 'POST',
           headers: { 'Content-Type': 'application/json' },
           body: JSON.stringify({ action: 'welcome', initData: initData, permissionGranted: permissionGranted === true })
