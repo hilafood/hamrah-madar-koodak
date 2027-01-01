@@ -1729,7 +1729,7 @@ async function findNearbyHealthCenters(){
    const labels={clinic:'درمانگاه / کلینیک',hospital:'بیمارستان',health_center:'مرکز سلامت',health_post:'خانه بهداشت',midwife:'مرکز مامایی',vaccination_centre:'مرکز واکسیناسیون',emergency_ward:'اورژانس',Local_Health_Department:'اداره سلامت',community_health_worker:'خدمات سلامت محلی'};
    list.innerHTML='<strong>نزدیک‌ترین مراکز جامع سلامت و پایگاه‌های سلامتِ ثبت‌شده</strong>'+
     nearest.map((x,i)=>{
-     const p=x.feature.properties||{},name=safeText(p.name||'مرکز بدون نام'),kind=safeText(labels[p.facility_type]||p.facility_type||'مرکز درمانی');
+     const p=x.feature.properties||{},rawName=String(p.name||''),name=safeText(rawName||'مرکز بدون نام'),kind=safeText(/پایگاه\s*(?:سلامت|بهداشت|بهداشتی)/.test(rawName)?'پایگاه سلامت':'مرکز خدمات جامع سلامت');
      const dest=encodeURIComponent(x.lat+','+x.lon);
      const neshan='https://nshn.ir/?lat='+encodeURIComponent(x.lat)+'&lng='+encodeURIComponent(x.lon);
      const google='https://www.google.com/maps/dir/?api=1&destination='+dest;
