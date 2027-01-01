@@ -818,7 +818,7 @@ body[data-theme="dark"] #developmentQuestions .notice.warning .btn,body[data-the
  <div id="childCarePlanContent" style="margin-top:12px"><div class="notice small">برای نمایش برنامه، ابتدا پرونده کودک و تاریخ تولد را ثبت و انتخاب کنید.</div></div>
  <div id="nearbyHealthCenter" style="margin-top:14px;padding-top:12px;border-top:1px solid var(--line)">
   <div style="font-weight:800;margin-bottom:5px">📍 نزدیک‌ترین مرکز بهداشت</div>
-  <div class="muted small" style="margin-bottom:9px">با اجازه شما، موقعیت فعلی دریافت می‌شود و نزدیک‌ترین مراکز خدمات جامع سلامت در نقشه جست‌وجو می‌شوند.</div>
+  <div class="muted small" style="margin-bottom:9px">موقعیت شما حتی بدون اینترنت، در صورت فعال بودن مکان‌یاب گوشی دریافت و ذخیره می‌شود. هنگام اتصال به اینترنت می‌توانید آن را در نقشه باز کنید.</div>
   <button class="btn" type="button" id="findNearbyHealthCenterBtn" onclick="findNearbyHealthCenters()">یافتن مرکز بهداشت با GPS</button>
   <div id="nearbyHealthCenterResult" class="small" style="margin-top:9px" aria-live="polite"></div>
  </div>
@@ -1688,21 +1688,49 @@ function renderChildCarePlan(){
 function findNearbyHealthCenters(){
  const out=$('nearbyHealthCenterResult'),btn=$('findNearbyHealthCenterBtn');
  if(!out)return;
- if(!navigator.geolocation){out.innerHTML='<span class="notice warning">مرورگر شما امکان دریافت موقعیت مکانی را پشتیبانی نمی‌کند.</span>';return;}
+ const savedKey='mamanyar_last_health_location_v1';
+ function renderLocation(lat,lon,accuracy,isSaved){
+  const coords=lat.toFixed(6)+', '+lon.toFixed(6);
+  const neshan='https://nshn.ir/?lat='+encodeURIComponent(lat)+'&lng='+encodeURIComponent(lon);
+  const google='https://www.google.com/maps/search/?api=1&query='+encodeURIComponent(lat+','+lon);
+  const offline=!navigator.onLine;
+  out.innerHTML='<div class="notice '+(offline?'warning':'good')+'">'+(isSaved?'آخرین موقعیت ذخیره‌شده':'موقعیت دریافت و به‌صورت آفلاین ذخیره شد')+'. '+(offline?'اینترنت در دسترس نیست؛ مختصات زیر بدون اینترنت قابل مشاهده و کپی است.':'برای دیدن نقشه، یکی از نقشه‌ها را باز کنید.')+'</div>'+
+   '<div style="margin-top:9px;padding:10px;border:1px solid var(--line);border-radius:10px;direction:ltr;text-align:center;font-weight:700;user-select:text">'+coords+'</div>'+
+   '<div class="muted" style="margin-top:6px;font-size:11px;direction:rtl">دقت اعلام‌شده دستگاه: حدود '+Math.round(accuracy||0)+' متر</div>'+
+   '<button class="btn alt" type="button" style="margin-top:8px" onclick="copyNearbyHealthCoordinates()">کپی مختصات</button>'+
+   (offline?'':'<div style="display:flex;gap:7px;flex-wrap:wrap;margin-top:8px"><a class="btn" style="display:inline-flex;text-decoration:none" href="'+neshan+'" target="_blank" rel="noopener">نمایش در نشان ↗</a><a class="btn alt" style="display:inline-flex;text-decoration:none" href="'+google+'" target="_blank" rel="noopener">نمایش در نقشه گوگل ↗</a></div>')+
+   '<div class="muted" style="margin-top:7px;font-size:11px">توجه: برای نمایش فهرست مراکز بهداشت نزدیک، باید اطلاعات مراکز منطقه قبلاً در برنامک ذخیره شده باشد؛ این فهرست هنوز در دسترس نیست.</div>';
+  window.__mamanyarHealthCoords=coords;
+ }
+ if(!navigator.geolocation){
+  out.innerHTML='<div class="notice warning">مرورگر امکان دریافت موقعیت مکانی را پشتیبانی نمی‌کند.</div>';return;
+ }
  btn.disabled=true;btn.textContent='در حال دریافت موقعیت…';
- out.textContent='لطفاً اجازه دسترسی به موقعیت مکانی را در مرورگر تأیید کنید.';
+ out.textContent='در حال دریافت موقعیت از مکان‌یاب گوشی…';
  navigator.geolocation.getCurrentPosition(function(pos){
-  const lat=pos.coords.latitude,lon=pos.coords.longitude;
-  const accuracy=Math.round(pos.coords.accuracy||0);
-  const url='https://nshn.ir/?lat='+encodeURIComponent(lat)+'&lng='+encodeURIComponent(lon);
-  out.innerHTML='<div class="notice good">موقعیت GPS دریافت شد. نشان را باز کنید و عبارت «مرکز بهداشت» را جست‌وجو کنید.</div><a class="btn" style="display:inline-flex;margin-top:8px;text-decoration:none" href="'+url+'" target="_blank" rel="noopener">باز کردن موقعیت من در نشان ↗</a><div class="muted" style="margin-top:6px;font-size:11px">دقت اعلام‌شده دستگاه: حدود '+accuracy+' متر. پس از باز شدن نشان، مراکز بهداشت اطراف را جست‌وجو کنید.</div>';
-  btn.disabled=false;btn.textContent='به‌روزرسانی موقعیت و جست‌وجو';
+  const lat=pos.coords.latitude,lon=pos.coords.longitude,accuracy=pos.coords.accuracy||0;
+  try{localStorage.setItem(savedKey,JSON.stringify({lat,lon,accuracy,savedAt:Date.now()}));}catch(e){}
+  renderLocation(lat,lon,accuracy,false);
+  btn.disabled=false;btn.textContent='به‌روزرسانی موقعیت';
  },function(err){
-  const msg=err.code===1?'دسترسی به موقعیت مکانی رد شد. از تنظیمات مرورگر اجازه Location را فعال کنید.':err.code===2?'موقعیت فعلی در دسترس نیست؛ GPS یا خدمات مکان‌یابی دستگاه را روشن کنید.':'دریافت موقعیت بیش از حد طول کشید؛ دوباره تلاش کنید.';
-  out.innerHTML='<div class="notice warning">'+msg+'</div>';
-  btn.disabled=false;btn.textContent='تلاش دوباره برای یافتن مرکز';
- },{enableHighAccuracy:true,timeout:15000,maximumAge:60000});
+  let saved=null;try{saved=JSON.parse(localStorage.getItem(savedKey)||'null');}catch(e){}
+  if(saved&&Number.isFinite(saved.lat)&&Number.isFinite(saved.lon)){
+   renderLocation(saved.lat,saved.lon,saved.accuracy,true);
+   out.innerHTML+='<div class="notice warning" style="margin-top:7px">دریافت موقعیت تازه ناموفق بود؛ آخرین موقعیت ذخیره‌شده نمایش داده شد.</div>';
+  }else{
+   const msg=err.code===1?'دسترسی به موقعیت مکانی رد شد؛ از تنظیمات گوشی اجازه مکان‌یابی را فعال کنید.':err.code===2?'موقعیت فعلی در دسترس نیست؛ مکان‌یاب گوشی را روشن کنید.':'دریافت موقعیت طول کشید؛ دوباره تلاش کنید.';
+   out.innerHTML='<div class="notice warning">'+msg+'</div>';
+  }
+  btn.disabled=false;btn.textContent='تلاش دوباره برای دریافت موقعیت';
+ },{enableHighAccuracy:true,timeout:30000,maximumAge:0});
 }
+function copyNearbyHealthCoordinates(){
+ const value=window.__mamanyarHealthCoords;
+ if(!value)return;
+ if(navigator.clipboard&&navigator.clipboard.writeText){navigator.clipboard.writeText(value).then(()=>{const out=$('nearbyHealthCenterResult');if(out)out.insertAdjacentHTML('beforeend','<div class="notice good" style="margin-top:7px">مختصات کپی شد.</div>');}).catch(()=>{});}
+ else{const t=document.createElement('textarea');t.value=value;document.body.appendChild(t);t.select();try{document.execCommand('copy');}catch(e){}t.remove();}
+}
+
 function switchTab(name,fromBack){
   var current=document.querySelector('.section.active');
   if(current&&current.id!==name&&!fromBack&&name!=='home'){window.__mamanyarNavStack=window.__mamanyarNavStack||[];window.__mamanyarNavStack.push(current.id);}
