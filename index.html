@@ -813,6 +813,10 @@ body[data-theme="dark"] #developmentQuestions .notice.warning .btn,body[data-the
 <section class="section" id="growth">
 <button class="btn alt section-back no-print" type="button" onclick="switchTab('healthHub')">← بازگشت به سلامت کودک</button>
 <h2 class="h2">📈 پرونده رشد کودک</h2>
+<div class="card" id="childCarePlanCard" style="margin:12px 0;padding:14px;background:linear-gradient(145deg,rgba(16,185,129,.08),rgba(59,130,246,.07));border:1px solid var(--line)">
+ <div style="display:flex;align-items:center;gap:9px"><span style="font-size:26px">🩺</span><div><strong style="font-size:16px">نقشه مراقبت بهداشتی کودک</strong><div class="muted small">یادآوری نوبت‌های مراقبت بر اساس تاریخ تولد</div></div></div>
+ <div id="childCarePlanContent" style="margin-top:12px"><div class="notice small">برای نمایش برنامه، ابتدا پرونده کودک و تاریخ تولد را ثبت و انتخاب کنید.</div></div>
+</div>
 <details class="v15-accordion" data-v15-group="growth"><summary class="v15-accordion-summary">ثبت اندازه‌گیری</summary><div class="card" data-v15-accordion-done="1">
 <label>نام کودک</label><input class="field" id="childName" placeholder="نام کودک"/>
 <div class="row">
@@ -1604,6 +1608,77 @@ function closeUnifiedCourse(){
 function syncEitaaBackButton(){
   try{var wa=window.Eitaa&&window.Eitaa.WebApp,button=wa&&wa.BackButton;if(!button)return;var modal=document.getElementById('globalGlassModal');var modalOpen=!!(modal&&!modal.classList.contains('hidden'));var active=document.querySelector('.section.active');var atHome=!active||active.id==='home';if(modalOpen||!atHome)button.show();else button.hide();}catch(_){}
 }
+const CHILD_CARE_VISITS=[
+ {id:'d3_5',label:'۳ تا ۵ روزگی',kind:'days',from:3,to:5,day:4},
+ {id:'d10_15',label:'۱۰ تا ۱۵ روزگی',kind:'days',from:10,to:15,day:13},
+ {id:'d30_45',label:'۳۰ تا ۴۵ روزگی',kind:'days',from:30,to:45,day:38},
+ {id:'m2',label:'۲ ماهگی',kind:'months',month:2},
+ {id:'m4',label:'۴ ماهگی',kind:'months',month:4},
+ {id:'m6',label:'۶ ماهگی',kind:'months',month:6},
+ {id:'m7',label:'۷ ماهگی',kind:'months',month:7},
+ {id:'m9',label:'۹ ماهگی',kind:'months',month:9},
+ {id:'m12',label:'۱۲ ماهگی',kind:'months',month:12},
+ {id:'m18',label:'۱۸ ماهگی',kind:'months',month:18},
+ {id:'m24',label:'۲ سالگی',kind:'months',month:24},
+ {id:'y3',label:'۳ سالگی',kind:'months',month:36},
+ {id:'y4',label:'۴ سالگی',kind:'months',month:48},
+ {id:'y5',label:'۵ سالگی',kind:'months',month:60}
+];
+function childCareKey(){return 'childCareVisits_v1_'+activeChildId;}
+function getChildCareRecords(){try{return JSON.parse(localStorage.getItem(childCareKey())||'{}')||{};}catch(_){return {};}}
+function saveChildCareRecords(r){try{localStorage.setItem(childCareKey(),JSON.stringify(r));return true;}catch(_){return false;}}
+function childCareDateFor(c,v){
+ const iso=jalaliToIso(c.dob);if(!iso)return null;
+ const [y,m,d]=iso.split('-').map(Number);let dt=new Date(Date.UTC(y,m-1,d));
+ if(v.kind==='days')dt.setUTCDate(dt.getUTCDate()+v.day);
+ else {const day=dt.getUTCDate();dt.setUTCDate(1);dt.setUTCMonth(dt.getUTCMonth()+v.month);const last=new Date(Date.UTC(dt.getUTCFullYear(),dt.getUTCMonth()+1,0)).getUTCDate();dt.setUTCDate(Math.min(day,last));}
+ return dt.toISOString().slice(0,10);
+}
+function childCareRange(c,v){
+ const iso=jalaliToIso(c.dob);if(!iso)return '';
+ if(v.kind==='months')return isoToJalali(childCareDateFor(c,v));
+ const [y,m,d]=iso.split('-').map(Number),a=new Date(Date.UTC(y,m-1,d+v.from)),b=new Date(Date.UTC(y,m-1,d+v.to));
+ return isoToJalali(a.toISOString().slice(0,10))+' تا '+isoToJalali(b.toISOString().slice(0,10));
+}
+function childCareToday(){return new Date().toISOString().slice(0,10);}
+function childCareVisitAction(id,done){
+ const child=getChildren().find(x=>String(x.id)===String(activeChildId));if(!child||!child.dob)return;
+ const rec=getChildCareRecords();
+ rec[id]=done?{status:'done',date:isoToJalali(childCareToday())}:{status:'skipped',date:isoToJalali(childCareToday())};
+ if(!saveChildCareRecords(rec)){showMsg('ذخیره وضعیت مراقبت انجام نشد. فضای ذخیره‌سازی را بررسی کنید.');return;}
+ renderChildCarePlan();
+ showMsg(done?'مراقبت انجام‌شده ثبت شد.':'این نوبت به‌عنوان انجام‌نشده ثبت شد؛ نوبت بعدی نمایش داده می‌شود.');
+}
+function childCareUndo(id){
+ const rec=getChildCareRecords();delete rec[id];saveChildCareRecords(rec);renderChildCarePlan();
+}
+function renderChildCarePlan(){
+ const host=$('childCarePlanContent');if(!host)return;
+ const child=getChildren().find(x=>String(x.id)===String(activeChildId));
+ if(!child||!child.dob){host.innerHTML='<div class="notice warning">برای دیدن نقشه مراقبت، ابتدا در پرونده رشد، نام کودک و تاریخ تولد را ثبت و پرونده او را فعال کنید.</div>';return;}
+ const today=childCareToday(),records=getChildCareRecords();
+ const visits=CHILD_CARE_VISITS.map(v=>({...v,date:childCareDateFor(child,v),range:childCareRange(child,v),record:records[v.id]||{}}));
+ const due=visits.filter(v=>v.date&&v.date<=today&&v.record.status!=='done'&&v.record.status!=='skipped');
+ const latestOverdue=due.length?due[due.length-1]:null;
+ const next=visits.find(v=>v.date&&v.date>today&&v.record.status!=='done'&&v.record.status!=='skipped');
+ const doneCount=visits.filter(v=>v.record.status==='done').length;
+ let html='<div class="notice small">برنامه بر اساس تاریخ تولد ثبت‌شده محاسبه شده است. فقط یک نوبتِ عقب‌افتاده (نزدیک‌ترین نوبتِ گذشته) نمایش داده می‌شود تا فهرست شلوغ نشود؛ نوبت‌های قدیمی‌ترِ انجام‌نشده در این نمای یادآوری پنهان می‌مانند.</div>';
+ html+='<div class="row" style="gap:8px;margin:10px 0"><div class="notice good small" style="flex:1">مراقبت‌های ثبت‌شده: <strong>'+doneCount+'</strong></div><div class="notice small" style="flex:1">نوبت‌های برنامه: <strong>'+visits.length+'</strong></div></div>';
+ if(latestOverdue){
+  html+='<div class="card" style="padding:12px;border:1px solid rgba(245,158,11,.45);margin:10px 0"><div style="font-weight:800">⏰ نوبت مراقبتِ گذشته</div><div style="font-size:17px;font-weight:800;margin:6px 0">'+latestOverdue.label+'</div><div class="muted small">زمان پیشنهادی: '+latestOverdue.range+'</div><p class="small">آیا کودک برای این نوبت به مرکز خدمات جامع سلامت یا مراقب سلامت مراجعه کرده است؟</p><div class="row" style="gap:8px"><button class="btn" type="button" onclick="childCareVisitAction(\''+latestOverdue.id+'\',true)">✓ مراقبت شد</button><button class="btn alt" type="button" onclick="childCareVisitAction(\''+latestOverdue.id+'\',false)">هنوز انجام نشده</button></div></div>';
+ }else{
+  html+='<div class="notice good small">در حال حاضر نوبت عقب‌افتاده‌ای برای نمایش وجود ندارد. 🌱</div>';
+ }
+ if(next){
+  html+='<div class="card" style="padding:12px;margin:10px 0;border:1px solid var(--line)"><div style="font-weight:800">📅 مراقبت بعدی</div><div style="font-size:17px;font-weight:800;margin:6px 0">'+next.label+'</div><div class="muted small">تاریخ تقریبی مراجعه: '+next.range+'</div><div class="muted small">با نزدیک‌شدن به این تاریخ، این نوبت در برنامه یادآوری نمایش داده می‌شود.</div></div>';
+ }else{
+  html+='<div class="notice small">نوبت‌های فهرست‌شده تا ۵ سالگی انجام شده یا تعیین تکلیف شده‌اند. پس از آن، مراقبت سالیانه طبق برنامه مرکز بهداشت و نظر پزشک ادامه یابد.</div>';
+ }
+ html+='<details style="margin-top:10px"><summary style="cursor:pointer;font-weight:700">نمایش سوابق مراقبت‌ها</summary><div style="margin-top:8px">';
+ visits.forEach(v=>{if(v.record.status){html+='<div class="row" style="justify-content:space-between;align-items:center;border-bottom:1px solid var(--line);padding:7px 0"><div><strong>'+v.label+'</strong><div class="muted small">'+(v.record.date||v.range)+'</div><div class="muted small">'+(v.record.status==='done'?'مراقبت شد':'ثبت شد: انجام نشده')+'</div></div><button class="btn alt" type="button" onclick="childCareUndo(\''+v.id+'\')">اصلاح</button></div>';}}});
+ html+='</div></details><p class="muted small" style="margin-top:10px">این یادآور جایگزین مراقبت حضوری، واکسیناسیون یا پیگیری پزشک نیست. اگر کودک مشکل پزشکی، تولد نارس، وزن‌گیری نامناسب یا علامت نگران‌کننده دارد، زمان مراجعه باید طبق نظر پزشک و بدون انتظار برای نوبت بعدی تعیین شود.</p>';
+ host.innerHTML=html;
+}
 function switchTab(name,fromBack){
   var current=document.querySelector('.section.active');
   if(current&&current.id!==name&&!fromBack&&name!=='home'){window.__mamanyarNavStack=window.__mamanyarNavStack||[];window.__mamanyarNavStack.push(current.id);}
@@ -1620,6 +1695,7 @@ renderMamahilaRecipes(); }
   if(name==='academy'){ renderAcademy(); renderAcademyLibrary(); }
   if(name==='danger') renderDangerSection();
   if(name==='vaccine') renderVaccineSection();
+  if(name==='growth') renderChildCarePlan();
   // Refresh prematurity status and corrected developmental age whenever this section is opened.
   if(name==='development'&&window.__DEV_DATA_READY){
     const picker=$('childPicker');
