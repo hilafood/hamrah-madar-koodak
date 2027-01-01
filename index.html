@@ -4960,7 +4960,7 @@ function openMamanyarPaymentForm(items,amount,requestId){
   <div id="myPayerWrap"><label>نام و نام خانوادگی</label><input class="field" id="myPayerName" maxlength="100" placeholder="نام و نام خانوادگی"/></div>
   <div id="myReceiptWrap"><label>تصویر فیش پرداخت (JPG، PNG یا WebP؛ حداکثر ۵ مگابایت)</label><input class="field" id="myReceipt" type="file" accept="image/jpeg,image/png,image/webp"/></div>
   <div id="myPrivacyWrap"><label style="display:flex;gap:8px;align-items:flex-start;margin:10px 0"><input id="myPrivacyConsent" type="checkbox" style="margin-top:5px"/><span class="small">با ارسال این درخواست موافقم که نام پرداخت‌کننده و اطلاعات لازم برای بررسی خرید به سرور و کانال ایتای مدیریت ارسال شود. اطلاعات فقط برای بررسی و فعال‌سازی خرید استفاده می‌شود.</span></label></div>
-  <button class="btn" type="button" onclick="submitMamanyarPayment('${requestId}')">ثبت درخواست خرید</button>
+  <button class="btn" id="mySubmitPaymentBtn" type="button" onclick="submitMamanyarPayment('${requestId}')">ثبت درخواست خرید</button>
   <p class="small muted" id="myPaymentFeedback">درخواست پس از بررسی مدیر تأیید و دسترسی فعال می‌شود.</p>`;
   openGlobalGlassModal('پرداخت و ثبت کد تخفیف',html);
   // Automatically prefill and validate a coupon passed as startapp=coupon_CODE.
@@ -4992,6 +4992,7 @@ window.applyMamanyarCoupon=async function(id){
     if($('myPayerWrap'))$('myPayerWrap').style.display='none';
     if($('myPrivacyWrap'))$('myPrivacyWrap').style.display='none';
     if($('myPaymentBankInfo'))$('myPaymentBankInfo').style.display='none';
+    const submitBtn=$('mySubmitPaymentBtn');if(submitBtn)submitBtn.textContent='فعال‌سازی رایگان دسترسی';
     if(feedback)feedback.textContent='کد تخفیف ۱۰۰٪ با موفقیت اعمال شد؛ مبلغ قابل پرداخت صفر تومان است.';
   }catch(error){
     window.mamanyarCouponAppliedFor='';window.mamanyarAppliedCouponCode='';
@@ -4999,6 +5000,7 @@ window.applyMamanyarCoupon=async function(id){
     if($('myPayerWrap'))$('myPayerWrap').style.display='';
     if($('myPrivacyWrap'))$('myPrivacyWrap').style.display='';
     if($('myPaymentBankInfo'))$('myPaymentBankInfo').style.display='';
+    const submitBtn=$('mySubmitPaymentBtn');if(submitBtn)submitBtn.textContent='ثبت درخواست خرید';
     if(feedback)feedback.textContent=error.name==='AbortError'?'پاسخ سرور در ۱۲ ثانیه نرسید؛ اتصال را بررسی کنید و دوباره بزنید.':(error.message||'بررسی کد تخفیف ناموفق بود.');
   }finally{clearTimeout(timeout);}
 }
