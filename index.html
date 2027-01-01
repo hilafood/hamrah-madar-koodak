@@ -4982,9 +4982,14 @@ window.submitMamanyarPayment = async function(id){
     const result=await response.json();
     if(!response.ok||!result.ok)throw new Error(result.error||'ارسال درخواست ناموفق بود.');
     const keys=JSON.parse(localStorage.getItem('mamanyar_access_keys')||'[]');if(!keys.includes(result.accessKey))keys.push(result.accessKey);localStorage.setItem('mamanyar_access_keys',JSON.stringify(keys));
-    if(feedback)feedback.textContent=(couponApplied?'درخواست بررسی با کد تخفیف ثبت شد. شناسه درخواست: ':'درخواست و فیش به کانال ایتای مدیریت ارسال شد. شناسه درخواست: ')+result.requestId+'؛ پس از تأیید مدیر، دسترسی فعال می‌شود.';
+    if(couponApplied){
+      await window.refreshMamanyarEntitlements();
+      if(feedback)feedback.textContent='کد تخفیف ۱۰۰٪ تأیید شد و مورد خریداری‌شده فعال شد. شناسه: '+result.requestId;
+    }else{
+      if(feedback)feedback.textContent='درخواست و فیش به کانال ایتای مدیریت ارسال شد. شناسه درخواست: '+result.requestId+'؛ پس از تأیید مدیر، دسترسی فعال می‌شود.';
+    }
     if(isCart){selectedBooks.clear();updateCart();}
-    showMsg(couponApplied?'درخواست بررسی کد تخفیف ثبت شد.':'فیش برای بررسی مدیر ارسال شد.');
+    showMsg(couponApplied?'کد ۱۰۰٪ تأیید شد؛ خرید شما فعال شد.':'فیش برای بررسی مدیر ارسال شد.');
   }catch(error){if(feedback)feedback.textContent=error.message||'خطا در ارسال درخواست.';}
 };
 async function submitPaymentRequest(){
