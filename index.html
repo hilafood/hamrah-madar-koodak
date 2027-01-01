@@ -3703,7 +3703,7 @@ function openBook(id){
   $('bookContent').innerHTML=`<h2>${b.icon} ${b.title}</h2><div class="notice ${unlocked?'good':'warning'}">${notice}</div><p>${b.desc}</p><h3>${heading}</h3><ul>${preview.map(x=>`<li>${x}</li>`).join('')}</ul><div class="row no-print"><button class="btn teal" type="button" onclick="window.print()">${print}</button></div>`;
   openGlobalGlassModal(b.title,$('bookViewer'));
 }
-function closeBook(){closeGlobalGlassModal();$('bookViewer').style.display='none';$('bookList').style.display='block'}
+function closeBook(){closeGlobalGlassModal();$('bookViewer').style.display='none';$('bookList').style.display='block';const viewer=$('bookViewer');const parent=viewer&&viewer.closest('details');if(parent)parent.open=false;switchTab('academy');renderAcademyLibrary();window.scrollTo(0,0)}
 
 /* ================= آکادمی تعاملی ماماهیلا: دوره BLW =================
    ساختار و متن درس‌ها از دوره آموزشی BLW ماماهیلا (۱۴ صفحه، صفحات ۲ تا ۱۲)
