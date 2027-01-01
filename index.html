@@ -4979,9 +4979,12 @@ window.applyMamanyarCoupon=async function(id){
   const fullPlan=!isCart&&['monthly','quarterly','six_months','yearly'].includes(id);
   if(!items.length){if(feedback)feedback.textContent='سبد خرید معتبر نیست.';return;}
   if(feedback)feedback.textContent='در حال بررسی کد تخفیف…';
+  const controller=new AbortController();
+  const timeout=setTimeout(()=>controller.abort(),12000);
   try{
-    const response=await fetch(MAMANYAR_API_ENDPOINT,{method:'POST',headers:{'Content-Type':'application/json'},credentials:'omit',body:JSON.stringify({action:'coupon_validate',coupon_code:code,plan_id:fullPlan?id:'',items:fullPlan?[]:items.map(x=>({id:x.id}))})});
-    const result=await response.json();
+    const response=await fetch(MAMANYAR_API_ENDPOINT,{method:'POST',headers:{'Content-Type':'application/json'},credentials:'omit',signal:controller.signal,body:JSON.stringify({action:'coupon_validate',coupon_code:code,plan_id:fullPlan?id:'',items:fullPlan?[]:items.map(x=>({id:x.id}))})});
+    const raw=await response.text();
+    let result={};try{result=JSON.parse(raw);}catch{throw new Error('پاسخ سرور قابل خواندن نیست.');}
     if(!response.ok||!result.ok)throw new Error(result.error||'کد تخفیف معتبر نیست.');
     window.mamanyarCouponAppliedFor=id;window.mamanyarAppliedCouponCode=code.toUpperCase();
     if($('myPaymentAmount'))$('myPaymentAmount').textContent=mamanyarMoney(result.amount);
@@ -4996,8 +4999,8 @@ window.applyMamanyarCoupon=async function(id){
     if($('myPayerWrap'))$('myPayerWrap').style.display='';
     if($('myPrivacyWrap'))$('myPrivacyWrap').style.display='';
     if($('myPaymentBankInfo'))$('myPaymentBankInfo').style.display='';
-    if(feedback)feedback.textContent=error.message||'بررسی کد تخفیف ناموفق بود.';
-  }
+    if(feedback)feedback.textContent=error.name==='AbortError'?'پاسخ سرور در ۱۲ ثانیه نرسید؛ اتصال را بررسی کنید و دوباره بزنید.':(error.message||'بررسی کد تخفیف ناموفق بود.');
+  }finally{clearTimeout(timeout);}
 }
 window.openMamanyarCheckout = function(id){
   const offer=MAMANYAR_OFFERS.find(x=>x.id===id); if(!offer)return;
