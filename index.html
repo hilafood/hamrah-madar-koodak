@@ -490,6 +490,27 @@ window.addEventListener('DOMContentLoaded',function(){
     if (typeof webApp.expand === 'function') webApp.expand();
     if (typeof webApp.setHeaderColor === 'function') webApp.setHeaderColor('#8b5cf6');
     if (typeof webApp.setBackgroundColor === 'function') webApp.setBackgroundColor('#f7f5fc');
+    // Welcome message: validate signed initData on the server; request write permission only when needed.
+    (function(){
+      if (window.__mamanyarWelcomeStarted) return;
+      window.__mamanyarWelcomeStarted = true;
+      var sendWelcome = function(permissionGranted){
+        var initData = webApp.initData || '';
+        if (!initData) return Promise.resolve();
+        return fetch('/api/mamanyar-subscription', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ action: 'welcome', initData: initData, permissionGranted: permissionGranted === true })
+        }).then(function(response){ return response.json().then(function(data){ return {ok:response.ok,data:data}; }); });
+      };
+      sendWelcome(false).then(function(result){
+        if (result.ok || !result.data || !result.data.permissionRequired) return;
+        if (typeof webApp.requestWriteAccess !== 'function') return;
+        webApp.requestWriteAccess(function(allowed){
+          if (allowed === true) sendWelcome(true).catch(function(error){ console.warn('Mamanyar welcome message:', error); });
+        });
+      }).catch(function(error){ console.warn('Mamanyar welcome message:', error); });
+    })();
     if (webApp.BackButton && typeof webApp.BackButton.onClick === 'function') {
       webApp.BackButton.onClick(function () {
         var modal = document.getElementById('globalGlassModal');
