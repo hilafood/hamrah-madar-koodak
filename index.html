@@ -1549,6 +1549,15 @@ renderMamahilaRecipes(); }
   if(name==='academy'){ renderAcademy(); renderAcademyLibrary(); }
   if(name==='danger') renderDangerSection();
   if(name==='vaccine') renderVaccineSection();
+  // Refresh prematurity status and corrected developmental age whenever this section is opened.
+  if(name==='development'&&window.__DEV_DATA_READY){
+    const picker=$('childPicker');
+    if(picker&&picker.value){const selected=getChildren().find(c=>String(c.id)===String(picker.value));if(selected)activeChildId=selected.id;}
+    syncDevelopmentPrematurityUI();
+    buildDevelopmentCheck();
+    renderDevelopmentGames();
+    if(typeof renderDevelopmentHistory==='function')renderDevelopmentHistory();
+  }
   window.scrollTo(0,0);
   syncEitaaBackButton();
 }
