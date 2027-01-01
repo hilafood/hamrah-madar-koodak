@@ -4915,7 +4915,7 @@ window.renderSubscriptionPlans = function(){
   grid.innerHTML='<h3>💎 اشتراک کامل مامان‌یار</h3><p class="small muted">همه امکانات ویژه به‌جز دوره‌های آموزشی آکادمی</p><div class="sub-plan-grid">'+full.map(card).join('')+'</div><h3 style="margin-top:18px">🧩 خرید تکی امکانات</h3><p class="small muted">بسته‌های آموزشی و غذایی مستقل دائمی هستند؛ محصولات زمان‌دار مدت اعتبار مشخص‌شده دارند.</p><div class="sub-plan-grid">'+singles.map(card).join('')+'</div><p class="small muted">پس از بررسی رسید و تأیید مدیر، دسترسی به‌صورت خودکار فعال می‌شود.</p>';
 };
 function openMamanyarPaymentForm(items,amount,requestId){
-  window.mamanyarCouponAppliedFor='';
+  window.mamanyarCouponAppliedFor='';window.mamanyarAppliedCouponCode='';
   const names=items.map(x=>escapeWhoHtml(x.title)).join('، ');
   const html=`<div class="notice good"><strong>${names}</strong><br>مبلغ قابل پرداخت: <strong id="myPaymentAmount">${mamanyarMoney(amount)}</strong><br><span id="myPaymentBankInfo">بانک ملی<br><span dir="ltr">6037997385729612</span><br>به نام: مرضیه عسگری</span></div>
   <label>کد تخفیف</label><div class="row" style="gap:8px;align-items:center"><input class="field" id="myCouponCode" maxlength="40" placeholder="کد تخفیف را وارد کنید" style="flex:1"/><button class="btn alt" type="button" onclick="applyMamanyarCoupon('${requestId}')">اعمال کد</button></div>
@@ -4939,13 +4939,13 @@ window.applyMamanyarCoupon=async function(id){
     const response=await fetch(MAMANYAR_API_ENDPOINT,{method:'POST',headers:{'Content-Type':'application/json'},credentials:'omit',body:JSON.stringify({action:'coupon_validate',coupon_code:code,plan_id:fullPlan?id:'',items:fullPlan?[]:items.map(x=>({id:x.id}))})});
     const result=await response.json();
     if(!response.ok||!result.ok)throw new Error(result.error||'کد تخفیف معتبر نیست.');
-    window.mamanyarCouponAppliedFor=id;
+    window.mamanyarCouponAppliedFor=id;window.mamanyarAppliedCouponCode=code.toUpperCase();
     if($('myPaymentAmount'))$('myPaymentAmount').textContent=mamanyarMoney(result.amount);
     if($('myReceiptWrap'))$('myReceiptWrap').style.display='none';
     if($('myPaymentBankInfo'))$('myPaymentBankInfo').style.display='none';
     if(feedback)feedback.textContent='کد تخفیف ۱۰۰٪ با موفقیت اعمال شد؛ مبلغ قابل پرداخت صفر تومان است.';
   }catch(error){
-    window.mamanyarCouponAppliedFor='';
+    window.mamanyarCouponAppliedFor='';window.mamanyarAppliedCouponCode='';
     if($('myReceiptWrap'))$('myReceiptWrap').style.display='';
     if($('myPaymentBankInfo'))$('myPaymentBankInfo').style.display='';
     if(feedback)feedback.textContent=error.message||'بررسی کد تخفیف ناموفق بود.';
@@ -4965,7 +4965,7 @@ window.openMamanyarCartCheckout = function(){
 window.submitMamanyarPayment = async function(id){
   const file=$('myReceipt')?.files?.[0], payer=$('myPayerName')?.value.trim(), feedback=$('myPaymentFeedback');
   const couponCode=$('myCouponCode')?.value.trim()||'';
-  const couponApplied=!!couponCode&&window.mamanyarCouponAppliedFor===id;
+  const couponApplied=!!couponCode&&window.mamanyarCouponAppliedFor===id&&window.mamanyarAppliedCouponCode===couponCode.toUpperCase();
   const isCart=id==='books_cart';
   const items=isCart?[...selectedBooks].map(key=>MAMANYAR_OFFERS.find(x=>x.id===key)).filter(Boolean):[MAMANYAR_OFFERS.find(x=>x.id===id)].filter(Boolean);
   const fullPlan=!isCart&&['monthly','quarterly','six_months','yearly'].includes(id);
@@ -4982,9 +4982,9 @@ window.submitMamanyarPayment = async function(id){
     const result=await response.json();
     if(!response.ok||!result.ok)throw new Error(result.error||'ارسال درخواست ناموفق بود.');
     const keys=JSON.parse(localStorage.getItem('mamanyar_access_keys')||'[]');if(!keys.includes(result.accessKey))keys.push(result.accessKey);localStorage.setItem('mamanyar_access_keys',JSON.stringify(keys));
-    if(feedback)feedback.textContent='فیش به کانال ایتای مدیریت ارسال شد. شناسه درخواست: '+result.requestId+'؛ پس از تأیید مدیر، دسترسی فعال می‌شود.';
+    if(feedback)feedback.textContent=(couponApplied?'درخواست بررسی با کد تخفیف ثبت شد. شناسه درخواست: ':'درخواست و فیش به کانال ایتای مدیریت ارسال شد. شناسه درخواست: ')+result.requestId+'؛ پس از تأیید مدیر، دسترسی فعال می‌شود.';
     if(isCart){selectedBooks.clear();updateCart();}
-    showMsg('فیش برای بررسی مدیر ارسال شد.');
+    showMsg(couponApplied?'درخواست بررسی کد تخفیف ثبت شد.':'فیش برای بررسی مدیر ارسال شد.');
   }catch(error){if(feedback)feedback.textContent=error.message||'خطا در ارسال درخواست.';}
 };
 async function submitPaymentRequest(){
