@@ -486,6 +486,17 @@ body[data-theme="dark"] #vaccine .vax-aftercare-item{background:var(--card);colo
 window.addEventListener('DOMContentLoaded',function(){
   try {
     var webApp = window.Eitaa && window.Eitaa.WebApp;
+    // Eitaa start_param: accept the signed WebApp payload field when available,
+    // and the documented GET parameter as a fallback. Coupon is still validated by the server.
+    var startParam = '';
+    try {
+      var pageParams = new URLSearchParams(window.location.search || '');
+      startParam = pageParams.get('tgWebAppStartParam') || pageParams.get('startapp') || '';
+    } catch (_) {}
+    if (!startParam && webApp && webApp.initDataUnsafe) startParam = webApp.initDataUnsafe.start_param || '';
+    window.mamanyarStartParam = String(startParam || '').trim();
+    var couponMatch = window.mamanyarStartParam.match(/^coupon[_:-]([A-Za-z0-9-]{3,40})$/i);
+    window.mamanyarStartCoupon = couponMatch ? couponMatch[1].toUpperCase() : '';
     if (!webApp) return;
     if (typeof webApp.ready === 'function') webApp.ready();
     if (typeof webApp.expand === 'function') webApp.expand();
@@ -4952,6 +4963,13 @@ function openMamanyarPaymentForm(items,amount,requestId){
   <button class="btn" type="button" onclick="submitMamanyarPayment('${requestId}')">ثبت درخواست خرید</button>
   <p class="small muted" id="myPaymentFeedback">درخواست پس از بررسی مدیر تأیید و دسترسی فعال می‌شود.</p>`;
   openGlobalGlassModal('پرداخت و ثبت کد تخفیف',html);
+  // Automatically prefill and validate a coupon passed as startapp=coupon_CODE.
+  if(window.mamanyarStartCoupon && window.mamanyarStartCoupon!==window.__mamanyarStartCouponUsed){
+    window.__mamanyarStartCouponUsed=window.mamanyarStartCoupon;
+    const couponField=$('myCouponCode');
+    if(couponField) couponField.value=window.mamanyarStartCoupon;
+    setTimeout(function(){ if(typeof window.applyMamanyarCoupon==='function') window.applyMamanyarCoupon(requestId); },150);
+  }
 }
 window.applyMamanyarCoupon=async function(id){
   const code=$('myCouponCode')?.value.trim()||'', feedback=$('myCouponFeedback');
