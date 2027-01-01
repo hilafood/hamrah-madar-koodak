@@ -1693,9 +1693,9 @@ function findNearbyHealthCenters(){
  out.textContent='لطفاً اجازه دسترسی به موقعیت مکانی را در مرورگر تأیید کنید.';
  navigator.geolocation.getCurrentPosition(function(pos){
   const lat=pos.coords.latitude,lon=pos.coords.longitude;
-  const query=encodeURIComponent('مرکز خدمات جامع سلامت نزدیک '+lat+','+lon);
-  const url='https://www.google.com/maps/search/?api=1&query='+query;
-  out.innerHTML='<div class="notice good">موقعیت شما دریافت شد. برای دیدن مراکز نزدیک روی پیوند زیر بزنید:</div><a class="btn" style="display:inline-flex;margin-top:8px;text-decoration:none" href="'+url+'" target="_blank" rel="noopener">باز کردن مراکز نزدیک در نقشه ↗</a><div class="muted" style="margin-top:6px;font-size:11px">مختصات فقط برای جست‌وجوی نقشه استفاده می‌شود.</div>';
+  const accuracy=Math.round(pos.coords.accuracy||0);
+  const url='https://nshn.ir/?lat='+encodeURIComponent(lat)+'&lng='+encodeURIComponent(lon);
+  out.innerHTML='<div class="notice good">موقعیت GPS دریافت شد. نشان را باز کنید و عبارت «مرکز بهداشت» را جست‌وجو کنید.</div><a class="btn" style="display:inline-flex;margin-top:8px;text-decoration:none" href="'+url+'" target="_blank" rel="noopener">باز کردن موقعیت من در نشان ↗</a><div class="muted" style="margin-top:6px;font-size:11px">دقت اعلام‌شده دستگاه: حدود '+accuracy+' متر. پس از باز شدن نشان، مراکز بهداشت اطراف را جست‌وجو کنید.</div>';
   btn.disabled=false;btn.textContent='به‌روزرسانی موقعیت و جست‌وجو';
  },function(err){
   const msg=err.code===1?'دسترسی به موقعیت مکانی رد شد. از تنظیمات مرورگر اجازه Location را فعال کنید.':err.code===2?'موقعیت فعلی در دسترس نیست؛ GPS یا خدمات مکان‌یابی دستگاه را روشن کنید.':'دریافت موقعیت بیش از حد طول کشید؛ دوباره تلاش کنید.';
