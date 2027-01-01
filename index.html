@@ -1624,6 +1624,10 @@ const CHILD_CARE_VISITS=[
  {id:'y4',label:'۴ سالگی',kind:'months',month:48},
  {id:'y5',label:'۵ سالگی',kind:'months',month:60}
 ];
+for(let year=6;year<=18;year++){
+ const fa=String(year).replace(/[0-9]/g,x=>'۰۱۲۳۴۵۶۷۸۹'[Number(x)]);
+ CHILD_CARE_VISITS.push({id:'y'+year,label:fa+' سالگی',kind:'months',month:year*12});
+}
 function childCareKey(){return 'childCareVisits_v1_'+activeChildId;}
 function getChildCareRecords(){try{return JSON.parse(localStorage.getItem(childCareKey())||'{}')||{};}catch(_){return {};}}
 function saveChildCareRecords(r){try{localStorage.setItem(childCareKey(),JSON.stringify(r));return true;}catch(_){return false;}}
@@ -1669,7 +1673,7 @@ function renderChildCarePlan(){
  }else{html+='<div class="notice good small">در حال حاضر نوبت عقب‌افتاده‌ای برای نمایش وجود ندارد. 🌱</div>';}
  if(next){
   html+='<div class="card" style="padding:12px;margin:10px 0;border:1px solid var(--line)"><div style="font-weight:800">📅 مراقبت بعدی</div><div style="font-size:17px;font-weight:800;margin:6px 0">'+next.label+'</div><div class="muted small">تاریخ تقریبی مراجعه: '+next.range+'</div><div class="muted small">با نزدیک‌شدن به این تاریخ، این نوبت در برنامه یادآوری نمایش داده می‌شود.</div></div>';
- }else{html+='<div class="notice small">نوبت‌های فهرست‌شده تا ۵ سالگی انجام شده یا تعیین تکلیف شده‌اند. پس از آن، مراقبت سالیانه طبق برنامه مرکز بهداشت و نظر پزشک ادامه یابد.</div>';}
+ }else{html+='<div class="notice small">نوبت‌های ثبت‌شده تا ۱۸ سالگی انجام شده یا تعیین تکلیف شده‌اند. پس از آن، مراقبت دوره‌ای متناسب با سن طبق برنامه مرکز بهداشت و نظر پزشک ادامه یابد.</div>';}
  html+='<details style="margin-top:10px"><summary style="cursor:pointer;font-weight:700">نمایش سوابق مراقبت‌ها</summary><div style="margin-top:8px">';
  visits.forEach(v=>{if(v.record.status){html+='<div class="row" style="justify-content:space-between;align-items:center;border-bottom:1px solid var(--line);padding:7px 0"><div><strong>'+v.label+'</strong><div class="muted small">'+(v.record.date||v.range)+'</div><div class="muted small">'+(v.record.status==='done'?'مراقبت شد':'ثبت شد: انجام نشده')+'</div></div><button class="btn alt" type="button" data-visit="'+v.id+'" onclick="childCareUndo(this.dataset.visit)">اصلاح</button></div>'; }});
  html+='</div></details><p class="muted small" style="margin-top:10px">این یادآور جایگزین مراقبت حضوری، واکسیناسیون یا پیگیری پزشک نیست. اگر کودک مشکل پزشکی، تولد نارس، وزن‌گیری نامناسب یا علامت نگران‌کننده دارد، زمان مراجعه باید طبق نظر پزشک و بدون انتظار برای نوبت بعدی تعیین شود.</p>';
