@@ -816,12 +816,6 @@ body[data-theme="dark"] #developmentQuestions .notice.warning .btn,body[data-the
 <div class="card" id="childCarePlanCard" style="margin:12px 0;padding:14px;background:linear-gradient(145deg,rgba(16,185,129,.08),rgba(59,130,246,.07));border:1px solid var(--line)">
  <div style="display:flex;align-items:center;gap:9px"><span style="font-size:26px">🩺</span><div><strong style="font-size:16px">نقشه مراقبت بهداشتی کودک</strong><div class="muted small">یادآوری نوبت‌های مراقبت بر اساس تاریخ تولد</div></div></div>
  <div id="childCarePlanContent" style="margin-top:12px"><div class="notice small">برای نمایش برنامه، ابتدا پرونده کودک و تاریخ تولد را ثبت و انتخاب کنید.</div></div>
- <div id="nearbyHealthCenter" style="margin-top:14px;padding-top:12px;border-top:1px solid var(--line)">
-  <div style="font-weight:800;margin-bottom:5px">📍 نزدیک‌ترین مرکز بهداشت</div>
-  <div class="muted small" style="margin-bottom:9px">موقعیت شما حتی بدون اینترنت، در صورت فعال بودن مکان‌یاب گوشی دریافت و ذخیره می‌شود. هنگام اتصال به اینترنت می‌توانید آن را در نقشه باز کنید.</div>
-  <button class="btn" type="button" id="findNearbyHealthCenterBtn" onclick="findNearbyHealthCenters()">یافتن مرکز بهداشت با GPS</button>
-  <div id="nearbyHealthCenterResult" class="small" style="margin-top:9px" aria-live="polite"></div>
- </div>
 </div>
 <details class="v15-accordion" data-v15-group="growth"><summary class="v15-accordion-summary">ثبت اندازه‌گیری</summary><div class="card" data-v15-accordion-done="1">
 <label>نام کودک</label><input class="field" id="childName" placeholder="نام کودک"/>
@@ -1684,88 +1678,6 @@ function renderChildCarePlan(){
  visits.forEach(v=>{if(v.record.status){html+='<div class="row" style="justify-content:space-between;align-items:center;border-bottom:1px solid var(--line);padding:7px 0"><div><strong>'+v.label+'</strong><div class="muted small">'+(v.record.date||v.range)+'</div><div class="muted small">'+(v.record.status==='done'?'مراقبت شد':'ثبت شد: انجام نشده')+'</div></div><button class="btn alt" type="button" data-visit="'+v.id+'" onclick="childCareUndo(this.dataset.visit)">اصلاح</button></div>'; }});
  html+='</div></details><p class="muted small" style="margin-top:10px">این یادآور جایگزین مراقبت حضوری، واکسیناسیون یا پیگیری پزشک نیست. اگر کودک مشکل پزشکی، تولد نارس، وزن‌گیری نامناسب یا علامت نگران‌کننده دارد، زمان مراجعه باید طبق نظر پزشک و بدون انتظار برای نوبت بعدی تعیین شود.</p>';
  host.innerHTML=html;
-}
-async function findNearbyHealthCenters(){
- const out=$('nearbyHealthCenterResult'),btn=$('findNearbyHealthCenterBtn');
- if(!out)return;
- const savedKey='mamanyar_last_health_location_v1';
- const safeText=value=>String(value||'').replace(/[&<>"']/g,ch=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[ch]));
- const distanceKm=(a,b,c,d)=>{
-  const rad=x=>x*Math.PI/180, R=6371;
-  const dLat=rad(c-a),dLon=rad(d-b);
-  const h=Math.sin(dLat/2)**2+Math.cos(rad(a))*Math.cos(rad(c))*Math.sin(dLon/2)**2;
-  return 2*R*Math.asin(Math.sqrt(h));
- };
- async function loadFacilities(){
-  if(window.__mamanyarHealthFacilities)return window.__mamanyarHealthFacilities;
-  if(!window.__mamanyarHealthFacilitiesPromise){
-   window.__mamanyarHealthFacilitiesPromise=fetch('./data/iran-health-facilities-offline.json',{cache:'no-cache'})
-    .then(r=>{if(!r.ok)throw new Error('دریافت بانک مراکز ناموفق بود');return r.json();})
-    .then(data=>{if(!data||data.type!=='FeatureCollection'||!Array.isArray(data.features))throw new Error('ساختار بانک مراکز معتبر نیست');window.__mamanyarHealthFacilities=data;return data;})
-    .catch(e=>{window.__mamanyarHealthFacilitiesPromise=null;throw e;});
-  }
-  return window.__mamanyarHealthFacilitiesPromise;
- }
- function renderLocation(lat,lon,accuracy,isSaved){
-  const coords=lat.toFixed(6)+', '+lon.toFixed(6);
-  const offline=!navigator.onLine;
-  window.__mamanyarHealthCoords=coords;
-  out.innerHTML='<div class="notice '+(offline?'warning':'good')+'">'+(isSaved?'آخرین موقعیت ذخیره‌شده':'موقعیت فعلی دریافت و ذخیره شد')+'. دقت اعلام‌شده دستگاه: حدود '+Math.round(accuracy||0)+' متر.</div>'+
-   '<div style="margin-top:9px;padding:10px;border:1px solid var(--line);border-radius:10px;direction:ltr;text-align:center;font-weight:700;user-select:text">'+coords+'</div>'+
-   '<button class="btn alt" type="button" style="margin-top:8px" onclick="copyNearbyHealthCoordinates()">کپی مختصات</button>'+
-   '<div id="nearbyHealthFacilitiesList" style="margin-top:10px">در حال جست‌وجوی مراکز نزدیک…</div>';
-  loadFacilities().then(data=>{
-   const nearest=data.features.filter(f=>{
-    if(!f||!f.geometry||f.geometry.type!=='Point'||!Array.isArray(f.geometry.coordinates)||f.geometry.coordinates.length<2)return false;
-    const rawName=String((f.properties||{}).name||'').normalize('NFC').replace(/[\u200c\u200f\u200e]/g,' ').replace(/\s+/g,' ').trim();
-    return /(مرکز\s*(?:خدمات\s*)?جامع\s*سلامت|پایگاه\s*(?:سلامت|بهداشت|بهداشتی))/.test(rawName);
-   })
-    .map(f=>({feature:f,lon:Number(f.geometry.coordinates[0]),lat:Number(f.geometry.coordinates[1])}))
-    .filter(x=>Number.isFinite(x.lat)&&Number.isFinite(x.lon)&&Math.abs(x.lat)<=90&&Math.abs(x.lon)<=180)
-    .map(x=>({...x,distance:distanceKm(lat,lon,x.lat,x.lon)}))
-    .sort((a,b)=>a.distance-b.distance).slice(0,5);
-   const list=$('nearbyHealthFacilitiesList');if(!list)return;
-   if(!nearest.length){list.innerHTML='<div class="notice warning">مرکزی در بانک آفلاین پیدا نشد.</div>';return;}
-   const labels={clinic:'درمانگاه / کلینیک',hospital:'بیمارستان',health_center:'مرکز سلامت',health_post:'خانه بهداشت',midwife:'مرکز مامایی',vaccination_centre:'مرکز واکسیناسیون',emergency_ward:'اورژانس',Local_Health_Department:'اداره سلامت',community_health_worker:'خدمات سلامت محلی'};
-   list.innerHTML='<strong>نزدیک‌ترین مراکز جامع سلامت و پایگاه‌های سلامتِ ثبت‌شده</strong>'+
-    nearest.map((x,i)=>{
-     const p=x.feature.properties||{},rawName=String(p.name||''),name=safeText(rawName||'مرکز بدون نام'),kind=safeText(/پایگاه\s*(?:سلامت|بهداشت|بهداشتی)/.test(rawName)?'پایگاه سلامت':'مرکز خدمات جامع سلامت');
-     const dest=encodeURIComponent(x.lat+','+x.lon);
-     const neshan='https://nshn.ir/?lat='+encodeURIComponent(x.lat)+'&lng='+encodeURIComponent(x.lon);
-     const google='https://www.google.com/maps/dir/?api=1&destination='+dest;
-     return '<div class="card" style="margin-top:8px;padding:10px"><div style="font-weight:800">'+(i+1)+'. '+name+'</div><div class="muted" style="font-size:12px;margin-top:3px">'+kind+' · فاصله مستقیم حدود '+(x.distance<1?Math.round(x.distance*1000)+' متر':x.distance.toFixed(1)+' کیلومتر')+'</div><div style="display:flex;gap:6px;flex-wrap:wrap;margin-top:7px"><a class="btn alt" style="display:inline-flex;text-decoration:none" href="'+neshan+'" target="_blank" rel="noopener">نمایش در نشان ↗</a><a class="btn alt" style="display:inline-flex;text-decoration:none" href="'+google+'" target="_blank" rel="noopener">مسیریابی ↗</a></div></div>';
-    }).join('')+
-    '<div class="notice warning" style="margin-top:9px;font-size:11px">این فهرست فقط مواردی را نشان می‌دهد که نامشان صریحاً «مرکز جامع سلامت» یا «پایگاه سلامت/بهداشت» ثبت شده است. بانک موجود ناقص و غیررسمی است و همه مراکز کشور را پوشش نمی‌دهد؛ بنابراین نزدیک‌ترین موردِ نمایش‌داده‌شده لزوماً نزدیک‌ترین مرکز واقعی نیست. داده‌ها از OpenStreetMap تا ۵ نوامبر ۲۰۲۶ هستند. فاصله‌ها مستقیم‌اند، نه مسیر جاده‌ای.</div>';
-  }).catch(()=>{
-   const list=$('nearbyHealthFacilitiesList');
-   if(list)list.innerHTML='<div class="notice warning">بانک مراکز هنوز روی این دستگاه ذخیره نشده یا قابل دریافت نیست. برای دریافت اولیه بانک، یک‌بار با اینترنت دوباره تلاش کنید؛ پس از بارگیری، در بازدیدهای بعدی آفلاین هم قابل استفاده خواهد بود.</div>';
-  });
- }
- if(!navigator.geolocation){out.innerHTML='<div class="notice warning">مرورگر امکان دریافت موقعیت مکانی را پشتیبانی نمی‌کند.</div>';return;}
- btn.disabled=true;btn.textContent='در حال دریافت موقعیت…';
- out.textContent='در حال دریافت موقعیت از مکان‌یاب گوشی…';
- navigator.geolocation.getCurrentPosition(pos=>{
-  const lat=pos.coords.latitude,lon=pos.coords.longitude,accuracy=pos.coords.accuracy||0;
-  try{localStorage.setItem(savedKey,JSON.stringify({lat,lon,accuracy,savedAt:Date.now()}));}catch(e){}
-  renderLocation(lat,lon,accuracy,false);
-  btn.disabled=false;btn.textContent='به‌روزرسانی موقعیت';
- },err=>{
-  let saved=null;try{saved=JSON.parse(localStorage.getItem(savedKey)||'null');}catch(e){}
-  if(saved&&Number.isFinite(saved.lat)&&Number.isFinite(saved.lon)){
-   renderLocation(saved.lat,saved.lon,saved.accuracy,true);
-   out.insertAdjacentHTML('beforeend','<div class="notice warning" style="margin-top:7px">دریافت موقعیت تازه ناموفق بود؛ آخرین موقعیت ذخیره‌شده نمایش داده شد.</div>');
-  }else{
-   const msg=err.code===1?'دسترسی به موقعیت مکانی رد شد؛ از تنظیمات گوشی اجازه مکان‌یابی را فعال کنید.':err.code===2?'موقعیت فعلی در دسترس نیست؛ مکان‌یاب گوشی را روشن کنید.':'دریافت موقعیت طول کشید؛ دوباره تلاش کنید.';
-   out.innerHTML='<div class="notice warning">'+msg+'</div>';
-  }
-  btn.disabled=false;btn.textContent='تلاش دوباره برای دریافت موقعیت';
- },{enableHighAccuracy:true,timeout:30000,maximumAge:0});
-}
-function copyNearbyHealthCoordinates(){
- const value=window.__mamanyarHealthCoords;
- if(!value)return;
- if(navigator.clipboard&&navigator.clipboard.writeText){navigator.clipboard.writeText(value).then(()=>{const out=$('nearbyHealthCenterResult');if(out)out.insertAdjacentHTML('beforeend','<div class="notice good" style="margin-top:7px">مختصات کپی شد.</div>');}).catch(()=>{});}
- else{const t=document.createElement('textarea');t.value=value;document.body.appendChild(t);t.select();try{document.execCommand('copy');}catch(e){}t.remove();}
 }
 
 function switchTab(name,fromBack){
