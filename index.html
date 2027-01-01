@@ -1628,14 +1628,14 @@ function childCareKey(){return 'childCareVisits_v1_'+activeChildId;}
 function getChildCareRecords(){try{return JSON.parse(localStorage.getItem(childCareKey())||'{}')||{};}catch(_){return {};}}
 function saveChildCareRecords(r){try{localStorage.setItem(childCareKey(),JSON.stringify(r));return true;}catch(_){return false;}}
 function childCareDateFor(c,v){
- const iso=jalaliToIso(c.dob);if(!iso)return null;
+ const iso=c.dob;if(!/^\\d{4}-\\d{2}-\\d{2}$/.test(iso||''))return null;
  const [y,m,d]=iso.split('-').map(Number);let dt=new Date(Date.UTC(y,m-1,d));
  if(v.kind==='days')dt.setUTCDate(dt.getUTCDate()+v.day);
  else {const day=dt.getUTCDate();dt.setUTCDate(1);dt.setUTCMonth(dt.getUTCMonth()+v.month);const last=new Date(Date.UTC(dt.getUTCFullYear(),dt.getUTCMonth()+1,0)).getUTCDate();dt.setUTCDate(Math.min(day,last));}
  return dt.toISOString().slice(0,10);
 }
 function childCareRange(c,v){
- const iso=jalaliToIso(c.dob);if(!iso)return '';
+ const iso=c.dob;if(!/^\\d{4}-\\d{2}-\\d{2}$/.test(iso||''))return '';
  if(v.kind==='months')return isoToJalali(childCareDateFor(c,v));
  const [y,m,d]=iso.split('-').map(Number),a=new Date(Date.UTC(y,m-1,d+v.from)),b=new Date(Date.UTC(y,m-1,d+v.to));
  return isoToJalali(a.toISOString().slice(0,10))+' تا '+isoToJalali(b.toISOString().slice(0,10));
@@ -1658,8 +1658,8 @@ function renderChildCarePlan(){
  if(!child||!child.dob){host.innerHTML='<div class="notice warning">برای دیدن نقشه مراقبت، ابتدا در پرونده رشد، نام کودک و تاریخ تولد را ثبت و پرونده او را فعال کنید.</div>';return;}
  const today=childCareToday(),records=getChildCareRecords();
  const visits=CHILD_CARE_VISITS.map(v=>({...v,date:childCareDateFor(child,v),range:childCareRange(child,v),record:records[v.id]||{}}));
- const due=visits.filter(v=>v.date&&v.date<=today&&v.record.status!=='done'&&v.record.status!=='skipped');
- const latestOverdue=due.length?due[due.length-1]:null;
+ const latestDue=visits.filter(v=>v.date&&v.date<=today).slice(-1)[0]||null;
+ const latestOverdue=latestDue&&latestDue.record.status!=='done'&&latestDue.record.status!=='skipped'?latestDue:null;
  const next=visits.find(v=>v.date&&v.date>today&&v.record.status!=='done'&&v.record.status!=='skipped');
  const doneCount=visits.filter(v=>v.record.status==='done').length;
  let html='<div class="notice small">برنامه بر اساس تاریخ تولد ثبت‌شده محاسبه شده است. فقط یک نوبتِ عقب‌افتاده (نزدیک‌ترین نوبتِ گذشته) نمایش داده می‌شود تا فهرست شلوغ نشود؛ نوبت‌های قدیمی‌ترِ انجام‌نشده در این نمای یادآوری پنهان می‌مانند.</div>';
