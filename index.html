@@ -1715,7 +1715,11 @@ async function findNearbyHealthCenters(){
    '<button class="btn alt" type="button" style="margin-top:8px" onclick="copyNearbyHealthCoordinates()">کپی مختصات</button>'+
    '<div id="nearbyHealthFacilitiesList" style="margin-top:10px">در حال جست‌وجوی مراکز نزدیک…</div>';
   loadFacilities().then(data=>{
-   const nearest=data.features.filter(f=>f&&f.geometry&&f.geometry.type==='Point'&&Array.isArray(f.geometry.coordinates)&&f.geometry.coordinates.length>=2)
+   const nearest=data.features.filter(f=>{
+    if(!f||!f.geometry||f.geometry.type!=='Point'||!Array.isArray(f.geometry.coordinates)||f.geometry.coordinates.length<2)return false;
+    const rawName=String((f.properties||{}).name||'').normalize('NFC').replace(/[\\u200c\\u200f\\u200e]/g,' ').replace(/\\s+/g,' ').trim();
+    return /(مرکز\\s*(?:خدمات\\s*)?جامع\\s*سلامت|پایگاه\\s*(?:سلامت|بهداشت|بهداشتی))/.test(rawName);
+   })
     .map(f=>({feature:f,lon:Number(f.geometry.coordinates[0]),lat:Number(f.geometry.coordinates[1])}))
     .filter(x=>Number.isFinite(x.lat)&&Number.isFinite(x.lon)&&Math.abs(x.lat)<=90&&Math.abs(x.lon)<=180)
     .map(x=>({...x,distance:distanceKm(lat,lon,x.lat,x.lon)}))
@@ -1723,7 +1727,7 @@ async function findNearbyHealthCenters(){
    const list=$('nearbyHealthFacilitiesList');if(!list)return;
    if(!nearest.length){list.innerHTML='<div class="notice warning">مرکزی در بانک آفلاین پیدا نشد.</div>';return;}
    const labels={clinic:'درمانگاه / کلینیک',hospital:'بیمارستان',health_center:'مرکز سلامت',health_post:'خانه بهداشت',midwife:'مرکز مامایی',vaccination_centre:'مرکز واکسیناسیون',emergency_ward:'اورژانس',Local_Health_Department:'اداره سلامت',community_health_worker:'خدمات سلامت محلی'};
-   list.innerHTML='<strong>نزدیک‌ترین مراکز ثبت‌شده در بانک آفلاین</strong>'+
+   list.innerHTML='<strong>نزدیک‌ترین مراکز جامع سلامت و پایگاه‌های سلامتِ ثبت‌شده</strong>'+
     nearest.map((x,i)=>{
      const p=x.feature.properties||{},name=safeText(p.name||'مرکز بدون نام'),kind=safeText(labels[p.facility_type]||p.facility_type||'مرکز درمانی');
      const dest=encodeURIComponent(x.lat+','+x.lon);
@@ -1731,7 +1735,7 @@ async function findNearbyHealthCenters(){
      const google='https://www.google.com/maps/dir/?api=1&destination='+dest;
      return '<div class="card" style="margin-top:8px;padding:10px"><div style="font-weight:800">'+(i+1)+'. '+name+'</div><div class="muted" style="font-size:12px;margin-top:3px">'+kind+' · فاصله مستقیم حدود '+(x.distance<1?Math.round(x.distance*1000)+' متر':x.distance.toFixed(1)+' کیلومتر')+'</div><div style="display:flex;gap:6px;flex-wrap:wrap;margin-top:7px"><a class="btn alt" style="display:inline-flex;text-decoration:none" href="'+neshan+'" target="_blank" rel="noopener">نمایش در نشان ↗</a><a class="btn alt" style="display:inline-flex;text-decoration:none" href="'+google+'" target="_blank" rel="noopener">مسیریابی ↗</a></div></div>';
     }).join('')+
-    '<div class="notice warning" style="margin-top:9px;font-size:11px">این فهرست بر اساس داده‌های OpenStreetMap پردازش‌شده تا ۵ نوامبر ۲۰۲۶ است؛ غیررسمی است، کامل‌بودن و به‌روز بودن آن تضمین نمی‌شود و همه موارد الزاماً مرکز دولتی یا مرکز خدمات جامع سلامت نیستند. فاصله‌ها مستقیم‌اند، نه مسیر جاده‌ای.</div>';
+    '<div class="notice warning" style="margin-top:9px;font-size:11px">این فهرست فقط مواردی را نشان می‌دهد که نامشان صریحاً «مرکز جامع سلامت» یا «پایگاه سلامت/بهداشت» ثبت شده است. بانک موجود ناقص و غیررسمی است و همه مراکز کشور را پوشش نمی‌دهد؛ بنابراین نزدیک‌ترین موردِ نمایش‌داده‌شده لزوماً نزدیک‌ترین مرکز واقعی نیست. داده‌ها از OpenStreetMap تا ۵ نوامبر ۲۰۲۶ هستند. فاصله‌ها مستقیم‌اند، نه مسیر جاده‌ای.</div>';
   }).catch(()=>{
    const list=$('nearbyHealthFacilitiesList');
    if(list)list.innerHTML='<div class="notice warning">بانک مراکز هنوز روی این دستگاه ذخیره نشده یا قابل دریافت نیست. برای دریافت اولیه بانک، یک‌بار با اینترنت دوباره تلاش کنید؛ پس از بارگیری، در بازدیدهای بعدی آفلاین هم قابل استفاده خواهد بود.</div>';
