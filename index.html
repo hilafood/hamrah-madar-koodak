@@ -1429,14 +1429,27 @@ mice:{title:"دو موش ناقلا",art:"🐭",body:["در خانه‌ای قد
 let mamahilaStoryAudio=null;let mamahilaStoryAudioKey=null;
 function playStoryAudio(key){
  if(key!=='peter')return;
- const url='https://raw.githubusercontent.com/hyran-art/hamrah-madar-koodak/main/ElevenLabs_audio_elevenlabs-v4_%5Bsoftly%2C%20warm%20m_2026-12-31T16_20_55.mp3';
+ const file='ElevenLabs_audio_elevenlabs-v4_%5Bsoftly%2C%20warm%20m_2026-12-31T16_20_55.mp3';
+ const urls=[
+  'https://cdn.jsdelivr.net/gh/hyran-art/hamrah-madar-koodak@main/'+file,
+  'https://raw.githubusercontent.com/hyran-art/hamrah-madar-koodak/main/'+file
+ ];
  if(mamahilaStoryAudio&&mamahilaStoryAudioKey===key&&!mamahilaStoryAudio.paused){mamahilaStoryAudio.pause();document.querySelectorAll('.story-audio-btn').forEach(b=>b.classList.remove('is-playing'));return;}
  if(mamahilaStoryAudio){mamahilaStoryAudio.pause();mamahilaStoryAudio.currentTime=0;}
- mamahilaStoryAudio=new Audio(url);mamahilaStoryAudioKey=key;
+ mamahilaStoryAudio=new Audio();mamahilaStoryAudioKey=key;
+ mamahilaStoryAudio.preload='none';
+ let sourceIndex=0,started=false;
+ const clearPlaying=()=>document.querySelectorAll('.story-audio-btn').forEach(b=>b.classList.remove('is-playing'));
+ const tryNextSource=()=>{
+  if(sourceIndex>=urls.length){clearPlaying();showMsg('دریافت صوت از وب ممکن نشد؛ اتصال اینترنت را بررسی کنید و دوباره بزنید.');return;}
+  mamahilaStoryAudio.src=urls[sourceIndex++];
+  mamahilaStoryAudio.load();
+  mamahilaStoryAudio.play().then(()=>{started=true;}).catch(()=>{if(!started&&mamahilaStoryAudio.error)tryNextSource();});
+ };
  document.querySelectorAll('.story-audio-btn').forEach(b=>b.classList.toggle('is-playing',b.getAttribute('aria-label')==='پخش صوت قصه پیتر خرگوشه'));
- mamahilaStoryAudio.addEventListener('ended',()=>document.querySelectorAll('.story-audio-btn').forEach(b=>b.classList.remove('is-playing')),{once:true});
- mamahilaStoryAudio.addEventListener('error',()=>{document.querySelectorAll('.story-audio-btn').forEach(b=>b.classList.remove('is-playing'));showMsg('پخش فایل صوتی ممکن نشد؛ لطفاً اتصال اینترنت را بررسی کنید.');},{once:true});
- mamahilaStoryAudio.play().catch(()=>{document.querySelectorAll('.story-audio-btn').forEach(b=>b.classList.remove('is-playing'));showMsg('پخش صوت شروع نشد؛ دوباره تلاش کنید.');});
+ mamahilaStoryAudio.addEventListener('ended',clearPlaying);
+ mamahilaStoryAudio.addEventListener('error',()=>{if(sourceIndex<urls.length)tryNextSource();else{clearPlaying();showMsg('پخش فایل صوتی ممکن نشد؛ لطفاً اتصال اینترنت را بررسی کنید.');}});
+ tryNextSource();
 }
 function openStoryText(key){const story=storyTexts[key];if(!story)return;const modal=$('storyGlassModal');$('storyGlassTitle').textContent=story.title;$('storyGlassArt').textContent=story.art;$('storyGlassBody').innerHTML=story.body.map(p=>'<p>'+p+'</p>').join('');modal.classList.add('open');document.body.style.overflow='hidden'}
 function closeStoryText(){const modal=$('storyGlassModal');if(modal)modal.classList.remove('open');document.body.style.overflow=''}
